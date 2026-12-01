@@ -108,7 +108,12 @@ manifolds (8.4)**:
   the desktop: `xppaut cable.ode -D N=200`. Here: **Settings → Options**,
   type `-D N=200` and press Enter (XPP restarts with it). The options are
   kept for that model and go into the link as `&args=`, so a shared link
-  opens the same size. Example: **Macros** in the Model list (`cable.ode`).
+  opens the same size. Examples under **Macros** in the Model list:
+  `cable.ode`, and `kuramoto.ode` (N oscillators; the 1/N, the spread of
+  frequencies, the animation `kuramoto.ani` and the script
+  `kuramoto-sync.xps` all follow N). A link can set the size and run a
+  script at once:
+  `?ode=macros/kuramoto.ode&args=-D N=200&script=kuramoto-sync.xps`.
 - **Symplectic** is now Gauss–Legendre of order 4 (fixed step): any number
   of variables, with its tolerance and iterations in nUmerics → Method
   (`meth=ymp` in a file). Examples under **Symplectic** in the Model list:
