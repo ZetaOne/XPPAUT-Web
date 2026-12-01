@@ -134,7 +134,7 @@ HEADERS = abort.h browse.h do_fit.h iterativ.h my_rhs.h shoot.h \
 	  axes2.h  diagram.h init_conds.h my_pars.h run_auto.h xpplim.h \
 	  band.h  dialog_box.h integrate.h my_ps.h  scrngif.h spgmr.h \
 	  arrayplot.h cv2.h  extra.h load_eqn.h newpars.h struct.h mapview.h mapmanifold.h \
-	  array_print.h comline.h endfile.h llnltyps.h newhome.h storage.h surface.h dde_po.h xpp_script.h  	
+	  array_print.h comline.h endfile.h llnltyps.h newhome.h storage.h surface.h dde_po.h xpp_script.h macros.h  	
 
 BITMAPS = aniwin.bitmap alert.bitmap bc.bitmap eqns.bitmap info.bitmap ic.bitmap pp.bitmap\
 	  array.bitmap browse.bitmap equilib.bitmap lines.bitmap txtview.bitmap\
@@ -157,7 +157,7 @@ SOURCES = abort.c  cabs.c  delay_handle.c graf_par.c my_ps.c  simplenet.c \
 	  autpp.c  d_lg10.c form_ode.c many_pops.c read_dir.c z_log.c \
 	  axes2.c  d_sign.c gear.c  markov.c rubber.c \
 	  band.c  dae_fun.c ggets.c  menu.c  scrngif.c \
-	  browse.c del_stab.c gogoauto.c menudrive.c setubv2.c surface.c dde_po.c dde_po_xpp.c xpp_script.c \
+	  browse.c del_stab.c gogoauto.c menudrive.c setubv2.c surface.c dde_po.c dde_po_xpp.c xpp_script.c macros.c \
 
 
 #
@@ -180,7 +180,7 @@ OBJECTS = abort.o  cabs.o  delay_handle.o graf_par.o my_ps.o  simplenet.o \
 	  autpp.o  d_lg10.o form_ode.o many_pops.o read_dir.o z_log.o \
 	  axes2.o  d_sign.o gear.o mapview.o mapmanifold.o  markov.o rubber.o \
 	  band.o  dae_fun.o ggets.o  menu.o  scrngif.o \
-	  browse.o del_stab.o del_spec.o gogoauto.o menudrive.o setubv2.o surface.o dde_po.o dde_po_xpp.o xpp_script.o\
+	  browse.o del_stab.o del_spec.o gogoauto.o menudrive.o setubv2.o surface.o dde_po.o dde_po_xpp.o xpp_script.o macros.o\
 
 #If you are using sundials cvode libraries then you may comment out following above
 #	cvode.o  cvdense.o  dense.o  cvband.o \
@@ -206,7 +206,7 @@ xppaut: $(OBJECTS)
 	 #$(CC) -DAUTO -o xppaut $(OBJECTS) $(AUTOOBJ) $(LDFLAGS) $(LIBS) $(AUTLIBS) ./libf2cm.a
 	 $(CC) -DAUTO -o xppaut $(OBJECTS) $(LDFLAGS) $(LIBS) 
 extras:
-	tar zcvf xppextra.tgz default.opt script_doc.html xpp_doc.tex README ode/*.* tstauto/*.ode canonical/*.* xpp_doc.pdf xpp_sum.tex xpp_sum.pdf tree.tex tree.pdf help/*.html help/odes/*.ode
+	tar zcvf xppextra.tgz default.opt script_doc.html xpp_doc.tex README ode/*.* tstauto/*.ode canonical/*.* xpp_doc.pdf batch.tex DutchBoy.png xpp_sum.tex xpp_sum.pdf tree.tex tree.pdf help/*.html help/odes/*.ode
 
 srconly:
 	tar zcvf xppsrc$(VERSION).tgz *.c *.h *.bitmap Makefile

@@ -320,7 +320,7 @@ char *meth_hint[]={
 "Dormand-Prince5",
 "Dormand-Prince8(3)",
 "Rosenbrock(2,3) - good with discontinuties",
-"Symplectic - x''=F(x)"};
+"Symplectic - Gauss-Legendre 4, fixed step"};
 
 char *color_hint[]={
 " ",

@@ -298,3 +298,19 @@ manifold (branch 1: 5333 points, left the region; branch 2: 50580 points,
 arclength 100). At the other saddle (0.5107, 0.2731; multipliers -0.306 and
 -2.39) both stop after 3 points ("step fell below Delta_min"). Cobweb on
 `examples/maps/logistic.ode` works.
+
+### XPPAUT 8.4 update (Bard Ermentrout, 2 December 2026)
+
+`xppsrc8.4.tgz` (SHA-256 b303d9eca727e5996004f5a1b0d59d8d5604bffe493e89d90cbd3676f351b815),
+with a new `xpp_doc.pdf`, merged three-way on top of the 25 November source
+(no conflicts). Version still 8.4.2.
+
+- Load-time macros: new `macros.c/.h` (`#define N=50, M=N/2` in .ode and
+  .ani files; `$N` and `$(expr)` replaced before a line is parsed);
+  command-line `-D name=value` (overrides a `#define`) and `-showmacros`
+  (`comline.c`); hooks in `form_ode.c` and `aniparse.c`; `Makefile`.
+  `macros.o` added to `web/objects.txt`. On the web, Settings -> Options (or
+  `&args=` in the link) passes `-D ...` to XPP (`src/main.ts`).
+- Symplectic is now 2-stage Gauss-Legendre (order 4, fixed step, any
+  dimension) with nUmerics settings GL4 tolerance and max iter (`odesol2.c/.h`,
+  `numerics.c`, `flags.c/.h`, `menus.h`).

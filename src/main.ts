@@ -96,6 +96,9 @@ app.innerHTML = `
           <label class="check" title="Open XPP's new windows as separate browser windows (allow pop-ups for this site). Any window can also be popped out with ⧉ in its title bar.">
             <input type="checkbox" id="separate"> Separate windows
           </label>
+          <label class="xppargs" title="XPP's command-line options, used when XPP starts (Enter restarts it). For example  -D N=100 -D M=20  for a model with macros (#define N=50, $N). Kept for this model; also in the link as &amp;args=">Options
+            <input type="text" id="xppargs" spellcheck="false" autocomplete="off" placeholder="-D N=100">
+          </label>
           <button type="button" id="cmdlibbtn" title="Every XPP command: run one, or choose what the Cmd panel shows (phones and tablets)">XPP commands…</button>
           <label class="check" title="Flash the screen when XPP rings its bell (like File &gt; Bell on in XPP). Off by default.">
             <input type="checkbox" id="bellflash"> Flash on bell
@@ -441,10 +444,50 @@ async function launch(name: string, text: string, extras: Array<{ name: string; 
   // ?script=fig.xps: run that XPPAUT script (one of the files brought along) once XPP is up
   const script = new URLSearchParams(location.search).get('script')
   const scriptArgs = script && extras.some((f) => f.name === script) ? ['-script', script] : []
-  await session.start(name, text, extras, wasm, [...fontArgs(startedFont), ...scriptArgs])
+  const userArgs = xppArgs(id)
+  if (userArgs.length) terminal.write('XPP options: ' + userArgs.join(' '))
+  await session.start(name, text, extras, wasm, [...fontArgs(startedFont), ...userArgs, ...scriptArgs])
   showFont()
   $('hint')?.remove()
 }
+
+// ---- XPP's command-line options (Settings -> Options, or &args= in the link) ----
+// e.g. -D N=100 for Bard's load-time macros; kept per model in this browser
+const argsKey = (id: string) => 'xpp-args:' + id
+function splitArgs(text: string): string[] {
+  const out: string[] = []
+  for (const m of text.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)) out.push(m[1] ?? m[2] ?? m[3])
+  return out
+}
+function xppArgs(id: string): string[] {
+  const q = new URLSearchParams(location.search)
+  const text = (q.get('args') ?? store.get(argsKey(id)) ?? '').trim()
+  store.set(argsKey(id), text)
+  $<HTMLInputElement>('xppargs').value = text
+  $<HTMLInputElement>('xppargs').dataset.model = id
+  if (text) q.set('args', text)
+  else q.delete('args')
+  history.replaceState(null, '', '?' + q.toString())
+  return splitArgs(text)
+}
+function setXppArgs(text: string) {
+  const inp = $<HTMLInputElement>('xppargs')
+  const q = new URLSearchParams(location.search)
+  text = text.trim()
+  if (inp.dataset.model) store.set(argsKey(inp.dataset.model), text)
+  if (text) q.set('args', text)
+  else q.delete('args')
+  history.replaceState(null, '', '?' + q.toString())
+}
+$<HTMLInputElement>('xppargs').addEventListener('change', (e) => {
+  setXppArgs((e.target as HTMLInputElement).value)
+  notice('XPP uses these options from its next start (Restart)')
+})
+$<HTMLInputElement>('xppargs').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return
+  setXppArgs((e.target as HTMLInputElement).value)
+  $('restart').click()
+})
 
 // ---- download XPP as soon as the page opens, with a progress bar -------------
 const build = xppBuild()
@@ -665,6 +708,7 @@ $('switch').addEventListener('change', () => {
     () => {
       const q = new URLSearchParams(location.search)
       q.set('ode', v)
+      q.delete('args') // the new model's own options (kept per model)
       location.search = '?' + q.toString() // XPP restarts with the new model
     },
     () => (sw.value = odeId), // cancelled

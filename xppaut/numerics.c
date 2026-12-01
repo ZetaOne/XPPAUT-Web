@@ -84,6 +84,8 @@ extern int POIMAP,POIVAR,POISGN,SOS;
 
  extern int HIST,HVAR,hist_ind,FOREVER,INFLAG;
 extern int MaxEulIter;
+extern double GL4Tol;
+extern int GL4MaxIter;
 extern double EulTol;
 
 extern int AutoEvaluate;
@@ -96,7 +98,7 @@ int  gear();
  int adams();
  int volterra();
  int bak_euler();
- int symplect3();
+ int symplect_gl4();
 
 int cv_bandflag=0,cv_bandupper=1,cv_bandlower=1;
 extern int COLOR,color_total,color_min;
@@ -282,11 +284,9 @@ void  get_num_par(ch)
 			     new_int("Upper band:",&cv_bandupper);
 			   }
 			 }
-		       if(METHOD==SYMPLECT){
-			 if((NODE%2)!=0){
-			   err_msg("Symplectic is only for even dimensions");
-			   METHOD=4;
-			 }
+		       if(METHOD==SYMPLECT){   /* Gauss-Legendre 4: any dimension */
+			 new_float("GL4 tolerance :",&GL4Tol);
+			 new_int("GL4 max iter :",&GL4MaxIter);
 		       }
 			flash(8);
 			break;
@@ -687,7 +687,7 @@ void do_meth()
   case 5: NJMP=1;break;
   case 6: solver=volterra;break;
   case SYMPLECT: 
-       solver=symplect3;
+       solver=symplect_gl4;
        break;
  case BACKEUL: solver=bak_euler;break;
  case RKQS:

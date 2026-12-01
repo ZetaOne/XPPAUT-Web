@@ -811,6 +811,19 @@ button.primary {
   justify-content: flex-start;
 }
 
+/* XPP's command-line options (-D N=100) */
+.settings-panel .xppargs input {
+  flex: 1;
+  min-width: 0;
+  max-width: 160px;
+  font: 0.95em ui-monospace, monospace;
+  padding: 4px 6px;
+  border: 1px solid var(--line, #bbb);
+  border-radius: 6px;
+  background: var(--field, Field);
+  color: inherit;
+}
+
 /* ---- theme menu ------------------------------------------------------------ */
 .themes {
   position: relative;

@@ -101,6 +101,17 @@ manifolds (8.4)**:
   saved as a picture) and `ikeda-manifold.xps` (orbit, zero-change curves,
   then the stable manifold). Start the model, then File → Do script.
 
+**2 December 2026: macros and a better symplectic method.**
+
+- **Load-time macros**: `#define N=50` in a model, then `$N` or `$(N-1)`
+  anywhere in it, so array sizes can change without editing the file. On
+  the desktop: `xppaut cable.ode -D N=200`. Here: **Settings → Options**,
+  type `-D N=200` and press Enter (XPP restarts with it). The options are
+  kept for that model and go into the link as `&args=`, so a shared link
+  opens the same size. Example: **Macros** in the Model list (`cable.ode`).
+- **Symplectic** is now Gauss–Legendre of order 4 (fixed step): any number
+  of variables, with its tolerance and iterations in nUmerics → Method.
+
 XPPAUT 8.4 (November 2026) can run **scripts**: plain text files (`.xps`) of
 commands that XPP carries out for you, for reproducing a figure exactly, for a
 tutorial with pauses, or for a parameter sweep. Bard Ermentrout's manual:
