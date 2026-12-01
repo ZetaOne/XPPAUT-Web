@@ -110,7 +110,11 @@ manifolds (8.4)**:
   kept for that model and go into the link as `&args=`, so a shared link
   opens the same size. Example: **Macros** in the Model list (`cable.ode`).
 - **Symplectic** is now Gauss–Legendre of order 4 (fixed step): any number
-  of variables, with its tolerance and iterations in nUmerics → Method.
+  of variables, with its tolerance and iterations in nUmerics → Method
+  (`meth=ymp` in a file). Examples under **Symplectic** in the Model list:
+  `kepler.ode` (the energy stays at −0.5 over 300 orbits, where
+  Runge–Kutta drifts) and `rigidbody.ode` (three variables; both
+  invariants kept to rounding).
 
 XPPAUT 8.4 (November 2026) can run **scripts**: plain text files (`.xps`) of
 commands that XPP carries out for you, for reproducing a figure exactly, for a
