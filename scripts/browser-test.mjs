@@ -19,6 +19,7 @@
 //   downloads DIR      save downloads into DIR
 //   throttle KBPS MS   emulate a slow network (download kbit/s, latency ms)
 //   netlog             print every network response with its size (after load)
+//   screen W H         a browser window of W x H (mouse, no touch)
 //   device W H         emulate a touch device W x H (phone/tablet); navigate after
 //   tap X Y / longpress X Y / tdrag X1 Y1 X2 Y2   touch gestures
 //   pinch X Y F        two-finger pinch around X,Y by factor F (e.g. 1.5)
@@ -172,6 +173,8 @@ try {
       await call('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
       await call('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
       pws.close();
+    } else if (cmd === 'screen') {
+      await send('Emulation.setDeviceMetricsOverride', { width: +a[0], height: +a[1], deviceScaleFactor: 1, mobile: false });
     } else if (cmd === 'device') {
       await send('Emulation.setDeviceMetricsOverride', { width: +a[0], height: +a[1], deviceScaleFactor: 2, mobile: true });
       await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });

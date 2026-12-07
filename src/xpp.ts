@@ -158,6 +158,15 @@ export class XppSession {
     this.world.className = 'world';
     desktop.append(this.world);
     this.installGestures();
+    // the page's size, or the room above the desktop (the header can wrap
+    // onto another line), changed: refit if the window no longer fits
+    let t = 0;
+    const later = () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => this.autoFit(), 200);
+    };
+    window.addEventListener('resize', later);
+    new ResizeObserver(later).observe(this.desktop);
   }
 
   // ---- view: zoom and pan (touch devices) ---------------------------------
@@ -176,12 +185,20 @@ export class XppSession {
    *  controls in landscape), in CSS pixels */
   fitInsetRight = 0;
 
+  /** the part of the desktop that is on the screen (CSS pixels): on a short
+   *  screen the page can be taller than the window, and its bottom unseen */
+  room(): [number, number] {
+    const r = this.desktop.getBoundingClientRect();
+    const W = Math.min(this.desktop.clientWidth, innerWidth - Math.max(0, r.left)) - this.fitInsetRight;
+    const H = Math.min(this.desktop.clientHeight, innerHeight - Math.max(0, r.top));
+    return [W, H];
+  }
+
   /** zoom so that window id (default: the active one) fills the desktop */
   fit(id = this.activeId): void {
     const p = this.panels.get(id);
     if (!p || p.popup) return;
-    const W = this.desktop.clientWidth - this.fitInsetRight;
-    const H = this.desktop.clientHeight;
+    const [W, H] = this.room();
     const w = p.el.offsetWidth + 2; // panel size: title bar height varies (touch)
     const h = p.el.offsetHeight + 2;
     // phones held upright: fit the width (readable; pan up/down with two
@@ -219,6 +236,34 @@ export class XppSession {
     this.phone = on;
     this.applyPhone();
     if (on && refit) this.fit();
+  }
+
+  /** scaled down by autoFit (not by the user) */
+  private autoFitted = false;
+  private autoKey = '';
+
+  /** Outside phone mode (desktop browsers, and phones or tablets that report
+   *  a mouse, as the Android emulator does): when XPP's active window does not
+   *  fit on the page, scale it down to fit; back to full size once there is
+   *  room again. Phone mode fits on its own (setPhone). */
+  autoFit(): void {
+    if (this.phone) return;
+    const p = this.panels.get(this.activeId) ?? this.panels.get(this.mainId);
+    if (!p || !p.mapped || p.popup || this.isNote(p)) return;
+    const [W, H] = this.room();
+    // only when the page or the window changed size: otherwise leave the
+    // user's own zoom and pan alone
+    const key = [p.id, W, H, p.el.offsetLeft, p.el.offsetTop, p.el.offsetWidth, p.el.offsetHeight].join(',');
+    if (key === this.autoKey) return;
+    this.autoKey = key;
+    const tooBig = p.el.offsetLeft + p.el.offsetWidth > W + 2 || p.el.offsetTop + p.el.offsetHeight > H + 2;
+    if (tooBig) {
+      this.fit(p.id);
+      this.autoFitted = true;
+    } else if (this.autoFitted) {
+      this.setView(1, 0, 0);
+      this.autoFitted = false;
+    }
   }
 
   /** XPP's small message box ("Yo!", e.g. "Click on initial data -- ESC to
@@ -577,6 +622,7 @@ export class XppSession {
         p.canvas.style.width = w + 'px';
         p.canvas.style.height = h + 'px';
         if (this.phone && p.id === this.activeId) requestAnimationFrame(() => this.fit(p.id));
+        else requestAnimationFrame(() => this.autoFit());
       }
       const data = new ImageData(new Uint8ClampedArray(m.HEAPU8.buffer, ptr, w * h * 4).slice(), w, h);
       p.ctx.putImageData(data, 0, 0);
@@ -734,6 +780,7 @@ export class XppSession {
         p.el.remove();
         this.panels.delete(id);
       }
+    if (!this.phone) requestAnimationFrame(() => this.autoFit());
     // the active window went away: activate the topmost remaining one
     const act = this.panels.get(this.activeId);
     if (!act || !act.mapped) {
