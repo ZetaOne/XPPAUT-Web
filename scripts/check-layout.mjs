@@ -15,7 +15,8 @@
 //   ANDROID=1 node scripts/check-layout.mjs
 //   the same in the Android app, running on the emulator (or a phone) that
 //   adb sees: a debug build (DevTools on), turned with adb instead of being
-//   emulated. Screenshots are of the WebView.
+//   emulated. Screenshots are of the device's screen (DevTools screenshots
+//   of a WebView leave the canvases out).
 //
 // Run it after every change to the front end, the Xlib layer or XPP's source,
 // before pushing, and on the Android app's web files (see CLAUDE.md).
@@ -83,7 +84,7 @@ for (const [name, size, turned] of PROFILES) {
       `waitfor typeof xppLayout === 'function' && xppLayout().windows.length > 0`, 'wait 2500',
       ...keys.split(' ').flatMap((k) => [`eval xppKeys(${JSON.stringify(k)})`, 'wait 800']), 'wait 2500');
     if (turned && i === 0) steps.push(device(turned), 'wait 1500');
-    steps.push('eval xppFit()', 'wait 1000', `eval 'RUN ${tag} ' + ${JSON.stringify(ode)}`, `eval ${layout}`, `shot ${join(out, tag + '.png')}`);
+    steps.push('eval xppFit()', 'wait 1000', `eval 'RUN ${tag} ' + ${JSON.stringify(ode)}`, `eval ${layout}`, android ? `sh adb exec-out screencap -p > ${join(out, tag + '.png')}` : `shot ${join(out, tag + '.png')}`);
   });
   const r = spawnSync('node', [join(here, 'browser-test.mjs'), android ? '-' : 'about:blank', ...steps], { encoding: 'utf8', timeout: 300_000, env });
   const lines = (r.stdout + r.stderr).split('\n');
@@ -97,6 +98,7 @@ for (const [name, size, turned] of PROFILES) {
       if (!windows.length) problems.push(`${run}: no XPP window shown`);
       for (const w of windows) {
         for (const c of w.clipped) problems.push(`${run}: "${w.title}" cuts off ${c}`);
+        if (w.colours < 3) problems.push(`${run}: "${w.title}" is blank (nothing drawn)`);
         if (w.canvas[0] !== w.w || w.canvas[1] !== w.h)
           problems.push(`${run}: "${w.title}" is ${w.w}x${w.h} but drawn ${w.canvas.join('x')}`);
       }

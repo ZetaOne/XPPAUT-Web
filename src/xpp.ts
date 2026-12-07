@@ -628,7 +628,7 @@ export class XppSession {
   /** For scripts/check-layout.mjs: every shown window, its X size, where it
    *  is on the page, and the parts of its layout that stick out of their
    *  parent (cut off). */
-  layoutReport(): { title: string; active: boolean; w: number; h: number; page: number[]; canvas: number[]; clipped: string[] }[] {
+  layoutReport(): { title: string; active: boolean; w: number; h: number; page: number[]; canvas: number[]; colours: number; clipped: string[] }[] {
     const m = this.mod;
     const out = [];
     const buf = m._malloc(4096);
@@ -645,11 +645,27 @@ export class XppSession {
         h: m.HEAP32[b + 3],
         page: [r.left, r.top, r.right, r.bottom].map(Math.round),
         canvas: [p.canvas.width, p.canvas.height],
+        colours: this.colourCount(p),
         clipped: (m.UTF8ToString(buf) as string).split('\n').filter((l) => l),
       });
     }
     m._free(buf);
     return out;
+  }
+
+  /** how many different colours a 16x16 grid of the window's pixels has
+   *  (1 = blank: nothing drawn) */
+  private colourCount(p: Panel): number {
+    const { width: w, height: h } = p.canvas;
+    if (!w || !h) return 0;
+    const d = p.ctx.getImageData(0, 0, w, h).data;
+    const seen = new Set<number>();
+    for (let j = 0; j < 16; j++)
+      for (let i = 0; i < 16; i++) {
+        const k = 4 * (Math.floor(((j + 0.5) * h) / 16) * w + Math.floor(((i + 0.5) * w) / 16));
+        seen.add((d[k] << 16) | (d[k + 1] << 8) | d[k + 2]);
+      }
+    return seen.size;
   }
 
   private changedWindows = false;
