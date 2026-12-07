@@ -472,13 +472,13 @@ shows **Update** when a new version is published.
 
 ## Android app (in development)
 
-[**Download XPPAUT-1.11-dev.apk**](https://github.com/ZetaOne/XPPAUT-Web/releases/download/android-1.11-dev/XPPAUT-1.11-dev.apk)
+[**Download XPPAUT-1.12-dev.apk**](https://github.com/ZetaOne/XPPAUT-Web/releases/download/android-1.12-dev/XPPAUT-1.12-dev.apk)
 (13 MB, Android 10 or newer). Open it on the phone and allow installing from
 that app when Android asks. It updates an earlier version in place.
 
-The file is **13,707,912 bytes**, SHA-256
-`b232c09abc1cc0f38a0da494fe857ad616d8fea66933f3bc507752fac1d7020b`
-([checksum file](https://github.com/ZetaOne/XPPAUT-Web/releases/download/android-1.11-dev/XPPAUT-1.11-dev.apk.sha256)).
+The file is **13,869,584 bytes**, SHA-256
+`df8f4b1be114dce737388d12ea0cf16db220f4fee2e385d45a2a7e91bec9477e`
+([checksum file](https://github.com/ZetaOne/XPPAUT-Web/releases/download/android-1.12-dev/XPPAUT-1.12-dev.apk.sha256)).
 If Android says *"package appears to be invalid"*, the download is usually
 incomplete: compare the size (Files app → Details) and download it again,
 then open it from the Files app.
@@ -487,7 +487,7 @@ then open it from the Files app.
 > **Voice commands are not very advanced yet**: expect some phrases to be
 > misheard or not understood.
 
-The website in an app, working offline, with XPPAUT 8.4, plus:
+The website in an app, working offline, with XPPAUT 8.5, plus:
 
 - **Open with XPPAUT** for `.ode` files from other apps; files and session
   `.zip`s are saved in **Downloads/XPPAUT**, with Share. Save session there
