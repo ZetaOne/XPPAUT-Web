@@ -27,6 +27,7 @@ KBS kbs[400]={
   {M_SM,"sm"},
   {M_SR,"sr"},
   {M_SC,"sc"},
+  {M_SA,"sa"},
   {M_DD,"dd"},
   {M_DF,"df"},
   {M_DN,"dn"},

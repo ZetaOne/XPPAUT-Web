@@ -20,6 +20,7 @@ python3 - "$root" <<'EOF'
 import json, os, shutil, sys
 root = sys.argv[1]
 groups = [  # folders relative to the project
+    ("xpp85", "New in XPPAUT 8.5", "examples/xpp85"),
     ("bard-renew", "bard-renew", "examples/bard-renew"),
     ("maps", "Maps: cobweb, manifolds (8.4)", "examples/maps"),
     ("macros", "Macros: sizes at load time (8.4)", "examples/macros"),

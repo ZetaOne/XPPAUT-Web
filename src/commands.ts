@@ -55,7 +55,7 @@ export const COMMANDS: XppCommand[] = [
   ...menu('Graphics', 'g', 'a:Add curve|d:Delete last curve|r:Remove all curves|e:Edit curve|p:PostScript|v:SVG|x:Axes options|o:Export data'),
   ...menu('Freeze curves', 'g f', 'f:Freeze curve|d:Delete frozen curve|e:Edit frozen curve|r:Remove all frozen|k:Key|b:Import bif. diagram|c:Clear bif. diagram|o:Auto freeze on/off'),
   ...menu('Colormap', 'g c', 'n:Normal|p:Periodic|h:Hot|c:Cool|b:Blue-red|g:Gray|u:Cubehelix'),
-  ...menu('Sing pts', 's', 'g:Sing pts|m:Fixed point here|r:Range|c:Monte Carlo'),
+  ...menu('Sing pts', 's', 'g:Sing pts|m:Fixed point here|r:Range|c:Monte Carlo|a:All fixed points (2D)'),
   ...menu('View axes', 'v', '2:2D view|3:3D view|a:Array plot|t:Animation (toon)|c:Cobweb (1D map)'),
   ...menu('Make window', 'm', 'c:Create window|k:Kill all windows|d:Destroy window|b:Window to bottom|a:Auto redraw|m:Manual redraw|s:Simultaneous plot'),
   ...menu('Text, markers', 't', 't:Text|a:Arrow|p:Pointer|m:Marker|d:Delete all|s:Markers from data'),
@@ -81,7 +81,7 @@ export const COMMANDS: XppCommand[] = [
   ...menu('AUTO axes', 'a', 'h:Hi|n:Norm|i:Hi-lo|p:Period|t:Two par|z:Zoom in|o:Zoom out|1:Last 1 par|2:Last 2 par|f:Fit|' +
     'r:Frequency|a:Average|d:Default|s:Scroll', { to: 'auto' }),
   ...menu('AUTO file', 'f', 'i:Import orbit|s:Save diagram|l:Load diagram|p:PostScript|v:SVG|r:Reset diagram|c:Clear grab|' +
-    'w:Write points|a:All info|d:Init data|t:Toggle redraw|n:Auto range|e:Select 2-par point|b:Draw labeled|o:Load branch', { to: 'auto' }),
+    'w:Write points|a:All info|d:Init data|t:Toggle redraw|n:Auto range|e:Select 2-par point|b:Draw labeled|o:Load branch|m:Codim-2 table', { to: 'auto' }),
 ]
 
 // hints for the few commands that need a tap on the graph

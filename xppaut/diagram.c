@@ -190,6 +190,9 @@ void diagram_max_ids(int *maxlab, int *maxbr)
 extern DIAGRAM *CUR_DIAGRAM;
 void dde_po_clear_saved(void);
 
+void codim2_clear(void);
+void codim2_stream_reset(void);
+void codim2_draw_cross(void);
 void kill_diagrams()
 {
   DIAGRAM *d,*dnew;
@@ -225,6 +228,9 @@ void kill_diagrams()
   /* Grab mode and the stability window keep a pointer into the diagram;
      it pointed at a node that has just been freed */
   CUR_DIAGRAM=NULL;
+  /* the table of codim-2 points was read off this diagram */
+  codim2_clear();
+  codim2_stream_reset();
   /* orbits stored by the delay-equation periodic-orbit solver belong to the
      diagram that was just destroyed */
   dde_po_clear_saved();
@@ -248,6 +254,7 @@ void redraw_diagram()
     d=d->next;
     if(d==NULL)break;
   }
+  codim2_draw_cross();
 }
 
 void write_info_out()

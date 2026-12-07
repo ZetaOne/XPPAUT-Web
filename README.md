@@ -35,8 +35,9 @@ Last). Click a preview to play the full 2-minute video.*
 
 ## Features
 
-- **The real XPPAUT 8.4**: its C code compiled to WebAssembly. Windows match the
+- **The real XPPAUT 8.5**: its C code compiled to WebAssembly. Windows match the
   desktop version pixel for pixel. See what is new in
+  [8.5](#new-in-xppaut-85-sliders-all-equilibria-codim-2-points),
   [8.4](#new-in-xppaut-84-scripting), [8.2](#new-in-xppaut-82)
   and [8.1](#new-in-xppaut-81).
 - **AUTO** for steady states, periodic orbits and bifurcation diagrams, now also
@@ -65,6 +66,56 @@ Last). Click a preview to play the full 2-minute video.*
   output**, **built-in help**, and **ten colour themes**.
 - **Fast and private**: about 0.5 MB, near-native speed, and nothing leaves
   your browser.
+
+## New in XPPAUT 8.5: sliders, all equilibria, codim-2 points
+
+Bard Ermentrout's XPPAUT 8.5 (7 December 2026). Examples and scripts are
+first in the Model list, under **New in XPPAUT 8.5**.
+
+- **More sliders.** **+** and **−** at the right of the sliders add or
+  remove a row of three, up to six rows (18 sliders).
+- **Click a name to get a slider.** In the Parameters or ICs window, click a
+  parameter's or variable's name: it goes on the first free slider.
+- **Equilibria follow the sliders.** With **eq** on, moving a parameter
+  slider finds the equilibrium, classifies it and redraws its manifolds;
+  **tr** also draws the trajectory. For planar models, **all** finds every
+  equilibrium in the window, **sep** adds their stable manifolds
+  (separatrices), and **str** / **sun** the strong stable / unstable
+  directions.
+- **All fixed points of a planar flow**: Sing pts → **All 2D**, each with
+  its manifolds.
+- **AUTO: codim-2 points.** On two-parameter curves AUTO now picks out
+  Bogdanov–Takens, cusp, zero-Hopf, double Hopf and Bautin (generalised
+  Hopf) points; AUTO's File → **codiM-2 table** lists them, and clicking a
+  row shows the point in the diagram and sets the parameters there.
+- **AUTO: how a branch of periodic orbits ends.** When the period grows
+  without bound, AUTO says whether the orbits run into a saddle-node (a
+  **SNIC**) or a saddle (a **homoclinic** orbit); for a homoclinic, the
+  saddle is loaded for Run → Homoclinic.
+
+New `@` options:
+
+| Option | Meaning |
+|---|---|
+| `S1`…`S18`, `SLO1`…`SLO18`, `SHI1`…`SHI18` | the parameter or variable on slider *n*, and its low and high values. Rows 2–6 open by themselves when one of their sliders is set; with no limits, the range is chosen around the current value |
+| `SLIDEEQ=1` | the **eq** button on (equilibria follow the sliders) |
+| `SLIDETRAJ=1` | the **tr** button on (draw the trajectory too) |
+| `SLIDEALL=1` | the **all** button on (every equilibrium, planar models) |
+| `SLIDESEP=1` | the **sep** button on (stable manifolds) |
+| `SLIDESTR=1`, `SLIDESUN=1` | the **str** / **sun** buttons on (strong stable / unstable directions) |
+
+Examples (pick the model, then File → Do script):
+
+- `lecar.ode` opens with two rows of sliders and **eq**, **all**, **sep**
+  on: drag `iapp` across 0.08 and the stable node and saddle merge.
+- `lecar-allfixed.xps`: Sing pts → All 2D for four values of `iapp`
+  (three equilibria, then one).
+- `lecar-branchend.xps`: the firing branch ends at a SNIC (iapp ≈ 0.083),
+  and with `phi = 1.15` at a homoclinic orbit (iapp ≈ 0.073). The message
+  is in XPP's output (Settings → Output → Side panel).
+- `wc-codim2.xps` (with `wc.ode`): two-parameter Hopf and fold curves of
+  the Wilson–Cowan model, then the codim-2 table: a Bautin point, a cusp
+  and a Bogdanov–Takens point.
 
 ## New in XPPAUT 8.4: scripting
 

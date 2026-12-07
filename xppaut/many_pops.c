@@ -1,3 +1,4 @@
+#include "codim2ui.h"
 #include "mapview.h"
 #include "xpplim.h"
 #include "many_pops.h"
@@ -1110,6 +1111,7 @@ void do_expose(ev)
   RedrawMessageBox(ev.xany.window);
   draw_eq_list(ev.xany.window);
   draw_eq_box(ev.xany.window);
+  codim2_expose(ev.xany.window);
   do_box_expose(ev.xany.window);
   expose_slides(ev.xany.window);
   menu_expose(ev.xany.window);
@@ -1171,7 +1173,8 @@ void do_expose(ev)
 void resize_all_pops(wid,hgt)
 int wid,hgt;
 {
- int nw=wid-16-16*DCURX+7,nh=hgt-3*DCURYb-4*DCURYs-24;
+ int nw=wid-16-16*DCURX+7,nh=hgt-3*DCURYb-4*DCURYs-24-slider_extra_height();
+ if(nh<40)nh=40;  /* never ask X for a silly size */
  nw=4*((nw/4));
  nh=4*((nh/4));
  XResizeWindow(display,graph[0].w,nw,nh);

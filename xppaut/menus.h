@@ -303,7 +303,8 @@ char *sing_hint[]={
 "Find fixed points over range of parameter",
 " ",
 "Use mouse to guess fixed point",
-"Monte carlo search for fixed points"};
+"Monte carlo search for fixed points",
+"All fixed points of a 2D flow, with their manifolds"};
 
 char *meth_hint[]={
 "Discrete time -- difference equations",
@@ -384,6 +385,7 @@ char *afile_hint[]={
 "Select a point in 2 parameter diagram",
 "Draw orbits of labeled points automatically",
 "Put all data from branch into browser",
+"Table of codim-2 points (BT, cusp, zero-Hopf, double Hopf, Bautin)",
 };
 
 char *aspecial_hint[]={

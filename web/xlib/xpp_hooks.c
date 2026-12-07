@@ -14,6 +14,7 @@
 #include <X11/Xlib.h>
 #include "xpplim.h"
 #include "init_conds.h"
+#include "load_eqn.h" /* MAX_PAR_SLIDERS */
 #include "xw.h"
 #include "autlim.h"
 #include "auto_nox.h"
@@ -29,7 +30,7 @@ extern int IXPLT, IYPLT;
 extern int NODE, NUPAR, NEQ, NMarkov, storind;
 extern float **storage;
 extern char upar_names[MAXPAR][11], uvar_names[MAXODE][12];
-extern PAR_SLIDER my_par_slide[3];
+extern PAR_SLIDER my_par_slide[MAX_PAR_SLIDERS]; /* 18 since XPPAUT 8.5 (the first three are used here) */
 extern char this_file[];
 extern BIFUR Auto;
 extern AUTOWIN AutoW;

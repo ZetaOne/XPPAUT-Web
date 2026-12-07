@@ -280,7 +280,7 @@ void run_the_commands(int com)
     return;
   }
   
-  if(com>=M_SG&&com<=M_SC){
+  if(com>=M_SG&&com<=M_SA){
     find_equilib_com(com-M_SG);
     return;
   }
@@ -814,20 +814,20 @@ void froz_cline_stuff()
 void find_equilibrium()
 { 
   int i;
-  static char *n[]={"(G)o","(M)ouse","(R)ange","monte(C)ar"};
-  static char key[]="gmrc";
+  static char *n[]={"(G)o","(M)ouse","(R)ange","monte(C)ar","(A)ll 2D"};
+  static char key[]="gmrca";
   char ch;
   Window temp=main_win;
-  ch=(char)pop_up_list(&temp,"Equilibria",n,key,4,12,1,10,6*DCURY+8,
+  ch=(char)pop_up_list(&temp,"Equilibria",n,key,5,12,1,10,6*DCURY+8,
 		      sing_hint,info_pop,info_message);
  if(ch==27)
    return;
- for(i=0;i<4;i++){
+ for(i=0;i<5;i++){
    if(ch==key[i])
      break;
  }
 
- if(i>-1&&i<4)
+ if(i>-1&&i<5)
    run_the_commands(i+M_SG);
 }
  

@@ -1128,6 +1128,15 @@ int XMoveResizeWindow(Display *d, Window win, int x, int y, unsigned int width, 
   return 1;
 }
 
+/* XPPAUT 8.5 lays out its slider rows with XMoveWindow */
+int XMoveWindow(Display *d, Window win, int x, int y)
+{
+  (void)d;
+  xw_drawable *w = xw_lookup(win);
+  if (w && w->is_window && w != root) configure(w, x, y, 0, 0, 1, 0);
+  return 1;
+}
+
 int XResizeWindow(Display *d, Window win, unsigned int width, unsigned int height)
 {
   (void)d;
@@ -1381,6 +1390,28 @@ static void apply_size_hints(Window win, XSizeHints *h)
     w->min_height = h->min_height;
   }
   if (h->flags & (USPosition | PPosition)) w->pos_hint = 1;
+}
+
+/* XPPAUT 8.5 reads and sets the main window's minimum size after @ WIDTH/HEIGHT */
+Status XGetWMNormalHints(Display *d, Window win, XSizeHints *h, long *supplied)
+{
+  (void)d;
+  xw_drawable *w = xw_lookup(win);
+  if (!w || !h) return 0;
+  memset(h, 0, sizeof *h);
+  h->flags = PMinSize | PSize;
+  h->min_width = w->min_width;
+  h->min_height = w->min_height;
+  h->width = w->width;
+  h->height = w->height;
+  if (supplied) *supplied = h->flags;
+  return 1;
+}
+
+void XSetWMNormalHints(Display *d, Window win, XSizeHints *h)
+{
+  (void)d;
+  apply_size_hints(win, h);
 }
 
 void XSetWMProperties(Display *d, Window w, XTextProperty *window_name, XTextProperty *icon_name,

@@ -1,3 +1,5 @@
+#include "branchend.h"
+#include "codim2ui.h"
 #include <string.h>
 #include "parserslow.h"
 #include "autevd.h"
@@ -781,6 +783,7 @@ void do_auto(iold,isave,itp)
       do_auto(iold,isave, Auto.itp);
       
     }
+     if(classify_cycle_ends()>0&&Auto.exist)redraw_diagram();   /* a branch of orbits whose period is growing: SNIC or homoclinic? */
      ping();
       redraw_params();
 }
@@ -1357,6 +1360,37 @@ int check_plot_type(int flag2,int icp1, int icp2)
   return 1;
 
 } 
+/* The lines through a codim-2 point that was selected in the table (see codim2.c) */
+static int c2_cross_on=0,c2_cicp1=0,c2_cicp2=0;
+static double c2_cx=0.0,c2_cy=0.0;
+
+void codim2_set_cross(double x,double y,int icp1,int icp2)
+{
+  c2_cross_on=1;
+  c2_cx=x;
+  c2_cy=y;
+  c2_cicp1=icp1;
+  c2_cicp2=icp2;
+  if(Auto.exist&&Auto.plot==P_P)redraw_diagram();   /* redraws the diagram and then the lines */
+}
+
+void codim2_cross_off(void)
+{
+  c2_cross_on=0;
+}
+
+void codim2_draw_cross(void)
+{
+  if(!c2_cross_on||!Auto.exist||Auto.plot!=P_P)return;
+  if(Auto.icp1!=c2_cicp1||Auto.icp2!=c2_cicp2)return;
+  if(c2_cx<Auto.xmin||c2_cx>Auto.xmax||c2_cy<Auto.ymin||c2_cy>Auto.ymax)return;
+  LineWidth(1);
+  autocol(0);
+  auto_line(c2_cx,Auto.ymin,c2_cx,Auto.ymax);
+  auto_line(Auto.xmin,c2_cy,Auto.xmax,c2_cy);
+  refreshdisplay();
+}
+
 /* main plotting code  */ 
 void add_point(par,per,uhigh,ulow,ubar,a,type,flg,lab,npar,icp1,icp2,icp3,icp4,flag2,
 	  evr,evi)
@@ -1366,8 +1400,10 @@ void add_point(par,per,uhigh,ulow,ubar,a,type,flg,lab,npar,icp1,icp2,icp3,icp4,f
 {
   double x,y1,y2,par1,par2=0;
   int ix,iy1,iy2,type1=type;
-  int hbsign=0,hbgh=0;   /* first Lyapunov coefficient on a two-parameter Hopf curve: its sign, and whether it changed sign here (GH) */
+  int hbsign=0,hbgh=0;   /* first Lyapunov coefficient on a two-parameter Hopf curve: its sign (the colour of the curve) */
   double hbfrac=0.0;
+  C2EVENT c2ev[C2_MAXEV];   /* codim-2 points found between the previous point and this one */
+  int c2n=0,c2i;
   char bob[5];
   sprintf(bob,"%d",lab);
   par1=par[icp1];
@@ -1397,6 +1433,12 @@ if(flag2>0&&Auto.plot!=P_P){ /* two parameter and not in two parameter plot, jus
    type1=CSEQ;
  if(flag2==HB2&&Auto.plot==P_P&&METHOD!=DISCRETE&&icp1==Auto.icp1&&Auto.icp2==icp2)
    hbgh=hopf_curve_point(flg==0,par,ubar,icp1,icp2,upar_names[AutoPar[icp1]],upar_names[AutoPar[icp2]],&hbsign,&hbfrac);
+ hbgh=0;   /* generalised Hopf points are found, and drawn, together with the others below */
+ if((flag2==HB2||flag2==LPE2)&&Auto.plot==P_P&&METHOD!=DISCRETE&&icp1==Auto.icp1&&Auto.icp2==icp2){
+   c2n=codim2_stream(flag2==HB2?C2_HB:C2_LP,flg==0,par,ubar,icp1,icp2,c2ev);
+   for(c2i=0;c2i<c2n;c2i++)
+     codim2_record(&c2ev[c2i],icp1,icp2,2.e-3*(Auto.xmax-Auto.xmin),2.e-3*(Auto.ymax-Auto.ymin));
+ }
  switch(type1){
   
   case CSEQ:
@@ -1450,19 +1492,23 @@ if(flag2>0&&Auto.plot!=P_P){ /* two parameter and not in two parameter plot, jus
 	if(chk_auto_bnds(ix,iy2)){
 	ALINE(ix-4,iy2,ix+4,iy2);
 	ALINE(ix,iy2-4,ix,iy2+4);}
-	if(chk_auto_bnds(ix,iy1))ATEXT(ix+8,iy1+8,bob); 
+	if(chk_auto_bnds(ix,iy1)){
+	  const char *be=branch_end_note(lab);   /* SNIC? or HOM? at the end of a branch of orbits */
+	  ATEXT(ix+8,iy1+8,bob);
+	  if(be!=NULL)ATEXT(ix+8,iy1+22,(char *)be);
+	}
       }
     }
   }
 
-  if(hbgh){   /* a generalised Hopf point lies between the previous point and this one */
-    double xm=Auto.lastx+hbfrac*(x-Auto.lastx),ym=Auto.lasty+hbfrac*(y1-Auto.lasty);
+  for(c2i=0;c2i<c2n;c2i++){   /* codim-2 points between the previous point and this one */
+    double xm=Auto.lastx+c2ev[c2i].frac*(x-Auto.lastx),ym=Auto.lasty+c2ev[c2i].frac*(y1-Auto.lasty);
     int ixm=IXVal(xm),iym=IYVal(ym);
     if(chk_auto_bnds(ixm,iym)){
       LineWidth(1);
       autocol(0);
       FillCircle(ixm,iym,4);
-      ATEXT(ixm+8,iym-8,"GH");
+      ATEXT(ixm+8,iym-8,c2_names[c2ev[c2i].type]);
     }
   }
   Auto.lastx=x;
@@ -2391,6 +2437,28 @@ void auto_extend_ss()
   do_auto(OPEN_3,APPEND,Auto.itp);
 }
 
+/* A saddle found at the end of a branch of periodic orbits, offered to Run, Homoclinic: it is both the left and the right
+   fixed point, and the dimensions of its unstable and stable manifolds are what the dialog will start from */
+void auto_prefill_homoclinic(const double *x,int nu,int ns)
+{
+  int i;
+  for(i=0;i<NODE&&i<100;i++){homo_l[i]=x[i];homo_r[i]=x[i];}
+  xAuto.nunstab=nu;
+  xAuto.nstab=ns;
+}
+
+/* The same as File, Clear grab, so that Run offers the choices for starting a new calculation (Steady state, Periodic,
+   Homoclinic, ...) and not those for the grabbed point.  The cross that marked the grabbed point is erased. */
+void auto_clear_grab(void)
+{
+  int had=grabpt.flag;
+  grabpt.flag=0;
+  if(Auto.exist){
+    redraw_auto_menus();
+    if(had)redraw_diagram();
+  }
+}
+
 int get_homo_info(int flg,int *nun,int *nst,double *ul, double *ur)
 {
   char **s;
@@ -3031,6 +3099,22 @@ int noinfo(s)  /* get rid of any blank lines  */
   return(1);
 }
 
+/* A saved diagram does not say which two parameters its two-parameter plot used, but every point of a
+   two-parameter curve records them (icp1, icp2) in its own entry.  So nothing has to be added to the file, which
+   other programs also read.  Use those of the last such point, that is, of the latest run. */
+static void infer_two_par_axes(void)
+{
+  DIAGRAM *d=bifd,*last=NULL;
+  while(d!=NULL){
+    if(d->nfpar==2&&d->flag2>0&&d->icp1!=d->icp2)last=d;
+    d=d->next;
+  }
+  if(last!=NULL&&Auto.plot==P_P){
+    Auto.icp1=last->icp1;
+    Auto.icp2=last->icp2;
+  }
+}
+
 void load_auto()
 {
 
@@ -3063,6 +3147,9 @@ void load_auto()
   }
   make_q_file(fp);
   fclose(fp);
+  infer_two_par_axes();
+  classify_cycle_ends();
+  if(Auto.exist)redraw_diagram();
 }
 
 int move_to_label(mylab,nrow,ndim,fp)
@@ -3106,11 +3193,15 @@ void auto_file()
 {
  
   static char *m[]={"Import orbit","Save diagram","Load diagram","Postscript","SVG",
-		    "Reset diagram","Clear grab","Write pts","All info","init Data","Toggle redraw","auto raNge","sElect 2par pt","draw laBled","lOad branch"};
-  static  char key[]="islpvrcwadtnebo";
+		    "Reset diagram","Clear grab","Write pts","All info","init Data","Toggle redraw","auto raNge","sElect 2par pt","draw laBled","lOad branch","codiM-2 table"};
+  static  char key[]="islpvrcwadtnebom";
   char ch;
-  ch=(char)auto_pop_up_list("File",m,key,15,15,0,10,10,afile_hint,
+  ch=(char)auto_pop_up_list("File",m,key,16,16,0,10,10,afile_hint,
 		       Auto.hinttxt);
+  if(ch=='m'){
+    codim2_open();
+    return;
+  }
   if(ch=='i'){
     load_auto_orbit();
     return;

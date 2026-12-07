@@ -41,6 +41,7 @@ Changes to upstream files are marked with `XPPAUT-Web:` comments.
 | `arrayplot.c` | `aplot_gif_note()`: set `indexn` (last column drawn) before writing the GIF note | Upstream never sets it, so the note named the last column "? (0)" |
 | `dde_po_xpp.c` | Declare `redraw_auto_menus()` as `void`, as `auto_x11.c` defines it | Declared `int` there: harmless on the desktop, but in WebAssembly a call through the wrong signature traps ("unreachable"), so Run -> Periodic on a delay equation crashed |
 | `surface.c` | `<stdlib.h>` instead of `stdfix.h`; new `surface_export()` | `stdfix.h` declares libc without prototypes (as before); `surface_export()` lets Save session write the Surface view (web/xlib/xpp_hooks.c) |
+| `alleq.c`, `codim2.c`, `branchend.c` | `<stdlib.h>` instead of `stdfix.h` | new in 8.5; same reason as `surface.c` |
 | `pop_list.c` | WebAssembly build only: in `xpp_next_event()`, a script's timed wait calls `xppweb_script_wait(ms)` (web/xlib/platform_web.c) instead of `select()` on the X connection | There is no X connection in the browser; the page must get a turn (to draw, and to deliver the key that ends a `pause`) while a script waits |
 | `xpp_script.c` | WebAssembly build only: `script_run_from_menu()` runs the script named in `xppweb_script_pick` (set by the page's Scripts menu through `xw_pick_script`) instead of opening the file selector | XPP's file selector is small on phones; the page lists the scripts and starts the chosen one through XPP's own File -> Do script |
 | `xpp_script.c` | WebAssembly build only: `shot name.png` (and `shot auto name.png`) saves the graph or AUTO diagram as on screen, as PNG at twice the size (`xppweb_shot_png`, web/xlib/xpp_hooks.c) | A picture that phones show directly; .ps/.svg need another app |
@@ -314,3 +315,27 @@ with a new `xpp_doc.pdf`, merged three-way on top of the 25 November source
 - Symplectic is now 2-stage Gauss-Legendre (order 4, fixed step, any
   dimension) with nUmerics settings GL4 tolerance and max iter (`odesol2.c/.h`,
   `numerics.c`, `flags.c/.h`, `menus.h`).
+
+### XPPAUT 8.5 (Bard Ermentrout, 7 December 2026)
+
+`xppsrc8.5.tgz` (SHA-256 a06f7efe2eac9797582d3c39db5511765e4d118c05278bc115d0185e3442e881),
+with a new `xpp_doc.pdf`, merged three-way on top of the 2 December source.
+Version 8.5.2 (`web/Makefile`: `-DMYSTR1=8.5`).
+
+- Sliders: up to six rows of three (+/- buttons), a click on a name in the
+  Parameters/ICs window binds it to a slider, eq/tr/all/sep/str/sun
+  buttons; @ options S1-S18, SLO1-SLO18, SHI1-SHI18, SLIDEEQ, SLIDETRAJ,
+  SLIDEALL, SLIDESEP, SLIDESTR, SLIDESUN (`init_conds.c/.h`, `load_eqn.c/.h`,
+  `main.c/.h`, `many_pops.c`, `pop_list.c/.h`).
+- New `alleq.c/.h`: all equilibria of a planar flow (Sing pts -> All 2D,
+  `menudrive.c/.h`, `menus.h`, `kbs.h`); `gear.c`, `integrate.c/.h`.
+- New `codim2.c/.h`, `codim2ui.h`: the table of codim-2 points (AUTO File ->
+  codiM-2 table; `auto_nox.c`, `hopf_l1.c`, `diagram.c`, `eig_list.c`).
+- New `branchend.c/.h`: a periodic branch whose period grows is reported as
+  a SNIC or a homoclinic.
+
+One conflict: `init_conds.c` `resize_par_box()`, rewritten by Bard; his
+version taken (it no longer has the `waitasec` our patch commented out).
+The three new files include `<stdlib.h>` instead of `stdfix.h`. New Xlib calls
+in `web/xlib/xlib.c`: `XMoveWindow`, `XGetWMNormalHints`, `XSetWMNormalHints`.
+`alleq.o codim2.o branchend.o` added to `web/objects.txt`.

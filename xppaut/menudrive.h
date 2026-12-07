@@ -41,6 +41,7 @@
 #define M_SM 51
 #define M_SR 52
 #define M_SC 53
+#define M_SA 54   /* all equilibria of a 2D flow */
 
 #define M_DD 60
 #define M_DF 61
