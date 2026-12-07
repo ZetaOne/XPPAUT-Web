@@ -125,15 +125,32 @@ interface Row {
   value: HTMLOutputElement
   play: HTMLButtonElement
   ready: boolean // XPP's slider k is set up for this row
+  el?: HTMLElement
 }
+
+/** XPP 8.5's switches next to the sliders, in its order */
+const SWITCHES: Array<[string, string]> = [
+  ['eq', 'Equilibria follow the sliders: find, classify and draw them as you slide'],
+  ['tr', 'With eq: also draw the trajectory'],
+  ['all', 'With eq: every equilibrium of a two-variable flow'],
+  ['sep', 'With eq: the stable manifolds (separatrices) of the saddles'],
+  ['str', 'With all: the strong stable directions of the stable nodes'],
+  ['sun', 'With all: the strong unstable directions of the unstable nodes'],
+]
 
 export class SliderDrawer {
   readonly el: HTMLElement
   private rows: Row[] = []
+  private rowsEl: HTMLElement
+  private countEl: HTMLElement
+  private plus: HTMLButtonElement
+  private minus: HTMLButtonElement
+  private switches: HTMLButtonElement[] = []
   private pending = new Map<number, number>()
   private playing: { row: Row; dir: number } | null = null
   private session: () => XppSession | null
   private tip: (m: string) => void
+  private seen = '' // what XPP's sliders and switches were at the last sync
 
   constructor(parent: HTMLElement, session: () => XppSession | null, tip: (m: string) => void) {
     this.session = session
@@ -142,13 +159,44 @@ export class SliderDrawer {
     this.el.className = 'sliders'
     this.el.hidden = true
     this.el.innerHTML = `<div class="sliders-head"><b>Sliders</b>
-      <span>XPP's three Par/Var sliders: XPP re-runs the model as you move one</span>
-      <button type="button" class="sliders-close" aria-label="Close">×</button></div>`
+      <span>XPP's Par/Var sliders: XPP re-runs the model as you move one</span>
+      <button type="button" class="sliders-close" aria-label="Close">×</button></div>
+      <div class="slider-switches" role="group" aria-label="What moving a slider shows"></div>
+      <div class="slider-rows"></div>
+      <div class="slider-more"><button type="button" class="minus">− row</button>
+      <span></span><button type="button" class="plus">+ row</button></div>`
     this.el.querySelector('.sliders-close')!.addEventListener('click', () => this.toggle(false))
-    for (let k = 0; k < 3; k++) this.rows.push(this.makeRow(k))
+    this.rowsEl = this.el.querySelector('.slider-rows')!
+    this.countEl = this.el.querySelector('.slider-more span')!
+    this.plus = this.el.querySelector('.slider-more .plus')!
+    this.minus = this.el.querySelector('.slider-more .minus')!
+    // the same as XPP's + and - under its sliders: a row of three more or less
+    this.plus.addEventListener('click', () => void this.changeRows(1))
+    this.minus.addEventListener('click', () => void this.changeRows(-1))
+    const bar = this.el.querySelector('.slider-switches')!
+    SWITCHES.forEach(([label, title], i) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.textContent = label
+      b.title = title
+      b.setAttribute('aria-pressed', 'false')
+      // pressed as XPP's own button is: XPP flips it and redraws
+      b.addEventListener('click', () => {
+        this.session()?.slideSwitch(i)
+        setTimeout(() => this.sync(true), 150)
+      })
+      bar.append(b)
+      this.switches.push(b)
+    })
     parent.append(this.el)
-    // apply the latest value whenever XPP is free (one run at a time)
-    setInterval(() => this.flush(), 120)
+    // apply the latest value whenever XPP is free (one run at a time), and
+    // follow what is done in XPP's own window (+ / -, a name clicked onto a
+    // slider, a slider dragged, a switch pressed)
+    let tick = 0
+    setInterval(() => {
+      this.flush()
+      if (this.open && ++tick % 4 === 0) this.sync()
+    }, 120)
   }
 
   get open() {
@@ -162,10 +210,17 @@ export class SliderDrawer {
     return on
   }
 
+  private async changeRows(delta: number) {
+    const s = this.session()
+    if (!s) return
+    await s.sliderRows(delta)
+    this.refresh()
+  }
+
   private makeRow(k: number): Row {
     const d = document.createElement('div')
     d.className = 'slider-row'
-    d.innerHTML = `<select aria-label="Parameter or variable"></select>
+    d.innerHTML = `<select aria-label="Parameter or variable for slider ${k + 1}"></select>
       <input type="number" class="lo" aria-label="Low" step="any">
       <input type="range" class="range" aria-label="Value" min="0" max="100" step="1">
       <input type="number" class="hi" aria-label="High" step="any">
@@ -180,19 +235,71 @@ export class SliderDrawer {
       value: d.querySelector('output')!,
       play: d.querySelector('.play')!,
     }
+    row.el = d
     row.name.addEventListener('change', () => this.choose(row))
     row.lo.addEventListener('change', () => this.rebound(row))
     row.hi.addEventListener('change', () => this.rebound(row))
     row.range.addEventListener('input', () => this.slid(row))
     row.play.addEventListener('click', () => (this.playing?.row === row ? this.stopPlay() : this.startPlay(row)))
-    this.el.append(d)
+    this.rowsEl.append(d)
     return row
+  }
+
+  /** as many rows as XPP has sliders */
+  private matchCount(n: number) {
+    while (this.rows.length < n) this.rows.push(this.makeRow(this.rows.length))
+    while (this.rows.length > n) {
+      const row = this.rows.pop()!
+      if (this.playing?.row === row) this.stopPlay()
+      this.pending.delete(row.k)
+      row.el?.remove()
+    }
+    this.countEl.textContent = `${n} of 18`
+    this.plus.disabled = n >= 18
+    this.minus.disabled = n <= 3
+  }
+
+  /** the switches as XPP has them; those that do not apply here are off */
+  private showSwitches() {
+    const sw = this.session()?.slideSwitches()
+    if (!sw) return
+    this.switches.forEach((b, i) => {
+      const usable = i === 0 ? sw.eq : i === 2 || i >= 4 ? sw.all : sw.eq
+      b.disabled = !usable
+      b.setAttribute('aria-pressed', String(sw.on[i] && usable))
+    })
+  }
+
+  /** follow XPP when something changed there (not while a row is being moved) */
+  private sync(force = false) {
+    const s = this.session()
+    if (!s || s.busy) return
+    const n = s.sliderCount()
+    const infos = Array.from({ length: n }, (_, k) => s.sliderInfo(k))
+    const key = JSON.stringify([n, s.slideSwitches(), infos])
+    if (!force && key === this.seen) return
+    this.seen = key
+    if (n !== this.rows.length) return this.refresh()
+    this.showSwitches()
+    for (const row of this.rows) {
+      if (this.pending.has(row.k) || this.playing?.row === row || row.el?.contains(document.activeElement)) continue
+      const info = infos[row.k]
+      if (!info) continue
+      if (row.name.value !== info.name) row.name.value = info.name
+      row.lo.value = String(info.lo)
+      row.hi.value = String(info.hi)
+      this.setRange(row, info.value)
+      row.ready = true
+      this.enable(row)
+    }
   }
 
   /** fill the rows from the model and from XPP's sliders */
   refresh() {
     const s = this.session()
     if (!s) return
+    this.matchCount(s.sliderCount())
+    this.showSwitches()
     const params = s.params()
     for (const row of this.rows) {
       const info = s.sliderInfo(row.k)

@@ -1033,7 +1033,7 @@ setInterval(() => {
   }
 }, 120)
 const paramsReply = () =>
-  session && ws.post({ t: 'params', list: session.params(), sliders: [0, 1, 2].map((k) => session!.sliderInfo(k)) })
+  session && ws.post({ t: 'params', list: session.params(), sliders: Array.from({ length: session.sliderCount() }, (_, k) => session!.sliderInfo(k)) })
 ws.onMessage(async (m) => {
   if (m.t === 'hello') return ws.post({ t: 'xpp-here', ode: odeName, dir: wsDir })
   if (session && m.t === 'cmd') {
@@ -1291,6 +1291,8 @@ mobile.tip = notice
 const loupe = new Loupe(desktop, () => session)
 loupe.enabled = () => mobile.device !== 'desktop'
 const sliders = new SliderDrawer(desktop, () => session, notice)
+// for scripts and tests: open or close the touch Sliders panel
+;(window as any).xppSliders = (on?: boolean) => sliders.toggle(on)
 const cmdlib = new CommandLibrary(mobile, notice)
 $('cmdlibbtn').addEventListener('click', () => {
   ;($('settings') as HTMLDetailsElement).open = false

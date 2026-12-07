@@ -1584,6 +1584,65 @@ summary.round:focus-visible,
   display: none;
 }
 
+/* up to 18 sliders: the list scrolls (head, switches and +/- stay) */
+.sliders {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  max-height: min(70vh, calc(100% - 76px));
+}
+
+:root[data-orient='landscape'] .sliders {
+  max-height: none;
+}
+
+.slider-rows {
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-gutter: stable;
+  padding-right: 2px;
+}
+
+/* XPP 8.5's eq tr all sep str sun, as big touch buttons; on = filled */
+.slider-switches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.slider-switches button {
+  min-height: 40px;
+  font: 600 15px ui-monospace, monospace;
+}
+
+.slider-switches button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg, #fff);
+}
+
+.slider-switches button:disabled {
+  opacity: 0.4;
+}
+
+.slider-more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slider-more span {
+  flex: 1;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.slider-more button {
+  min-height: 38px;
+  min-width: 5.5em;
+}
+
 :root[data-orient='landscape'] .sliders {
   left: auto;
   top: 8px;
@@ -1613,7 +1672,7 @@ summary.round:focus-visible,
 
 .slider-row {
   display: grid;
-  grid-template-columns: 4.5em 1fr 4.5em 2.8em;
+  grid-template-columns: 4.5em 1fr 4.5em 3.8em;
   grid-template-areas:
     'name name name out'
     'lo range hi play';

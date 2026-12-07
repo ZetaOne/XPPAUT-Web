@@ -1,7 +1,7 @@
 /*
  * Small read/set hooks into XPP for the page's touch controls (src/touch.ts):
  * the coordinates under a finger, the parameter list, the three Par/Var
- * sliders, data as CSV, and the state as a .set file for auto-save.
+ * sliders (all rows, + / -, and the eq/tr/all/sep/str/sun switches), data as CSV, and the state as a .set file for auto-save.
  *
  * Nothing here runs XPP's numerics directly: the page changes a parameter by
  * moving XPP's own slider with ordinary pointer events, so XPP re-runs the
@@ -30,7 +30,8 @@ extern int IXPLT, IYPLT;
 extern int NODE, NUPAR, NEQ, NMarkov, storind;
 extern float **storage;
 extern char upar_names[MAXPAR][11], uvar_names[MAXODE][12];
-extern PAR_SLIDER my_par_slide[MAX_PAR_SLIDERS]; /* 18 since XPPAUT 8.5 (the first three are used here) */
+extern PAR_SLIDER my_par_slide[MAX_PAR_SLIDERS]; /* 18 since XPPAUT 8.5: rows of three, + / - */
+extern int SLIDEEQ, SLIDETRAJ, SLIDEALL, SLIDESEP, SLIDESTR, SLIDESUN, DelayFlag, METHOD;
 extern char this_file[];
 extern BIFUR Auto;
 extern AUTOWIN AutoW;
@@ -133,9 +134,62 @@ EMSCRIPTEN_KEEPALIVE int xw_params(char *buf, int n)
  * own "Set Sliders" dialog does. out: slide window's root x, y, width,
  * height. Returns 0 (bad name or range) or 1.
  */
+/* how many sliders XPP shows now (rows of three; + / - change it) */
+EMSCRIPTEN_KEEPALIVE int xw_slider_count(void)
+{
+  return slider_rows() * SLIDERS_PER_ROW;
+}
+
+/* XPP's + (delta 1) or - (-1) under the sliders; returns the new count */
+EMSCRIPTEN_KEEPALIVE int xw_slider_rows(int delta)
+{
+  slider_change_rows(delta);
+  return xw_slider_count();
+}
+
+/* the switches next to the sliders (8.5): out[0..5] = eq, tr, all, sep, str,
+   sun as XPP has them; out[6] = eq can be used (not for delay equations or
+   maps), out[7] = all/str/sun can (a flow with two variables) */
+EMSCRIPTEN_KEEPALIVE void xw_slide_switches(int *out)
+{
+  extern int NODE, NMarkov;
+  out[0] = SLIDEEQ; out[1] = SLIDETRAJ; out[2] = SLIDEALL;
+  out[3] = SLIDESEP; out[4] = SLIDESTR; out[5] = SLIDESUN;
+  out[6] = DelayFlag == 0 && METHOD != 0;
+  out[7] = out[6] && NODE == 2 && NMarkov == 0;
+}
+
+/* the mapped window inside d whose label (the text drawn in it) is s */
+static xw_drawable *find_label(xw_drawable *d, const char *s)
+{
+  for (int i = 0; i < d->nchildren; i++) {
+    xw_drawable *c = d->children[i];
+    if (!c->mapped) continue;
+    if (!strcmp(c->label, s)) return c;
+    xw_drawable *f = find_label(c, s);
+    if (f) return f;
+  }
+  return 0;
+}
+
+/* where switch `which` (0 eq ... 5 sun) is: out = x, y (root coordinates),
+   width, height. The page presses it with an ordinary click, so XPP handles
+   it in its own event loop (it may compute manifolds, which yields) */
+EMSCRIPTEN_KEEPALIVE int xw_slide_switch_where(int which, int *out)
+{
+  static const char *names[] = {"eq", "tr", "all", "sep", "str", "sun"};
+  if (which < 0 || which > 5) return 0;
+  xw_drawable *w = find_label(xw_root(), names[which]);
+  if (!w || !xw_viewable(w)) return 0;
+  xw_root_origin(w, &out[0], &out[1]);
+  out[2] = w->width;
+  out[3] = w->height;
+  return 1;
+}
+
 EMSCRIPTEN_KEEPALIVE int xw_slider_setup(int k, const char *name, double lo, double hi, double val, int *out)
 {
-  if (k < 0 || k > 2 || hi <= lo || val < lo || val > hi || strlen(name) >= 20) return 0;
+  if (k < 0 || k >= xw_slider_count() || hi <= lo || val < lo || val > hi || strlen(name) >= 20) return 0;
   PAR_SLIDER *p = &my_par_slide[k];
   char nm[20];
   strcpy(nm, name);
@@ -161,7 +215,7 @@ EMSCRIPTEN_KEEPALIVE int xw_slider_setup(int k, const char *name, double lo, dou
 /* where slider k's slide is (root coordinates), and its length (p->l) */
 EMSCRIPTEN_KEEPALIVE int xw_slider_where(int k, int *out)
 {
-  if (k < 0 || k > 2) return 0;
+  if (k < 0 || k >= MAX_PAR_SLIDERS) return 0;
   PAR_SLIDER *p = &my_par_slide[k];
   xw_drawable *w = xw_lookup(p->slide);
   if (!w || !xw_viewable(w)) return 0;
@@ -174,7 +228,7 @@ EMSCRIPTEN_KEEPALIVE int xw_slider_where(int k, int *out)
 /* what slider k shows: in use, value, low, high; name in `name` */
 EMSCRIPTEN_KEEPALIVE int xw_slider_info(int k, double *out, char *name, int nlen)
 {
-  if (k < 0 || k > 2) return 0;
+  if (k < 0 || k >= MAX_PAR_SLIDERS) return 0;
   PAR_SLIDER *p = &my_par_slide[k];
   out[0] = p->use;
   out[1] = p->val;

@@ -358,7 +358,54 @@ export class XppSession {
     }
   }
 
-  /** what XPP's Par/Var slider k (0-2) is set to */
+  /** how many sliders XPP shows (rows of three, up to 18; its + / - change it) */
+  sliderCount(): number {
+    return this.mod?._xw_slider_count?.() ?? 3;
+  }
+
+  /** XPP's + (1) or - (-1) under the sliders: add or remove a row */
+  sliderRows(delta: number): Promise<number> {
+    return new Promise((resolve) => this.queue(() => resolve(this.mod._xw_slider_rows(delta))));
+  }
+
+  /** XPP 8.5's switches next to the sliders, eq tr all sep str sun, and
+   *  whether eq (and all, str, sun) can be used for this model */
+  slideSwitches(): { on: boolean[]; eq: boolean; all: boolean } | null {
+    const m = this.mod;
+    if (!m?._xw_slide_switches) return null;
+    const buf = m._malloc(8 * 4);
+    try {
+      m._xw_slide_switches(buf);
+      const v = [...new Int32Array(m.HEAPU8.buffer, buf, 8)];
+      return { on: v.slice(0, 6).map(Boolean), eq: !!v[6], all: !!v[7] };
+    } finally {
+      m._free(buf);
+    }
+  }
+
+  /** press switch i (0 eq, 1 tr, 2 all, 3 sep, 4 str, 5 sun) as XPP's button */
+  slideSwitch(i: number): void {
+    const m = this.mod;
+    if (!m?._xw_slide_switch_where) return;
+    const buf = m._malloc(16);
+    let at: number[] | null = null;
+    try {
+      if (m._xw_slide_switch_where(i, buf)) at = [...new Int32Array(m.HEAPU8.buffer, buf, 4)];
+    } finally {
+      m._free(buf);
+    }
+    if (!at) return;
+    // a click on XPP's button, handled in XPP's own event loop (it may
+    // compute, and redraw as it goes)
+    const [x, y] = [at[0] + (at[2] >> 1), at[1] + (at[3] >> 1)];
+    this.queue(() => {
+      m._xw_input_motion(x, y, 0);
+      m._xw_input_button(x, y, 1, 1, 0);
+      m._xw_input_button(x, y, 1, 0, Button1Mask);
+    });
+  }
+
+  /** what XPP's Par/Var slider k (0-17) is set to */
   sliderInfo(k: number): { name: string; value: number; lo: number; hi: number } | null {
     const m = this.mod;
     if (!m) return null;
