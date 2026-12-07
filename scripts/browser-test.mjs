@@ -5,7 +5,8 @@
 //   node scripts/browser-test.mjs URL "wait 3000" "key i" "key g" "shot out.png"
 //
 //   wait MS            sleep
-//   waitfor JS         poll until the expression is truthy (10 s timeout)
+//   waitfor JS         poll until the expression is truthy (10 s, or
+//                      WAITFOR_MS)
 //   key KEY            press and release (KeyboardEvent.key, e.g. i, Enter)
 //   type TEXT          type characters
 //   click X Y          left click at page coordinates
@@ -116,7 +117,8 @@ try {
     if (cmd === 'wait') await sleep(+a[0]);
     else if (cmd === 'waitfor') {
       let ok = false;
-      for (let i = 0; i < 100 && !ok; i++) {
+      const tries = +(process.env.WAITFOR_MS || 10000) / 100;
+      for (let i = 0; i < tries && !ok; i++) {
         const r = await send('Runtime.evaluate', { expression: rest, returnByValue: true });
         ok = !!r.result.value;
         if (!ok) await sleep(100);
