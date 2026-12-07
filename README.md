@@ -128,6 +128,10 @@ Examples (pick the model, then File → Do script):
 - `wc-codim2.xps` (with `wc.ode`): two-parameter Hopf and fold curves of
   the Wilson–Cowan model, then the codim-2 table: a Bautin point, a cusp
   and a Bogdanov–Takens point.
+- `wc-thick.xps` (with `wc.ode`, which sets `@ lw=3,lwa=4`): thick
+  nullclines and trajectories onto the limit cycle, then AUTO's diagram
+  with its stable branches 4 pixels wide; saved as `wc-thick.png` and
+  `wc-thick-auto.png`. Delete the `@ lw` line to compare with thin lines.
 
 ## New in XPPAUT 8.4: scripting
 
