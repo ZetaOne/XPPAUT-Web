@@ -40,7 +40,6 @@ extern char uvar_names[MAXODE][12];
 void eigen(int n,double *a,double *ev,double *work,int *ierr);
 void evaluate_derived(void);
 void redo_all_fun_tables(void);
-void auto_prefill_homoclinic(const double *x,int nu,int ns);
 int codim2_record_end(int type,int icp1,const double *par,const double *u,int n,double per,
 		      int ibr,int lab,int nu,int ns,int rev,const char *note);
 
@@ -232,6 +231,23 @@ static void count_eigs(const double *ev,int n,int *nplus,int *nminus,int *plusre
   }
 }
 
+/* A labelled orbit of the branch whose period is large but still manageable: at least 20 times the smallest period, at most 2e5, and
+   as close as possible (on a log scale) to 1e4.  Only labelled orbits are stored in AUTO's solution file, so these are the ones that can be
+   grabbed and continued. */
+static DIAGRAM *pick_moderate(DIAGRAM **pts,int m,double Tmin)
+{
+  DIAGRAM *best=NULL;
+  double bd=1.e300;
+  int k;
+  for(k=0;k<m;k++){
+    double T=pts[k]->per,d;
+    if(pts[k]->lab<=0||T<20.0*Tmin||T>2.0e5)continue;
+    d=fabs(log10(T)-4.0);
+    if(d<bd){bd=d;best=pts[k];}
+  }
+  return best;
+}
+
 /* Classify the end of one branch.  pts[0..m-1] are its points in order.  Returns 1 if there is something to report. */
 static int classify_branch(DIAGRAM **pts,int m,DIAGRAM **all,int nall)
 {
@@ -353,12 +369,9 @@ static int classify_branch(DIAGRAM **pts,int m,DIAGRAM **all,int nall)
                 /* the dimensions of the unstable and stable manifolds of the saddle */
                 {
                   int nu=np,ns=nm;
-                  char nn[32];
-                  sprintf(nn,"HOM?");
-                  add_note(last->ibr,last->lab,nn);
-                  auto_prefill_homoclinic(xe,nu,ns);
+                  add_note(last->ibr,last->lab,"HOM?");
                   codim2_record_end(C2_HOM,icp1,parrow,xe,n,last->per,last->ibr,last->lab,nu,ns,(np==1&&pr)?0:1,"");
-                  plintf("Branch %d ends with its period (%g) still growing: the orbits pass close to a saddle with %d unstable and %d stable directions, so a homoclinic orbit is probably near %s = %g.  The saddle is loaded for Run, Homoclinic; click its HOM? row in the table of special points to import the last orbit.\n",
+                  plintf("Branch %d ends with its period (%g) still growing: the orbits pass close to a saddle with %d unstable and %d stable directions, so a homoclinic orbit is probably near %s = %g.\n",
                          -last->ibr,last->per,nu,ns,upar_names[AutoPar[icp1]],pbar);
                   result=1;
                 }
@@ -382,6 +395,17 @@ static int classify_branch(DIAGRAM **pts,int m,DIAGRAM **all,int nall)
              upar_names[AutoPar[icp1]],par[icp1]);
       result=1;
     }
+  }
+  if(result){
+    /* offer an orbit of moderate period to continue with Fixed Period, which is how to follow the curve in two parameters */
+    DIAGRAM *pk=pick_moderate(pts,m,Tmin);
+    if(pk!=NULL){
+      add_note(pk->ibr,pk->lab,"LPO");
+      codim2_record_end(C2_LPO,icp1,pk->par,pk->ubar,n,pk->per,pk->ibr,pk->lab,0,0,0,"Run, Fixed Period");
+      plintf("   The orbit of period %g (label %d) is labelled on this branch: click its LPO row in the table (or grab it), then Run, Fixed Period continues it in two parameters.  A large period approximates the curve of SNIC or homoclinic orbits.\n",pk->per,pk->lab);
+    }
+    else
+      plintf("   No orbit of moderate period is labelled on this branch.  Set NPr to 3 in Numerics and run the branch again: then orbits of all periods are labelled, and one of period about 1000 to 10000 can be continued with Run, Fixed Period in two parameters.\n");
   }
   for(i=0;i<NAutoPar&&i<8;i++)constants[Auto_index_to_array[i]]=saved[i];
   evaluate_derived();

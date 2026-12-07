@@ -90,6 +90,38 @@ EMSCRIPTEN_KEEPALIVE int xw_toplevel_info(Window w, int *out)
   return 1;
 }
 
+/* Layout check (scripts/check-layout.mjs): the mapped windows inside
+   top-level w that stick out of their parent by more than 2 pixels, i.e.
+   parts of XPP's layout that are cut off. Written to buf as lines
+   "label x,y wxh in pwxph"; returns how many. */
+static int clip_walk(xw_drawable *p, char *buf, int n, int *used)
+{
+  int count = 0;
+  for (int i = 0; i < p->nchildren; i++) {
+    xw_drawable *c = p->children[i];
+    if (!c->mapped) continue;
+    int r = c->x + c->width + 2 * c->border_width, b = c->y + c->height + 2 * c->border_width;
+    if (r > p->width + 2 || b > p->height + 2) {
+      count++;
+      if (*used < n - 1)
+        *used += snprintf(buf + *used, n - *used, "%s %d,%d %dx%d in %dx%d\n",
+                          c->label[0] ? c->label : "-", c->x, c->y, c->width, c->height,
+                          p->width, p->height);
+    }
+    count += clip_walk(c, buf, n, used);
+  }
+  return count;
+}
+
+EMSCRIPTEN_KEEPALIVE int xw_clipped(Window w, char *buf, int n)
+{
+  xw_drawable *t = xw_lookup(w);
+  int used = 0;
+  if (n > 0) buf[0] = 0;
+  if (!t || !t->is_window) return 0;
+  return clip_walk(t, buf, n, &used);
+}
+
 /* ---- files XPP writes ---------------------------------------------------
    Linked with -Wl,--wrap=fopen -Wl,--wrap=fclose: XPP's calls come here.
    When a file opened for writing is closed, tell the page (Module.xppFileWritten

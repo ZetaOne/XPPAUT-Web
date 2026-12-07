@@ -46,10 +46,8 @@ extern Window draw_win;
 extern int SCALEX;
 extern int XPPBatch;
 void wm_register_close(Window top,Window btn);
-void auto_prefill_homoclinic(const double *x,int nu,int ns);
-void load_auto_orbitx(int ibr,int flag,int lab,double per);
+int auto_goto_point(int kind,const char *symb,int n,int label,int branch,char *err,int errsize);
 void branch_end_clear(void);
-void auto_clear_grab(void);
 
 typedef struct {
   int type,kind,curve,icp1,icp2,nu;
@@ -277,6 +275,19 @@ static void codim2_goto(int k)
   r=&rows[k];
   draw_list();
 
+  if(r->oneparam&&r->type==C2_LPO){
+    /* Grab the orbit (as Grab and Enter do; this also loads its parameters and state), so that Run offers Extend and Fixed Period.
+       Fixed Period continues the orbit in two parameters with its period held fixed; for a large period this approximates the curve of
+       SNIC or homoclinic orbits. */
+    char err[200]="";
+    if(auto_goto_point(1,"",1,r->lab,0,err,sizeof(err))==0)
+      sprintf(msg,"LPO: the orbit of period %.5g (label %d) is grabbed; Run, Fixed Period continues it in two parameters",r->per,r->lab);
+    else
+      sprintf(msg,"LPO: %s",err);
+    bottom_msg(2,msg);
+    return;
+  }
+
   /* the lines in the two-parameter diagram (not for the end of a branch of periodic orbits, which is a one-parameter notion) */
   if(!r->oneparam)codim2_set_cross(r->p1,r->p2,r->icp1,r->icp2);
 
@@ -305,17 +316,8 @@ static void codim2_goto(int k)
        MyGraph->xv[0]>=1&&MyGraph->xv[0]<=NODE&&MyGraph->yv[0]>=1&&MyGraph->yv[0]<=NODE)
       eq_symb(r->u,1);
   }
-  if(r->oneparam&&r->type==C2_HOM){
-    /* Set up for Run, Homoclinic in AUTO: the last orbit of the branch goes into the data browser (as Import orbit does), and the
-       saddle and the dimensions of its manifolds are what the Homoclinic info dialog will show. */
-    auto_prefill_homoclinic(r->u,r->nunst,r->nstab);
-    auto_clear_grab();   /* a point that is still grabbed would make Run offer its own menu, not the Start menu */
-    if(r->lab>0)load_auto_orbitx(r->ibr,1,r->lab,r->per);
-    if(!XPPBatch&&r->u&&!MyGraph->ThreeDFlag&&!MyGraph->TimeFlag&&
-       MyGraph->xv[0]>=1&&MyGraph->xv[0]<=NODE&&MyGraph->yv[0]>=1&&MyGraph->yv[0]<=NODE)
-      eq_symb(r->u,1);
-    sprintf(msg,"HOM? at %s=%.6g (T=%.6g): orbit and saddle loaded, grab cleared; now Run, Homoclinic in AUTO   saddle eigenvalues: %s",r->name1,r->p1,r->per,r->eig);
-  }
+  if(r->oneparam&&r->type==C2_HOM)
+    sprintf(msg,"HOM? at %s=%.6g (T=%.6g): the orbits are approaching a homoclinic orbit to the saddle shown   saddle eigenvalues: %s",r->name1,r->p1,r->per,r->eig);
   else if(r->oneparam)
     sprintf(msg,"%s at %s=%.6g (T=%.6g): %s",c2_names[r->type],r->name1,r->p1,r->per,r->eig);
   else

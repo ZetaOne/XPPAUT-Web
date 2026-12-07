@@ -31,9 +31,12 @@
 //   cdp METHOD [JSON]  send a DevTools command and print its result
 //   offline [off]      cut the network (or restore it)
 //   reload             reload the page
+//   sh COMMAND         run a shell command (e.g. adb, to turn the emulator)
+//
+// URL - stays on the page that is open (with CDP_PORT, see below).
 //
 // Console output from the page is printed with a "page:" prefix.
-import { spawn } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -41,8 +44,11 @@ import { join } from 'node:path';
 const [url, ...steps] = process.argv.slice(2);
 const chrome = process.env.CHROME || 'google-chrome';
 const profile = mkdtempSync(join(tmpdir(), 'xppweb-chrome-'));
-const port = 9300 + Math.floor(Math.random() * 500);
-const proc = spawn(chrome, [
+// CDP_PORT=n: drive a browser that is already running with DevTools on port
+// n (e.g. the Android app's WebView: adb forward tcp:n localabstract:...)
+const attach = +(process.env.CDP_PORT || 0);
+const port = attach || 9300 + Math.floor(Math.random() * 500);
+const proc = attach ? null : spawn(chrome, [
   '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
   '--no-first-run', '--no-default-browser-check', '--window-size=1400,900', 'about:blank',
 ], { stdio: 'ignore' });
@@ -101,7 +107,7 @@ try {
   });
   await send('Runtime.enable');
   await send('Page.enable');
-  await send('Page.navigate', { url });
+  if (url !== '-') await send('Page.navigate', { url });
   await sleep(500);
   for (const step of steps) {
     const [cmd, ...a] = step.split(' ');
@@ -249,6 +255,8 @@ try {
       const off = a[0] !== 'off';
       await send('Network.enable');
       await send('Network.emulateNetworkConditions', { offline: off, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    } else if (cmd === 'sh') {
+      execSync(rest, { stdio: 'inherit' });
     } else if (cmd === 'reload') {
       await send('Page.reload', {});
       await sleep(1500);
@@ -258,7 +266,7 @@ try {
   console.error('browser-test:', e.message);
   code = 1;
 } finally {
-  proc.kill();
+  proc?.kill();
   await sleep(200);
   rmSync(profile, { recursive: true, force: true });
   process.exit(code);

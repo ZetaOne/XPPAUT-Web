@@ -182,6 +182,11 @@ int tfBell;
 
 /* slider switches (the eq / tr buttons): equilibria and manifolds follow the
    slider; keep drawing the trajectory too */
+/* width in pixels of the curves, nullclines and so on in the plot windows; 0 is the thinnest line X draws, and the fastest */
+int PlotLineWidth=0;
+/* the thick lines of the AUTO diagram (stable branches, two-parameter curves); the thin ones (unstable branches, periodic orbits, labels)
+   are half as wide, rounded up: the built-in 2 and 1 */
+int AutoLineWidth=2;
 int SLIDEEQ=0,SLIDETRAJ=0,SLIDEALL=0,SLIDESEP=0,SLIDESTR=0,SLIDESUN=0;
 char SLIDERVAR[MAX_PAR_SLIDERS][20];   /* @ S1..S18 */
 double SLIDERLO[MAX_PAR_SLIDERS];      /* @ SLO1..  */
@@ -352,6 +357,8 @@ int argc;
   notAlreadySet.NEWT_ERR=1;
   notAlreadySet.NULL_HERE=1;
   notAlreadySet.TUTORIAL=1;
+  notAlreadySet.LINEWIDTH=1;
+  notAlreadySet.LINEWIDTHA=1;
   notAlreadySet.SLIDEEQ=1;
   notAlreadySet.SLIDETRAJ=1;
   notAlreadySet.SLIDEALL=1;

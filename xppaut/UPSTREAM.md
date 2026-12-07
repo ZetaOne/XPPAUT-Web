@@ -339,3 +339,19 @@ version taken (it no longer has the `waitasec` our patch commented out).
 The three new files include `<stdlib.h>` instead of `stdfix.h`. New Xlib calls
 in `web/xlib/xlib.c`: `XMoveWindow`, `XGetWMNormalHints`, `XSetWMNormalHints`.
 `alleq.o codim2.o branchend.o` added to `web/objects.txt`.
+
+#### Update of 7 December (evening)
+
+`xppsrc8.5.tgz` (SHA-256 b146aac4902b4d87a65c8fe2284ed5709db129535fba4ce4371ad4008b917097)
+and `xpp_doc.pdf` (dated December 7), merged three-way on the morning drop
+(archived as `xppsrc8.5-2026-12-07b.tgz`). No conflicts besides the
+`stdfix.h` lines kept as before. Still 8.5.2.
+
+- Line widths: `@ LW=n` / `LINEWIDTH=n` and `-lw n` for the curves of the
+  plot windows (default 0), `@ LWA=n` and `-lwa n` for the AUTO diagram
+  (thick lines n, thin ones half; default 2) (`comline.c`, `graphics.c/.h`,
+  `axes2.c`, `auto_x11.c`, `load_eqn.c/.h`, `main.c`).
+- Codim-2 table: a new row type LPO, a labelled orbit of large period on a
+  branch that ends at a SNIC or homoclinic; clicking it grabs the orbit for
+  Run -> Fixed Period (`codim2.c/.h`, `branchend.c`, `auto_nox.c`,
+  `hopf_l1.c`).

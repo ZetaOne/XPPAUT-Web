@@ -1,3 +1,5 @@
+int auto_thick(void);
+int auto_thin(void);
 #include "branchend.h"
 #include "codim2ui.h"
 #include <string.h>
@@ -303,7 +305,7 @@ void pscolset2(int flag2)
 }
 void colset2(int flag2)
 {
-  LineWidth(2);
+  LineWidth(auto_thick());
   switch(flag2){
   case LPE2:
     autocol(LPE_color);
@@ -404,6 +406,7 @@ void draw_bif_axes()
  int x1=x0+Auto.wid,y1=y0+Auto.hgt;
  char junk[20],xlabel[20],ylabel[20];
  clear_auto_plot();
+ LineWidth(0);   /* the frame is always the thin line, whatever the curves use */
  ALINE(x0,y0,x1,y0);
  ALINE(x1,y0,x1,y1);
  ALINE(x1,y1,x0,y1);
@@ -1384,7 +1387,7 @@ void codim2_draw_cross(void)
   if(!c2_cross_on||!Auto.exist||Auto.plot!=P_P)return;
   if(Auto.icp1!=c2_cicp1||Auto.icp2!=c2_cicp2)return;
   if(c2_cx<Auto.xmin||c2_cx>Auto.xmax||c2_cy<Auto.ymin||c2_cy>Auto.ymax)return;
-  LineWidth(1);
+  LineWidth(auto_thin());
   autocol(0);
   auto_line(c2_cx,Auto.ymin,c2_cx,Auto.ymax);
   auto_line(Auto.xmin,c2_cy,Auto.xmax,c2_cy);
@@ -1445,7 +1448,7 @@ if(flag2>0&&Auto.plot!=P_P){ /* two parameter and not in two parameter plot, jus
     if(Auto.plot==PE_P||Auto.plot==FR_P)break;
     if(icp1!=Auto.icp1)break;
     if(flag2>0&&Auto.icp2!=icp2)break;
-    LineWidth(2);
+    LineWidth(auto_thick());
     colset(type);
     if(flag2>0){colset2(flag2);if(hbsign>0)autocol(HB_sub_color);}
     auto_line(x,y1,Auto.lastx,Auto.lasty);
@@ -1455,7 +1458,7 @@ if(flag2>0&&Auto.plot!=P_P){ /* two parameter and not in two parameter plot, jus
     if(Auto.plot==PE_P||Auto.plot==FR_P)break;
     if(icp1!=Auto.icp1)break;
     if(flag2>0&&Auto.icp2!=icp2)break;
-    LineWidth(1);
+    LineWidth(auto_thin());
         colset(type);
 	if(flag2>0){colset2(flag2);if(hbsign>0)autocol(HB_sub_color);}
     auto_line(x,y1,Auto.lastx,Auto.lasty);
@@ -1464,7 +1467,7 @@ if(flag2>0&&Auto.plot!=P_P){ /* two parameter and not in two parameter plot, jus
   case UPER:
     if(icp1!=Auto.icp1)break;
     if(flag2>0&&Auto.icp2!=icp2)break;
-    LineWidth(1);
+    LineWidth(auto_thin());
         colset(type);
 	if(flag2>0){colset2(flag2);if(hbsign>0)autocol(HB_sub_color);}
     if(chk_auto_bnds(ix,iy1))Circle(ix,iy1,3);
@@ -1474,7 +1477,7 @@ if(flag2>0&&Auto.plot!=P_P){ /* two parameter and not in two parameter plot, jus
   case SPER:
     if(icp1!=Auto.icp1)break;
     if(flag2>0&&Auto.icp2!=icp2)break;
-    LineWidth(1);
+    LineWidth(auto_thin());
         colset(type);
 	if(flag2>0){colset2(flag2);if(hbsign>0)autocol(HB_sub_color);}
     if(chk_auto_bnds(ix,iy1))FillCircle(ix,iy1,3);
@@ -1485,7 +1488,7 @@ if(flag2>0&&Auto.plot!=P_P){ /* two parameter and not in two parameter plot, jus
   if(lab!=0){
     if(icp1==Auto.icp1){
       if(flag2==0||(flag2>0&&Auto.icp2==icp2)){
-	LineWidth(1);
+	LineWidth(auto_thin());
         if(chk_auto_bnds(ix,iy1)){
 	ALINE(ix-4,iy1,ix+4,iy1);
 	ALINE(ix,iy1-4,ix,iy1+4); }
@@ -1493,9 +1496,14 @@ if(flag2>0&&Auto.plot!=P_P){ /* two parameter and not in two parameter plot, jus
 	ALINE(ix-4,iy2,ix+4,iy2);
 	ALINE(ix,iy2-4,ix,iy2+4);}
 	if(chk_auto_bnds(ix,iy1)){
-	  const char *be=branch_end_note(lab);   /* SNIC? or HOM? at the end of a branch of orbits */
+	  const char *be=branch_end_note(lab);   /* SNIC, SNIC?, HOM? or LPO at the end of a branch of orbits */
 	  ATEXT(ix+8,iy1+8,bob);
-	  if(be!=NULL)ATEXT(ix+8,iy1+22,(char *)be);
+	  if(be!=NULL){
+	    /* a small diamond on the point itself and the note just beside it, above the number of the label */
+	    ALINE(ix-5,iy1,ix,iy1-5);ALINE(ix,iy1-5,ix+5,iy1);ALINE(ix+5,iy1,ix,iy1+5);ALINE(ix,iy1+5,ix-5,iy1);
+	    /* HOM? and SNIC above the point, LPO below the number of its label: the orbits at the end of a branch pile up in one place */
+	    ATEXT(ix+9,(strcmp(be,"LPO")==0)?iy1+22:iy1-5,(char *)be);
+	  }
 	}
       }
     }
@@ -1505,7 +1513,7 @@ if(flag2>0&&Auto.plot!=P_P){ /* two parameter and not in two parameter plot, jus
     double xm=Auto.lastx+c2ev[c2i].frac*(x-Auto.lastx),ym=Auto.lasty+c2ev[c2i].frac*(y1-Auto.lasty);
     int ixm=IXVal(xm),iym=IYVal(ym);
     if(chk_auto_bnds(ixm,iym)){
-      LineWidth(1);
+      LineWidth(auto_thin());
       autocol(0);
       FillCircle(ixm,iym,4);
       ATEXT(ixm+8,iym-8,c2_names[c2ev[c2i].type]);
@@ -2435,28 +2443,6 @@ void auto_extend_ss()
     
   AutoTwoParam=0;
   do_auto(OPEN_3,APPEND,Auto.itp);
-}
-
-/* A saddle found at the end of a branch of periodic orbits, offered to Run, Homoclinic: it is both the left and the right
-   fixed point, and the dimensions of its unstable and stable manifolds are what the dialog will start from */
-void auto_prefill_homoclinic(const double *x,int nu,int ns)
-{
-  int i;
-  for(i=0;i<NODE&&i<100;i++){homo_l[i]=x[i];homo_r[i]=x[i];}
-  xAuto.nunstab=nu;
-  xAuto.nstab=ns;
-}
-
-/* The same as File, Clear grab, so that Run offers the choices for starting a new calculation (Steady state, Periodic,
-   Homoclinic, ...) and not those for the grabbed point.  The cross that marked the grabbed point is erased. */
-void auto_clear_grab(void)
-{
-  int had=grabpt.flag;
-  grabpt.flag=0;
-  if(Auto.exist){
-    redraw_auto_menus();
-    if(had)redraw_diagram();
-  }
 }
 
 int get_homo_info(int flg,int *nun,int *nst,double *ul, double *ur)

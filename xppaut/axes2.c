@@ -142,7 +142,7 @@ void find_max_min_tic(tmin,tmax,tic)
 void redraw_cube_pt(double theta,double phi)
 {
   char bob[50];
-  set_linestyle(0);
+  set_linestyle_thin(0);
   make_rot(theta,phi);
   clr_scrn();
   
@@ -154,7 +154,7 @@ void do_axes()
 {
     char s1[20],s2[20],s3[20];
     get_title_str(s1,s2,s3);
-    set_linestyle(0);
+    set_linestyle_thin(0);
     if(Xup){  re_title();
     SmallGr();
     }
@@ -173,7 +173,7 @@ void do_axes()
 void redraw_cube(double theta,double phi)
 {
   char bob[50];
-  set_linestyle(0);
+  set_linestyle_thin(0);
   make_rot(theta,phi); 
   blank_screen(draw_win);
   draw_unit_cube();

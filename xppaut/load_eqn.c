@@ -79,6 +79,7 @@ extern FILE *logfile;
 extern int OVERRIDE_QUIET;
 extern int OVERRIDE_LOGFILE;
 
+extern int PlotLineWidth,AutoLineWidth;
 extern int SLIDEEQ,SLIDETRAJ,SLIDEALL,SLIDESEP,SLIDESTR,SLIDESUN;
 extern char SLIDERVAR[MAX_PAR_SLIDERS][20];
 extern double SLIDERLO[MAX_PAR_SLIDERS];
@@ -2323,6 +2324,28 @@ if(msc("TUTORIAL",s1)){
    return;
  }
 
+ if(strcmp(s1,"LWA")==0){
+   int lw=(int)(atof(s2)+0.5);
+   if(lw<1)lw=1;
+   if(lw>30)lw=30;
+   if ((notAlreadySet.LINEWIDTHA||force) || ((mask!=NULL)&&(mask->LINEWIDTHA==1)))
+   {
+     AutoLineWidth=lw;
+     notAlreadySet.LINEWIDTHA=0;
+   }
+   return;
+ }
+ if(strcmp(s1,"LW")==0||msc("LINEWIDTH",s1)){
+   int lw=(int)(atof(s2)+0.5);   /* "lw=4." and "lw=4" both mean 4 */
+   if(lw<0)lw=0;
+   if(lw>30)lw=30;
+   if ((notAlreadySet.LINEWIDTH||force) || ((mask!=NULL)&&(mask->LINEWIDTH==1)))
+   {
+     PlotLineWidth=lw;
+     notAlreadySet.LINEWIDTH=0;
+   }
+   return;
+ }
  if(msc("SLIDEALL",s1)){
    if(!(msc(s2,"0")||msc(s2,"1")))
    {

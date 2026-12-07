@@ -77,6 +77,9 @@ function withoutButtons(text: string): string {
     .join('\n')
 }
 
+/** the smallest screen XPP is told it has (CSS pixels) */
+const MIN_SCREEN_W = 640, MIN_SCREEN_H = 600;
+
 /** a result window's text, as logged for summary.txt */
 export interface ResultText {
   time: Date
@@ -471,8 +474,12 @@ export class XppSession {
       xppBusy: (b: number) => {
         this.busy = !!b;
       },
-      xppScreenWidth: () => this.desktop.clientWidth,
-      xppScreenHeight: () => this.desktop.clientHeight,
+      // XPP lays its windows out for the screen size it is told (8.5: the main
+      // window is made wide enough for every slider column, ~900 px). A phone
+      // is narrower than that, so XPP gets a desktop-sized screen and the page
+      // scales the window down (Fit, pinch); otherwise the right half is cut.
+      xppScreenWidth: () => Math.max(this.desktop.clientWidth, MIN_SCREEN_W),
+      xppScreenHeight: () => Math.max(this.desktop.clientHeight, MIN_SCREEN_H),
     });
     const m = this.mod;
     this.infoPtr = m._malloc(5 * 4);
@@ -616,6 +623,33 @@ export class XppSession {
     const q = this.input;
     this.input = [];
     for (const f of q) f();
+  }
+
+  /** For scripts/check-layout.mjs: every shown window, its X size, where it
+   *  is on the page, and the parts of its layout that stick out of their
+   *  parent (cut off). */
+  layoutReport(): { title: string; active: boolean; w: number; h: number; page: number[]; canvas: number[]; clipped: string[] }[] {
+    const m = this.mod;
+    const out = [];
+    const buf = m._malloc(4096);
+    for (const p of this.panels.values()) {
+      if (!p.mapped || p.popup) continue;
+      if (!m._xw_toplevel_info(p.id, this.infoPtr)) continue;
+      const b = this.infoPtr >> 2;
+      m._xw_clipped(p.id, buf, 4096);
+      const r = p.el.getBoundingClientRect();
+      out.push({
+        title: p.title.textContent || '',
+        active: p.id === this.activeId,
+        w: m.HEAP32[b + 2],
+        h: m.HEAP32[b + 3],
+        page: [r.left, r.top, r.right, r.bottom].map(Math.round),
+        canvas: [p.canvas.width, p.canvas.height],
+        clipped: (m.UTF8ToString(buf) as string).split('\n').filter((l) => l),
+      });
+    }
+    m._free(buf);
+    return out;
   }
 
   private changedWindows = false;

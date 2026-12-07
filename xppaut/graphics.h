@@ -17,6 +17,7 @@ void init_x11(void);
 void init_ps(void);
 void init_svg(void);
 void point_x11(int xp, int yp);
+void set_linestyle_thin(int ls);
 void set_linestyle(int ls);
 void set_line_style_x11(int ls);
 void bead_x11(int x, int y);

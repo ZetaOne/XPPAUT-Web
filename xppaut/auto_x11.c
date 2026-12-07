@@ -1,5 +1,7 @@
 
 
+int auto_thick(void);
+int auto_thin(void);
 #include "auto_x11.h"
 #include "xpp_script.h"
 #include "auto_nox.h"
@@ -849,10 +851,10 @@ void MarkAuto(x,y)
      int x,y;
 {
 
-  LineWidth(2);
+  LineWidth(auto_thick());
   ALINE(x-8,y-8,x+8,y+8);
   ALINE(x+8,y-8,x-8,y+8);
-  LineWidth(1);
+  LineWidth(auto_thin());
 
 
 
@@ -873,11 +875,11 @@ void XORCross(x,y)
    }
 
      XSetFunction(display,small_gc,GXxor);
-      LineWidth(2);
+      LineWidth(auto_thick());
      ALINE(x-8,y,x+8,y);
      ALINE(x,y+8,x,y-8);
      XSetFunction(display,small_gc,GXcopy);
-    LineWidth(1);
+    LineWidth(auto_thin());
    if(xorfix)
    {
 	   XSetForeground(display,small_gc,MyForeColor);   
@@ -990,6 +992,19 @@ void auto_scroll_window()
 
 
   
+
+/* The widths used for the AUTO diagram: thick for the stable branches and the two-parameter curves, thin (half, rounded up) for the
+   unstable branches, periodic orbits and labels.  The built-in values are 2 and 1. */
+extern int AutoLineWidth;
+int auto_thick(void)
+{
+  return AutoLineWidth;
+}
+int auto_thin(void)
+{
+  int w=(AutoLineWidth+1)/2;
+  return (w<1)?1:w;
+}
 
 void LineWidth(wid)
      int wid;

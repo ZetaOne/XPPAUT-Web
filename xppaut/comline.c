@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include "xpp_script.h"
 #include "macros.h"
-#define NCMD 50 /* add new commands as needed  */
+#define NCMD 52 /* add new commands as needed  */
 
 #define MAKEC 0
 #define XORFX 1
@@ -61,6 +61,8 @@
 #define NOPAUSE 47
 #define MACDEF 48
 #define SHOWMAC 49
+#define LWIDTH 50
+#define LWAUTO 51
 
 extern OptionsSet notAlreadySet;
 
@@ -201,7 +203,9 @@ VOCAB my_cmd[NCMD]=
   {"-script",8},
   {"-nopause",9},
   {"-D",2},
-  {"-showmacros",11}
+  {"-showmacros",11},
+  {"-lw",4},
+  {"-lwa",5}
  };
 
 
@@ -472,6 +476,16 @@ int argc;
      }
      if(macro_define_cmdline(darg)<0)exit(2);
    }
+   if(k==35){ /* -lw n : the width of the lines of the plot */
+     if(i+1>=argc){plintf("-lw needs a width\n");exit(2);}
+     set_option("LW",argv[i+1],1,NULL);
+     i++;
+   }
+   if(k==36){ /* -lwa n : the width of the lines of the AUTO diagram */
+     if(i+1>=argc){plintf("-lwa needs a width\n");exit(2);}
+     set_option("LWA",argv[i+1],1,NULL);
+     i++;
+   }
    if(k==30){ /* -equil */
      BatchEquil=atoi(argv[i+1]);
      i++;
@@ -708,6 +722,10 @@ int parse_it(com)
       return 33;
     case MACDEF:
       return 34;
+    case LWIDTH:
+      return 35;
+    case LWAUTO:
+      return 36;
     case SHOWMAC:
       macro_set_echo(1);
       break;
@@ -769,6 +787,8 @@ int parse_it(com)
      plintf("  -plotfmt <svg|ps>       Set Batch plot format\n");
      plintf("  -mkplot                Do a plot in batch mode \n");
      plintf(" -ncdraw 1|2               Draw nullclines in batch (1) to file (2) \n");
+     plintf(" -lw n                     Width in pixels of the lines of the plots (0 is the thinnest) \n");
+     plintf(" -lwa n                    Width in pixels of the thick lines of the AUTO diagram (default 2) \n");
      plintf(" -dfdraw 1-5       Draw dfields in batch (1-3) to file (4-5)  \n");
      plintf("  -version               Print XPPAUT version and exit \n");
      plintf("  -readset <filename>   Read in a set file like the internal sets\n");

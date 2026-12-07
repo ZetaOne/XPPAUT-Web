@@ -16,7 +16,8 @@
 /* rows of the table that are not found by the test functions: the end of a branch of periodic orbits */
 #define C2_SNIC 5
 #define C2_HOM 6
-#define C2_NALL 7
+#define C2_LPO 7     /* a labelled orbit of large but manageable period: Run, Fixed Period continues it in two parameters */
+#define C2_NALL 8
 
 #define C2_LP 0     /* a fold curve of equilibria  */
 #define C2_HB 1     /* a Hopf curve of equilibria  */

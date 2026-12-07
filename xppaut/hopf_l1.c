@@ -407,7 +407,7 @@ int hopf_curve_sign(const double *par, const double *u, int icp1, int icp2)
 
 #include "codim2.h"
 
-char *c2_names[C2_NALL] = { "BT", "CP", "ZH", "HH", "GH", "SNIC", "HOM?" };
+char *c2_names[C2_NALL] = { "BT", "CP", "ZH", "HH", "GH", "SNIC", "HOM?", "LPO" };
 
 #define C2_NT C2_NTYPES
 

@@ -91,7 +91,13 @@ first in the Model list, under **New in XPPAUT 8.5**.
 - **AUTO: how a branch of periodic orbits ends.** When the period grows
   without bound, AUTO says whether the orbits run into a saddle-node (a
   **SNIC**) or a saddle (a **homoclinic** orbit); for a homoclinic, the
-  saddle is loaded for Run → Homoclinic.
+  saddle is loaded for Run → Homoclinic. It also offers a labelled orbit
+  of large period (row **LPO** in the table): click it, then Run → Fixed
+  Period follows the SNIC or homoclinic in two parameters (set NPr to 3 in
+  Numerics first so that many orbits are labelled).
+- **Line widths.** `@ lw=2` draws the curves of the plot 2 pixels wide (0,
+  the default, is the thinnest); `@ lwa=4` makes the AUTO diagram's thick
+  lines 4 wide and the thin ones 2. The axes and frames stay thin.
 
 New `@` options:
 
@@ -103,6 +109,12 @@ New `@` options:
 | `SLIDEALL=1` | the **all** button on (every equilibrium, planar models) |
 | `SLIDESEP=1` | the **sep** button on (stable manifolds) |
 | `SLIDESTR=1`, `SLIDESUN=1` | the **str** / **sun** buttons on (strong stable / unstable directions) |
+| `LW=n` (or `LINEWIDTH=n`) | width in pixels of the curves in the plot windows (default 0, the thinnest) |
+| `LWA=n` | width of the AUTO diagram's thick lines (stable branches, two-parameter curves); thin ones are half (default 2) |
+
+The same on the command line (Settings → Options, or `&args=` in a link):
+`-lw 2 -lwa 4`. An option is taken from the first of: the command line,
+the `.ode` file, `.xpprc`, the options file, the built-in default.
 
 Examples (pick the model, then File → Do script):
 

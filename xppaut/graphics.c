@@ -42,6 +42,8 @@ extern int SCALEX,SCALEY,DCURX,DCURY,xor_flag;
 extern GRAPH graph[MAXPOP];
 extern GRAPH *MyGraph;
 extern GC gc_graph;
+extern int PlotLineWidth;
+extern int DOING_AXES,DOING_BOX_AXES;
 
 int PS_Port=0;
 int DX_0,DY_0,D_WID,D_HGT;
@@ -296,6 +298,25 @@ void set_linestyle(ls)
   else set_line_style_x11(ls);
 }
 
+/* The width of the curves.  The axes are drawn with the width 0 whatever it is, and a curve is drawn as many short
+   separate segments, which is why a wide line is given round ends: with flat ends every corner would show a notch. */
+static int ThinLines=0;
+static int plot_line_width(void)
+{
+  if(DOING_AXES||DOING_BOX_AXES||ThinLines)return 0;
+  return PlotLineWidth;
+}
+
+/* the same as set_linestyle(), but always the thinnest line: for the frame, the title line and the like, which are not
+   curves */
+void set_linestyle_thin(ls)
+     int ls;
+{
+  ThinLines=1;
+  set_linestyle(ls);
+  ThinLines=0;
+}
+
 void set_line_style_x11(ls)
      int ls;
 {
@@ -323,12 +344,14 @@ void set_line_style_x11(ls)
      XSetDashes(display,gc_graph,0,dashes[ls],strlen(dashes[ls]));
    }
    set_color(0);
-   XSetLineAttributes(display,gc_graph,0,type,CapButt,JoinBevel);
+   XSetLineAttributes(display,gc_graph,plot_line_width(),type,
+		      (type==LineSolid&&plot_line_width()>0)?CapRound:CapButt,JoinBevel);
    return;
  }
  /* color system  */
   ls=ls%11;
-  XSetLineAttributes(display,gc_graph,0,LineSolid,CapButt,JoinBevel);
+  XSetLineAttributes(display,gc_graph,plot_line_width(),LineSolid,
+		     (plot_line_width()>0)?CapRound:CapButt,JoinBevel);
   set_color(colorline[ls]);
 }
     

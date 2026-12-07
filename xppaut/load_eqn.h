@@ -177,6 +177,8 @@ typedef struct {
    int NEWT_ERR;
    int NULL_HERE;
    int TUTORIAL;
+   int LINEWIDTHA; /* @ LWA=n : width in pixels of the thick lines of the AUTO diagram (default 2) */
+   int LINEWIDTH;  /* @ LW=n : width in pixels of the lines of the plot (0 is X's thinnest, fastest line) */
    int SLIDEEQ;    /* @ SLIDEEQ=1   : sliders find equilibria + manifolds */
    int SLIDETRAJ;  /* @ SLIDETRAJ=1 : ...and also draw the trajectory     */
    int SLIDEALL;   /* @ SLIDEALL=1  : 2D flows: find ALL equilibria        */

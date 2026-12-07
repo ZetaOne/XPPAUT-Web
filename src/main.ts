@@ -250,6 +250,10 @@ const separate = $<HTMLInputElement>('separate')
 const bellFlash = $<HTMLInputElement>('bellflash')
 
 let session: XppSession | null = null
+// for scripts/check-layout.mjs
+;(window as any).xppLayout = () => ({ view: [innerWidth, innerHeight], windows: session?.layoutReport() ?? [] })
+;(window as any).xppFit = () => session?.fit()
+;(window as any).xppKeys = (k: string) => { for (const c of k.split(' ')) session?.pressKey(c) }
 let odeName = ''
 let odeId = ''
 let statusText = ''
