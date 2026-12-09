@@ -57,14 +57,20 @@ Last). Click a preview to play the full 2-minute video.*
   state as a `.set` file, the data as CSV, XPP's output, and `summary.txt` with
   what XPP's result windows said (messages such as the period, the Equilibria
   window of Sing pts) and the results it printed; offered before you restart
-  or quit. A pop-up asks which kinds of files to put in it (scripts, data and
-  SVG ticked the first time, then your last choice); the editor's Download
-  all asks the same. **Settings → Choose what to save** turns the question
-  off, and then everything is saved.
-- **Don't keep sessions** (Settings): nothing is kept when you restart,
-  switch model, quit or close the page: no question about saving, no offer
-  to restore, and the files XPP wrote are cleared from the browser (your
-  `.ode` and scripts stay). The start screen still lists the models you ran.
+  or quit.
+- **Download options** (two switches in Settings):
+  - **Choose what to save** (on by default): Save session and Download all
+    (also in the editor) open a pop-up to tick which kinds of files go in the
+    `.zip`: scripts, data and SVG the first time, then your last choice. Off:
+    everything is saved.
+  - **Don't keep sessions** (off by default): when you restart, switch model,
+    quit or close the page, nothing is asked, nothing is offered for restore,
+    and the files XPP wrote are cleared from the browser (your `.ode`,
+    scripts and the list of recent models stay).
+
+  The first is about what you save when you press Save; the second about what
+  the page keeps when you leave. Files XPP saves itself (Graphic stuff → SVG,
+  Write data) still follow **Settings → Exports**.
 - **Phones**: detected automatically, with touch controls
   (see [below](#phones)), and [voice commands](#voice-commands).
 - **Install as an app**: its own icon and window, works offline, and offers
