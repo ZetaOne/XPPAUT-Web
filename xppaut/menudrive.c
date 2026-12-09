@@ -375,7 +375,7 @@ void run_the_commands(int com)
     return;
   }
   
-  if(com>=M_TT&&com<=M_TS){
+  if(com>=M_TT&&com<=M_TB){
     do_gr_objs_com(com-M_TT);
     return;
   }
@@ -536,14 +536,14 @@ void do_gr_objs()
  char ch;
  int i;
   static char *list[]={"(T)ext","(A)rrow","(P)ointer","(M)arker",
-			 "(E)dit","(D)elete all","marker(S)"};
-  static char key[]="tapmeds";
+			 "(E)dit","(D)elete all","marker(S)","param (B)ox"};
+  static char key[]="tapmedsb";
   static char title[]="Text,etc";
   static char *elist[]={"(M)ove","(C)hange","(D)elete"};
   static char ekey[]="mcd";
   static char etitle[]="Edit";
   Window temp=main_win;
-  ch=(char)pop_up_list(&temp,title,list,key,7,10,0,10,10*DCURY+8,
+  ch=(char)pop_up_list(&temp,title,list,key,8,10,0,10,10*DCURY+8,
 		       text_hint,info_pop,info_message);
   if(ch==27)return;
   if(ch=='e'){
@@ -559,9 +559,9 @@ void do_gr_objs()
       run_the_commands(M_TEM+i);
     return;
   }
-  for(i=0;i<7;i++)
+  for(i=0;i<8;i++)
     if(ch==key[i])break;
-  if(i>=0&&i<7)
+  if(i>=0&&i<8)
     run_the_commands(M_TT+i);
 }
 

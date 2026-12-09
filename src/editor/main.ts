@@ -5,6 +5,7 @@
 import './editor.css'
 import * as ws from '../workspace'
 import { makeZip, download } from '../zip'
+import { askWhatToSave, chooseFiles, setAskWhatToSave } from '../savepick'
 import { unzip } from './unzip'
 import { loadEngine, type Engine, type EditorView, type EngineOpts, type Mark } from './engine'
 import { THEMES, followSite, applyUiColours, type Palette } from './themes'
@@ -1004,14 +1005,16 @@ async function deleteDir(dir: string) {
 async function downloadDir(dir: string) {
   const files = (await ws.readAll()).filter((f) => ws.dirOf(f.name) === dir && !/^fort\.\d+$/.test(ws.baseOf(f.name))).map((f) => ({ name: ws.baseOf(f.name), data: f.data }))
   if (!files.length) return toast(`${dir} is empty`)
-  download(dir + '.zip', makeZip(files))
+  const chosen = await chooseFiles(files, `Download ${dir}`)
+  if (chosen?.length) download(dir + '.zip', makeZip(chosen))
 }
 
 async function downloadAll() {
   // one folder per model, as here
   const files = (await ws.readAll()).filter((f) => !/^fort\.\d+$/.test(ws.baseOf(f.name))).map((f) => ({ name: f.name, data: f.data }))
   if (!files.length) return toast('Nothing is kept in this browser yet')
-  download('xpp-workspace.zip', makeZip(files))
+  const chosen = await chooseFiles(files, 'Download all')
+  if (chosen?.length) download('xpp-workspace.zip', makeZip(chosen))
 }
 
 async function restoreZip(file: File) {
@@ -1313,6 +1316,7 @@ function settingsPop() {
     <label for="s-wrap">Wrap long lines</label><input type="checkbox" id="s-wrap">
     <label for="s-mini">Minimap</label><input type="checkbox" id="s-mini">
     <label for="s-auto">Save automatically</label><input type="checkbox" id="s-auto">
+    <label for="s-pick" title="On: Download all and Download folder ask which kinds of files to put in the .zip. Off: everything. Shared with XPP's tab.">Choose what to save</label><input type="checkbox" id="s-pick">
     ${canFolder ? '<label for="s-reopen">Open my folder every time</label><input type="checkbox" id="s-reopen">' : ''}
     <span></span><button type="button" id="s-forget">Forget my local folder</button>
     <p>Web files are kept in this browser, one folder per model, and shared with XPP's tab. Clearing the site's data deletes them: Download all (⋯ in Web files) keeps a copy.</p>`
@@ -1324,6 +1328,7 @@ function settingsPop() {
   sel('s-wrap').checked = settings.wrap
   sel('s-mini').checked = settings.minimap
   sel('s-auto').checked = settings.autosave
+  sel('s-pick').checked = askWhatToSave()
   if (canFolder) sel('s-reopen').checked = settings.reopenFolder
   p.querySelector('#s-forget')!.addEventListener('click', () => {
     forgetLocal()
@@ -1337,6 +1342,7 @@ function settingsPop() {
     settings.wrap = sel('s-wrap').checked
     settings.minimap = sel('s-mini').checked
     settings.autosave = sel('s-auto').checked
+    setAskWhatToSave(sel('s-pick').checked)
     if (canFolder) settings.reopenFolder = sel('s-reopen').checked
     saveSettings()
     applyTheme()

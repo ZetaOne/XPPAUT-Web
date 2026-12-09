@@ -2,6 +2,7 @@ import './style.css'
 import { XppSession, xppBuild, type WindowImage } from './xpp'
 import { Terminal, type TerminalMode } from './terminal'
 import { download, makeZip } from './zip'
+import { askWhatToSave, chooseFiles, setAskWhatToSave } from './savepick'
 import { CommandLibrary } from './cmdlib'
 import { MobileUI, detectDevice, watchDevice, type ViewMode } from './mobile'
 import { setupPwa } from './pwa'
@@ -100,6 +101,9 @@ app.innerHTML = `
             <input type="text" id="xppargs" spellcheck="false" autocomplete="off" placeholder="-D N=100">
           </label>
           <button type="button" id="cmdlibbtn" title="Every XPP command: run one, or choose what the Cmd panel shows (phones and tablets)">XPP commands…</button>
+          <label class="check" title="On: Save session and Download all ask which kinds of files to put in the .zip (scripts, data and SVG ticked the first time, then your last choice). Off: everything is saved, as XPP does. Files XPP saves itself follow Exports.">
+            <input type="checkbox" id="savepick"> Choose what to save
+          </label>
           <label class="check" title="Flash the screen when XPP rings its bell (like File &gt; Bell on in XPP). Off by default.">
             <input type="checkbox" id="bellflash"> Flash on bell
           </label>
@@ -407,6 +411,9 @@ async function launch(name: string, text: string, extras: Array<{ name: string; 
     onExit: async (status) => {
       statusText = `${name}: XPP has quit`
       $('status').textContent = statusText
+      // what XPP deleted when quitting (AUTO's .b .d .s) leaves the workspace too
+      while (wsBusy) await new Promise((r) => setTimeout(r, 50))
+      await syncToWorkspace()
       // quit before showing a window: it could not read the model; say why
       if (!session?.shown) {
         await loadFailed(name, text)
@@ -862,10 +869,13 @@ function renderFiles() {
 $('files').addEventListener('toggle', () => {
   if (($('files') as HTMLDetailsElement).open) renderFiles()
 })
-$('zipall').addEventListener('click', () => {
+$('zipall').addEventListener('click', async () => {
   if (!session) return
-  const files = session.listFiles().map((f) => ({ name: f.name, data: session!.readFile(f.name) }))
-  if (files.length) download(odeName.replace(/\.ode$/, '') + '-files.zip', makeZip(files))
+  const files = await chooseFiles(
+    session.listFiles().map((f) => ({ name: f.name, data: session!.readFile(f.name) })),
+    'Download all files',
+  )
+  if (files?.length) download(odeName.replace(/\.ode$/, '') + '-files.zip', makeZip(files))
 })
 $<HTMLInputElement>('addfiles').addEventListener('change', async (e) => {
   const input = e.target as HTMLInputElement
@@ -988,12 +998,20 @@ $('scdownload').addEventListener('click', () => {
 /** what the workspace has of each of XPP's files ("size:mtime") */
 const wsSeen = new Map<string, string>()
 let wsBusy = false
-/** XPP's folder -> the workspace: new and changed files */
+/** XPP's folder -> the workspace: new and changed files, and the ones XPP
+    deleted (as the desktop XPP does with AUTO's <model>.b/.d/.s when it quits) */
 async function syncToWorkspace() {
   if (!session || wsBusy || !wsDir) return
   wsBusy = true
   try {
-    for (const f of session.listFiles()) {
+    const files = session.listFiles()
+    const now = new Set(files.map((f) => ws.join(wsDir, f.name)))
+    for (const path of [...wsSeen.keys()]) {
+      if (ws.dirOf(path) !== wsDir || now.has(path)) continue
+      wsSeen.delete(path)
+      await ws.remove(path)
+    }
+    for (const f of files) {
       const key = f.size + ':' + f.mtime
       const path = ws.join(wsDir, f.name)
       if (wsSeen.get(path) === key) continue
@@ -2356,7 +2374,7 @@ async function leaveThen(go: () => void, cancelled: () => void = () => {}) {
   if (unsaved && session) {
     const answer = await askToSave('leave')
     if (answer === 'cancel') return cancelled()
-    if (answer === 'save') await saveSession()
+    if (answer === 'save' && !(await saveSession())) return cancelled() // cancelled in the pop-up
     unsaved = false // answered: do not ask again for the same work
   }
   leaving = true
@@ -2400,8 +2418,9 @@ function composite(imgs: WindowImage[]): HTMLCanvasElement | null {
   return c
 }
 
-async function saveSession() {
-  if (!session) return
+/** false when cancelled in the pop-up */
+async function saveSession(): Promise<boolean> {
+  if (!session) return false
   // XPP's message boxes are titled "!!", its yes/no questions "!!!!"
   const safe = (t: string) =>
     (t === '!!' ? 'Message' : t === '!!!!' ? 'Question' : t).replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '') ||
@@ -2492,9 +2511,13 @@ async function saveSession() {
   })
   const p2 = (n: number) => String(n).padStart(2, '0')
   const stamp = `${when.getFullYear()}-${p2(when.getMonth() + 1)}-${p2(when.getDate())}_${p2(when.getHours())}-${p2(when.getMinutes())}`
-  download(`${odeName.replace(/\.ode$/, '')}-session-${stamp}.zip`, makeZip(files))
+  // the pop-up (Settings: Choose what to save): which kinds go in; README always
+  const chosen = await chooseFiles(files, 'Save session', (f) => f.name === 'README.txt')
+  if (!chosen) return false
+  download(`${odeName.replace(/\.ode$/, '')}-session-${stamp}.zip`, makeZip(chosen))
   unsaved = false
   notice('Session saved')
+  return true
 }
 
 /** XPP's terminal output after its start-up lines (the model summary and
@@ -2510,6 +2533,11 @@ function printedResults(text: string): string {
 }
 
 $('savesession').addEventListener('click', () => void saveSession())
+{
+  const box = $<HTMLInputElement>('savepick')
+  box.checked = askWhatToSave()
+  box.addEventListener('change', () => setAskWhatToSave(box.checked))
+}
 
 // ---- installable app: Install button; offer new versions when deployed ------
 setupPwa($<HTMLButtonElement>('install'), (apply) => {

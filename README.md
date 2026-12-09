@@ -57,7 +57,10 @@ Last). Click a preview to play the full 2-minute video.*
   state as a `.set` file, the data as CSV, XPP's output, and `summary.txt` with
   what XPP's result windows said (messages such as the period, the Equilibria
   window of Sing pts) and the results it printed; offered before you restart
-  or quit.
+  or quit. A pop-up asks which kinds of files to put in it (scripts, data and
+  SVG ticked the first time, then your last choice); the editor's Download
+  all asks the same. **Settings → Choose what to save** turns the question
+  off, and then everything is saved.
 - **Phones**: detected automatically, with touch controls
   (see [below](#phones)), and [voice commands](#voice-commands).
 - **Install as an app**: its own icon and window, works offline, and offers
@@ -98,6 +101,10 @@ first in the Model list, under **New in XPPAUT 8.5**.
 - **Line widths.** `@ lw=2` draws the curves of the plot 2 pixels wide (0,
   the default, is the thinnest); `@ lwa=4` makes the AUTO diagram's thick
   lines 4 wide and the thin ones 2. The axes and frames stay thin.
+- **Parameter box.** Text,etc → param (B)ox puts a box with the values of the
+  parameters (all, or the ones you list) on the plot. It follows the
+  parameters as they change and is printed in PostScript and SVG; Text,etc →
+  Edit moves, changes or deletes it.
 
 New `@` options:
 

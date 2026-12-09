@@ -564,7 +564,9 @@ static int c2_ensure(int n)
 }
 
 static int c2_curve_id = 0;
-void codim2_stream_reset(void) { sp_have = 0; }
+/* whether the previous segment of the curve had a sign change of the BT or ZH test (see below) */
+static int sp_pole_prev = 0;
+void codim2_stream_reset(void) { sp_have = 0; sp_pole_prev = 0; }
 
 int codim2_stream(int kind, int first, const double *par, const double *u, int icp1, int icp2, C2EVENT *ev)
 {
@@ -574,7 +576,7 @@ int codim2_stream(int kind, int first, const double *par, const double *u, int i
   double *qc, *pc, sq = 1.0, sp = 1.0;
   if (DelayFlag || n < 2 || !c2_ensure(n)) { sp_have = 0; return 0; }
   e = c2_find(kind, par, u, icp1, icp2);
-  if (first || kind != sp_kind) { sp_have = 0; c2_curve_id++; }
+  if (first || kind != sp_kind) { sp_have = 0; sp_pole_prev = 0; c2_curve_id++; }
   if (!e || !e->ok) { sp_have = 0; return 0; }
   sp_kind = kind;
   cur = e->v;
@@ -594,11 +596,24 @@ int codim2_stream(int kind, int first, const double *par, const double *u, int i
     cur.t[C2_CP] *= sp;        /* <p,B(q,q)> flips only with p */
   }
   if (sp_have) {
+    /* The first Lyapunov coefficient l1 has a POLE where the real eigenvalue crosses zero (zero-Hopf) or where the Hopf frequency goes
+       to zero (Bogdanov-Takens): near it l1 grows like 1/(that eigenvalue) and changes sign through infinity, not through zero.  Such a
+       sign change is not a generalized Hopf point, so it is ignored on a segment with a BT or ZH sign change, and on the next one. */
+    int pole = 0;
+    if (kind == C2_HB) {
+      int kk;
+      for (kk = 0; kk < C2_NT; kk++) {
+        if (kk != C2_BT && kk != C2_ZH) continue;
+        if (!c2_valid(kind, kk) || !sp_v.tok[kk] || !cur.tok[kk]) continue;
+        if (sp_v.t[kk] * cur.t[kk] < 0.0) pole = 1;
+      }
+    }
     for (k = 0; k < C2_NT; k++) {
       double t0, t1, lim, f;
       if (!c2_valid(kind, k) || !sp_v.tok[k] || !cur.tok[k]) continue;
       t0 = sp_v.t[k]; t1 = cur.t[k];
       if (!(t0 * t1 < 0.0)) continue;
+      if (k == C2_GH && (pole || sp_pole_prev)) continue;   /* a pole of l1, not a zero */
       /* For the tests that follow one eigenvalue (and so can be fooled when two eigenvalues change places), both
          values must be small compared with the spectrum.  The others are not about a choice of eigenvalue. */
       if (k == C2_ZH || k == C2_HH) lim = 0.3 * (sp_v.scale > cur.scale ? sp_v.scale : cur.scale);
@@ -615,6 +630,7 @@ int codim2_stream(int kind, int first, const double *par, const double *u, int i
       for (i = 0; i < n; i++) ev[nev].u[i] = sp_u[i] + f * (u[i] - sp_u[i]);
       nev++;
     }
+    sp_pole_prev = pole;
   }
   /* remember this point */
   sp_v = cur; sp_v.q = sp_q; sp_v.p = sp_p;

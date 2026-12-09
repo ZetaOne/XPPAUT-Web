@@ -290,7 +290,8 @@ char *text_hint[]={
 "Add squares, circles, etc to plot",
 "Change properties, delete, or move existing add-on",
 "Delete all text, markers, arrows",
-"Create many markers based on browser data"
+"Create many markers based on browser data",
+"Show the values of the parameters in a box on the plot"
 };
 
 char *edit_hint[]={

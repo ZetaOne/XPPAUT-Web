@@ -11,6 +11,7 @@ void gtitle_text(char *string, Window win);
 void restore_off(void);
 void restore_on(void);
 void add_label(char *s, int x, int y, int size, int font);
+void add_param_box(void);
 void draw_marker(double x, double y, double size, int type);
 void draw_grob(int i);
 void arrow_head(double xs, double ys, double xe, double ye, double size);

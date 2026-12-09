@@ -340,6 +340,21 @@ The three new files include `<stdlib.h>` instead of `stdfix.h`. New Xlib calls
 in `web/xlib/xlib.c`: `XMoveWindow`, `XGetWMNormalHints`, `XSetWMNormalHints`.
 `alleq.o codim2.o branchend.o` added to `web/objects.txt`.
 
+#### Update of 9 December
+
+`xppsrc8.5.tgz` (SHA-256 27c6a3e19e92c36b31eac264facf95dbe97841d0417f072d04212ff874b9fb61)
+and `xpp_doc.pdf` (dated December 9), merged three-way on the evening drop of
+7 December (archived as `xppsrc8.5-2026-12-09.tgz`). No conflicts. Bard's
+tarball has an empty `menus.c`, not used by the build.
+
+- Text,etc -> param (B)ox: a box with the values of the parameters on a plot
+  (all of them, or a list), redrawn when they change and printed in
+  PostScript and SVG; Edit moves, changes or deletes it (`many_pops.c/.h`,
+  `menudrive.c/.h`, `menus.h`, `kbs.h`).
+- Codim-2: a sign change of l1 next to a Bogdanov-Takens or zero-Hopf point
+  is a pole, not a generalized Hopf point, and is no longer reported
+  (`hopf_l1.c`).
+
 #### Update of 7 December (evening)
 
 `xppsrc8.5.tgz` (SHA-256 b146aac4902b4d87a65c8fe2284ed5709db129535fba4ce4371ad4008b917097)

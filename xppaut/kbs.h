@@ -117,6 +117,7 @@ KBS kbs[400]={
   {M_TM,"tm"},
   {M_TD,"td"},
   {M_TS,"ts"},
+  {M_TB,"tb"},
   {M_TEM,"tem"},
   {M_TEC,"tec"},
   {M_TED,"ted"},
