@@ -71,6 +71,12 @@ export function kindOf(path: string): Kind {
 const STYLE = `
 .savepick { border: 1px solid var(--ed-line, #8888); border-radius: 8px; padding: 14px 16px; max-width: min(92vw, 420px);
   background: var(--bg, var(--ed-side, #fff)); color: var(--fg, var(--ed-fg, #111)); font: 14px system-ui, sans-serif; }
+@media (max-height: 520px) {
+  .savepick { max-width: min(96vw, 680px); max-height: 96vh; padding: 10px 14px; }
+  .savepick p { margin-bottom: 6px; }
+  .savepick .sp-list { grid-template-columns: 1fr 1fr; column-gap: 14px; margin-bottom: 6px; }
+  .savepick label { min-height: 28px; padding: 3px 4px; }
+}
 .savepick::backdrop { background: #0006; }
 .savepick h3 { margin: 0 0 4px; font-size: 15px; }
 .savepick p { margin: 0 0 10px; font-size: 12px; color: var(--muted, var(--ed-muted, #777)); }
