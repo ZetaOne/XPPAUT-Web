@@ -104,6 +104,9 @@ app.innerHTML = `
           <label class="check" title="On: Save session and Download all ask which kinds of files to put in the .zip (scripts, data and SVG ticked the first time, then your last choice). Off: everything is saved, as XPP does. Files XPP saves itself follow Exports.">
             <input type="checkbox" id="savepick"> Choose what to save
           </label>
+          <label class="check" title="On: nothing is kept when you restart, switch model, quit or close the page: no question about saving, no offer to restore, and the files XPP wrote are cleared from this browser (your .ode and scripts stay). The start screen still lists the models you ran. Save session still works when you press it.">
+            <input type="checkbox" id="nokeep"> Don't keep sessions
+          </label>
           <label class="check" title="Flash the screen when XPP rings its bell (like File &gt; Bell on in XPP). Off by default.">
             <input type="checkbox" id="bellflash"> Flash on bell
           </label>
@@ -421,7 +424,9 @@ async function launch(name: string, text: string, extras: Array<{ name: string; 
         return
       }
       // one question, then back to the start screen (pick another model)
-      if (unsaved) {
+      if (noKeep()) {
+        await forgetSession()
+      } else if (unsaved) {
         if ((await askToSave('quit')) === 'save') {
           await saveSession()
           await new Promise((r) => setTimeout(r, 800)) // let the download start
@@ -774,6 +779,7 @@ exportSelect.addEventListener('change', async () => {
 const pendingExports = new Map<string, ReturnType<typeof setTimeout>>()
 function exported(path: string) {
   const name = path.slice(path.lastIndexOf('/') + 1)
+  if (path.startsWith('/work/') && wsDir) xppWrote.add(ws.join(wsDir, name))
   if (path.startsWith('/work/')) setTimeout(syncToWorkspace, 300)
   // AUTO's scratch files (fort.3, fort.7, ...) and its working results
   // (<model>.b/.d/.s, appended to on every run) are not exports
@@ -995,6 +1001,32 @@ $('scdownload').addEventListener('click', () => {
   if (n) download(n, new Blob([$<HTMLTextAreaElement>('sctext').value], { type: 'text/plain' }))
 })
 // ---- the workspace (src/workspace.ts) and the editor (editor.html) ---------------
+// ---- Settings -> Don't keep sessions ----------------------------------------------
+const NOKEEP = 'xpp-no-keep'
+const noKeep = () => store.get(NOKEEP) === '1'
+/** the workspace files XPP wrote while running (not the .ode, not scripts) */
+const xppWrote = new Set<string>()
+/** leaving with "Don't keep sessions": nothing to restore, and what XPP wrote is
+    cleared from this browser (the recent list on the start screen stays) */
+async function forgetSession() {
+  unsaved = false
+  try { localStorage.removeItem(AUTOSAVE) } catch { /* ignore */ }
+  const dir = wsDir
+  wsDir = '' // no more copying into the workspace
+  for (const path of xppWrote) {
+    if (ws.dirOf(path) !== dir || /\.(ode|xps)$/i.test(path)) continue
+    try { await ws.remove(path) } catch { /* gone */ }
+  }
+  xppWrote.clear()
+}
+{
+  const box = $<HTMLInputElement>('nokeep')
+  box.checked = noKeep()
+  box.addEventListener('change', () => {
+    store.set(NOKEEP, box.checked ? '1' : '0')
+    if (box.checked) try { localStorage.removeItem(AUTOSAVE) } catch { /* ignore */ }
+  })
+}
 /** what the workspace has of each of XPP's files ("size:mtime") */
 const wsSeen = new Map<string, string>()
 let wsBusy = false
@@ -1194,6 +1226,7 @@ interface AutoSave {
   time: number
 }
 function autoSave() {
+  if (noKeep()) return // nothing to restore; files go on pagehide (below)
   if (!session?.running || !unsaved || leaving) return // leaving: the user chose to go
   try {
     let size = 0
@@ -1209,8 +1242,13 @@ function autoSave() {
 }
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && autoSave())
 window.addEventListener('pagehide', autoSave)
+window.addEventListener('pagehide', () => noKeep() && session && void forgetSession())
 
 function offerRestore() {
+  if (noKeep()) {
+    try { localStorage.removeItem(AUTOSAVE) } catch { /* ignore */ }
+    return
+  }
   let snap: AutoSave | null = null
   try {
     snap = JSON.parse(localStorage.getItem(AUTOSAVE) || 'null')
@@ -2242,7 +2280,7 @@ for (const ev of ['pointerdown', 'keydown'])
 
 // closing the tab or reloading: browsers only allow their own generic prompt
 window.addEventListener('beforeunload', (e) => {
-  if (unsaved && !leaving) {
+  if (unsaved && !leaving && !noKeep()) {
     e.preventDefault()
     e.returnValue = ''
   }
@@ -2371,7 +2409,9 @@ function askToSave(kind: 'leave' | 'quit'): Promise<'save' | 'discard' | 'cancel
 
 /** Leave (restart, switch model, ...) after offering to save the session. */
 async function leaveThen(go: () => void, cancelled: () => void = () => {}) {
-  if (unsaved && session) {
+  if (noKeep() && session) {
+    await forgetSession()
+  } else if (unsaved && session) {
     const answer = await askToSave('leave')
     if (answer === 'cancel') return cancelled()
     if (answer === 'save' && !(await saveSession())) return cancelled() // cancelled in the pop-up

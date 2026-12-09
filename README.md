@@ -61,6 +61,10 @@ Last). Click a preview to play the full 2-minute video.*
   SVG ticked the first time, then your last choice); the editor's Download
   all asks the same. **Settings → Choose what to save** turns the question
   off, and then everything is saved.
+- **Don't keep sessions** (Settings): nothing is kept when you restart,
+  switch model, quit or close the page: no question about saving, no offer
+  to restore, and the files XPP wrote are cleared from the browser (your
+  `.ode` and scripts stay). The start screen still lists the models you ran.
 - **Phones**: detected automatically, with touch controls
   (see [below](#phones)), and [voice commands](#voice-commands).
 - **Install as an app**: its own icon and window, works offline, and offers
