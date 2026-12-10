@@ -1,0 +1,14 @@
+# P-2.7 x' = r sin x - sin 2x near x = 0: x' ~ (r-2) x + (8-r)/6 x^3:
+# a pitchfork at r_c = 2; the cubic coefficient is +1 there, so subcritical
+# (the side branches cos x* = r/2 exist for r < 2 and are unstable).
+keys i g i l i l          # r = 0: settle at x* = 0 (f'(0) = r - 2 = -2)
+keys f a                  # AUTO
+autokeys r s              # x* = 0 against r: BP at r = 2
+auto list
+auto goto BP 1
+autokeys r s              # Switch: the branch bends back to r < 2: subcritical
+auto list
+set r=1;x=1
+keys s g                  # r = 1: x* = acos(1/2) = 1.047, eigenvalue +1.5, unstable
+ans y
+quit

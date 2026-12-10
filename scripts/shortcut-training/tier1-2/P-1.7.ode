@@ -1,0 +1,6 @@
+# P-1.7: x' = x - x^3 = -dV/dx with V = -x^2/2 + x^4/4
+x'=x-x^3
+aux V=-x^2/2+x^4/4
+init x=0.1
+@ total=10, xlo=0, xhi=10, ylo=-2, yhi=2
+done

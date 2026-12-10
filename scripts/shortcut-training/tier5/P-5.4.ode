@@ -1,0 +1,7 @@
+# P-5.4 Dulac's criterion, example 1 (x,y>0); g=1/(xy) gives div(g f)=-1/y<0
+x'=x*(2-x-y)
+y'=y*(4*x-x^2-3)
+aux divgf=-1/y
+init x=0.5,y=2
+@ total=40,dt=0.02,xp=x,yp=y,xlo=0,xhi=3,ylo=0,yhi=3
+done

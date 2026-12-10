@@ -1,0 +1,6 @@
+# P-3.8 A linear centre: A = [[1,2],[-1,-1]] (tau=0, Delta=1)
+x'=x+2*y
+y'=-x-y
+init x=1,y=0
+@ total=1,dt=.01,xp=x,yp=y,xlo=-4,xhi=4,ylo=-4,yhi=4
+done

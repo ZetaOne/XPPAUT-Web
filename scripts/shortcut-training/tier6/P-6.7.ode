@@ -1,0 +1,9 @@
+# P-6.7: homoclinic (saddle-loop) bifurcation  x'=y, y'=mu*y+x-x^2+x*y
+par mu=-0.9
+init x=1.1,y=0
+x'=y
+y'=mu*y+x-x^2+x*y
+@ total=100,xp=x,yp=y,xlo=-1,xhi=2,ylo=-1.5,yhi=1.5,bound=1000
+@ ds=.02,dsmax=.05,dsmin=1e-6,nmax=500,npr=500,ntst=60,parmin=-1.5,parmax=0
+@ autoxmin=-1.5,autoxmax=-0.5,autoymin=0,autoymax=2
+done

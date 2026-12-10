@@ -1,0 +1,48 @@
+# P-3.5 Damping regimes of x''+2 zeta wn x'+wn^2 x=0 (wn=1): zeta<0 unstable
+# spiral, 0<zeta<1 stable spiral, zeta=1 degenerate stable node (critical
+# damping, double eigenvalue -wn), zeta>1 stable node.
+keys g f o               # auto freeze: keep every trajectory
+keys n n                 # nullclines v = 0 and v = -x/(2 zeta)
+# zeta = -0.2: negative damping
+set zeta=-0.2
+keys s g
+ans y                    # 0.2 +- 0.98 i: unstable spiral
+set x=.2;v=0
+keys i g
+# under-damped
+set zeta=0.5
+keys e
+keys n n
+keys s g
+ans y                    # -0.5 +- 0.87 i: stable spiral
+set x=2;v=0
+keys i g
+# critically damped
+set zeta=1
+keys e
+keys n n
+keys s g
+ans y                    # -1, -1: a double eigenvalue, the degenerate node
+ans n                    # no strong stable set
+keys i i                 # a few starts: all come in along the one eigenvector v = -x
+click 2 0
+click -2 2
+click 0 2.5
+click 2.5 -2.5
+keys esc
+# over-damped
+set zeta=2
+keys e
+keys n n
+keys s g
+ans y                    # -0.27 and -3.73: stable node
+ans n
+keys i i
+click 2 0
+click -2 2
+click 0 2.5
+click 2.5 -2.5
+keys esc
+keys w f                 # Fit window
+keys g f o               # auto freeze off
+quit

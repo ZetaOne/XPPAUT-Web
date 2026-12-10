@@ -1,0 +1,19 @@
+# P-2.4 x' = r x + x^3: x* = 0 stable for r < 0; x* = +-sqrt(-r) for r < 0,
+# both unstable (subcritical pitchfork at r = 0); for r > 0 everything blows up.
+keys i g i l i l          # r = -1: settle at 0
+keys f a                  # AUTO
+autokeys r s              # x* = 0: BP at r = 0
+auto list
+auto goto BP 1
+autokeys r s              # Switch: the branch sqrt(-r) bends back to r < 0, unstable
+auto list
+set r=-1;x=0.8
+keys s g                  # r = -1, x* = 1: eigenvalue +2, unstable
+ans y
+set r=0.2;x=0.1;total=20
+try
+  keys i g                # r = 0.2: x0 = 0.1 blows up (dangerous bifurcation)
+else
+  msg "r = 0.2: blow-up"
+end
+quit

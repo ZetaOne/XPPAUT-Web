@@ -1,0 +1,8 @@
+# P-2.7: x' = r sin x - sin 2x
+x'=r*sin(x)-sin(2*x)
+par r=0
+init x=0.3
+@ total=20, xlo=0, xhi=20, ylo=-2, yhi=2
+@ autoxmin=-2, autoxmax=3, autoymin=-2, autoymax=2
+@ parmin=-1, parmax=3, dsmax=0.05, nmax=300, npr=50
+done

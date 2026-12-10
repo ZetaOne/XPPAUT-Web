@@ -1,0 +1,31 @@
+# P-2.8 x' = h + r x - x^3: folds on 4 r^3 = 27 h^2 (h = +-(2/(3 sqrt3)) r^(3/2)),
+# meeting in a cusp at the origin; three fixed points inside, one outside;
+# sweeping h at r = 1 gives hysteresis between h = -0.385 and +0.385.
+keys i g i l i l          # h = -1, r = 1: settle at the one fixed point
+keys f a                  # AUTO
+autokeys p                # main parameter h, second r
+ans Par1=h|Par2=r
+autokeys r s              # x* against h at r = 1: folds at h = +-0.3849
+auto list
+autokeys n
+ans Nmax=500|Ds=0.02|Dsmax=0.05|Par Min=-1|Par Max=1
+auto goto LP 1
+autokeys r                # a fold: Run continues it in (h, r)
+auto goto LP 1
+autokeys n
+ans Ds=-0.02
+autokeys r                # ... the other way
+auto list
+autokeys a t              # Axes -> Two par: the cusp
+ans Xmin=-1|Ymin=-0.5|Xmax=1|Ymax=2
+# hysteresis at r = 1 by integration: sweep h up, then down
+set h=-0.6;r=1;x=-1.3;total=30     # (AUTO left r where its last run ended)
+keys e
+keys i r                  # h up: stays on the lower branch until h = 0.385, then jumps
+ans "Range over=h|Steps=6|Start=-0.6|End=0.6|Reset storage (Y/N)=Y|Use old ic's (Y/N)=N|Cycle color (Y/N)=Y"
+keys w f
+keys i r                  # h down to -0.3: stays on the upper branch
+ans "Range over=h|Steps=3|Start=0.6|End=-0.3|Reset storage (Y/N)=Y|Use old ic's (Y/N)=N|Cycle color (Y/N)=Y"
+keys i l
+print x                   # 0.786 at h = -0.3 (upper branch; the lower one, -1.125, is stable too)
+quit

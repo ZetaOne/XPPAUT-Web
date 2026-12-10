@@ -1,0 +1,8 @@
+# P-2.3: supercritical pitchfork x' = r x - x^3
+x'=r*x-x^3
+par r=-1
+init x=0.2
+@ total=20, xlo=0, xhi=20, ylo=-2, yhi=2
+@ autoxmin=-1, autoxmax=1, autoymin=-1.2, autoymax=1.2
+@ parmin=-1, parmax=1, dsmax=0.05, nmax=200, npr=50
+done

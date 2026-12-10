@@ -1,0 +1,18 @@
+# P-2.6 x' = r + x - ln(1+x): tangency 1 = 1/(1+x) gives x* = 0, r_c = 0;
+# near it x' ~ r + x^2/2, a saddle-node: x* ~ +-sqrt(-2r).
+keys i g i l i l          # r = -0.5: settle at the stable point (x* < 0)
+keys w f
+keys f a                  # AUTO
+autokeys r s              # against r: a fold (LP) at r = 0, x = 0
+auto list
+set r=-0.005;x=0.1
+keys s g                  # r = -0.005: x* = 0.1 (normal form: sqrt(0.01) = 0.1), eigenvalue +0.09
+ans y
+keys s c                  # Monte Carlo at r = -0.005: the pair x* ~ +-0.1
+ans 0
+ans 0
+ans 40
+ans 0.0001
+ans -0.5
+ans 0.5
+quit

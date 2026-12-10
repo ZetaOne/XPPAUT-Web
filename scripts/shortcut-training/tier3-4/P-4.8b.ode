@@ -1,0 +1,8 @@
+# P-4.8(b) Pendulum on the cylinder: theta taken mod 2 pi
+# (Phase space -> Choose needs a click in its window, so the fold is set here)
+th'=w
+w'=-sin(th)
+init th=0.01,w=2
+@ fold=th,tor_per=6.2831853072
+@ total=30,dt=.01,xp=th,yp=w,xlo=0,xhi=6.2831853,ylo=-3,yhi=3,bounds=1e4
+done

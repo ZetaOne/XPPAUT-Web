@@ -1,0 +1,26 @@
+# P-3.7 Basin of a stable linear system: all of R^2. Starts far apart (up to
+# 100 away) all end at the origin; Sing pts finds only that one equilibrium.
+keys s g                 # Sing pts: -0.5 +- 2i, a stable spiral
+ans y
+keys d s                 # scaled direction field
+ans 12
+keys g f o               # auto freeze: keep every trajectory
+keys i r                 # Initialconds -> Range: x(0) from -100 to 100
+ans Range over=x|Steps=8|Start=-100|End=100|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y|Movie(Y/N)=N
+keys w f                 # Fit window: every spiral winds into the origin
+set x=-80;y=90
+keys i g                 # one more start, far away in another direction ...
+keys i l
+print x                  # ... at the origin after t = 40
+print y
+keys s c                 # Sing pts -> Monte Carlo: look for other equilibria
+ans 0                    # Append: no
+ans 0                    # Shoot: no
+ans 200                  # 200 random guesses ...
+ans .001                 # tolerance
+ans -100                 # ... in the box -100 < x, y < 100
+ans 100
+ans -100
+ans 100                  # only one equilibrium is found: the origin
+keys g f o               # auto freeze off
+quit

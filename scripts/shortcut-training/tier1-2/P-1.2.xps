@@ -1,0 +1,14 @@
+# P-1.2 x' = sin x: the numerical solution against the closed form
+# x(t) = 2 atan(tan(x0/2) e^t) (from t = ln|(csc x0+cot x0)/(csc x+cot x)|).
+# The formula says where x is at time t; the phase line says at once where it ends (pi).
+keys i g                  # integrate from x0 = pi/4 to t = 2
+keys w f
+keys g a                  # Graphics -> Add curve: the closed form on top
+ans "X-axis=t|Y-axis=xex|Color=1"
+keys i l                  # Last: the end of the run
+print x                   # x(2) = 2.5100 = 2 atan(tan(pi/8) e^2)
+set total=20
+keys e
+keys i g                  # longer: both go to pi, which the phase line gives without any formula
+keys w f
+quit

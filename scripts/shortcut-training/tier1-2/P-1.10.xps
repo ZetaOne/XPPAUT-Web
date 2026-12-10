@@ -1,0 +1,14 @@
+# P-1.10 x'' + x' + x = 0: as a system (x' = v, v' = -v - x) the only
+# fixed point is (x, v) = (0, 0), a stable focus (-1/2 +- i sqrt3/2).
+keys n n                  # nullclines: v = 0 and v = -x cross only at the origin
+keys d f                  # direction field (flow)
+ans 10
+keys i i                  # starts by mouse
+click 1 0
+click -1 1
+click 1.2 -1.2
+keys esc
+set x=0.3;v=0.2
+keys s g                  # Sing pts: (0,0), eigenvalues -0.5 +- 0.866 i
+ans y
+quit

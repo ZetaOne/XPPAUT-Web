@@ -1,0 +1,79 @@
+# P-6.9(a) regime map of the Bogdanov-Takens normal form
+# x'=y, y'=b1+b2*y+x^2-xy in the (b1,b2) plane: fold curve b1=0, Hopf curve
+# b1=-b2^2 (b2<0), homoclinic curve (from a long-period orbit, Fixed period)
+# and the Bogdanov-Takens point at the origin where they all meet
+set b1=1;b2=-2;x=0;y=0
+keys n n                  # b1>0: the nullclines do not cross
+try
+  keys s g                # no fixed point
+else
+  msg "b1>0: no equilibria ($error)"
+end
+set b1=-3;x=-1.7;y=0
+keys e
+keys n n
+keys s g                  # between fold and Hopf: (-sqrt(-b1),0) a stable focus
+ans y
+set x=1.7
+keys s g                  # and (+sqrt(-b1),0) a saddle
+ans y
+ans y
+set b1=-5;x=-2.2;y=0
+keys e
+keys n n
+keys s g                  # past the Hopf curve: the focus is unstable
+ans y
+set x=2.2
+keys s g                  # the saddle's manifolds: an unstable cycle around the focus
+ans y
+ans y
+set b1=-8;x=-2.8
+keys e
+keys n n
+set x=2.83
+keys s g                  # past the homoclinic curve: the manifolds have swapped sides
+ans y
+ans y
+# AUTO, one parameter b1, starting on the saddle
+set b1=-6;b2=-2;x=2.44949;y=0
+keys f a
+autokeys p
+ans Par1=b1|Par2=b2
+autokeys r s              # the saddle up to the fold LP at b1=0, back along the focus to HB at b1=-4
+auto goto HB 1
+autokeys n
+ans Npr=3                 # label often, to pick an orbit of large period
+autokeys r p              # unstable cycles from the Hopf point, ending in a homoclinic orbit at b1=-6.50
+auto list
+# two-parameter curves
+auto goto lab 61          # an orbit of period ~1000: the homoclinic curve, approximately
+autokeys n
+ans Npr=500|Nmax=300|Ds=0.02
+autokeys r f              # Run -> Fixed period: continued in (b1,b2)
+auto goto lab 61
+autokeys n
+ans Ds=-0.02
+autokeys r f              # ... the other way
+auto goto HB 1
+autokeys n
+ans Ds=0.02
+autokeys r t              # the Hopf curve one way
+auto goto HB 1
+autokeys n
+ans Ds=-0.02
+autokeys r t              # ... and the other
+auto goto LP 1
+autokeys n
+ans Ds=0.02
+autokeys r                # the fold curve b1=0
+auto goto LP 1
+autokeys n
+ans Ds=-0.02
+autokeys r
+auto list
+autokeys a t              # Axes -> Two par
+ans Xmin=-10|Ymin=-4|Xmax=2|Ymax=4
+autokeys f w              # Write points: the curves
+ans p69a-curves.dat
+autokeys f m              # File -> codim-2 table: the BT point
+quit

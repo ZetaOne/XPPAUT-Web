@@ -1,0 +1,39 @@
+# P-1.4 x' = x^2, -x^2, x^3, -x^3: all have x* = 0 with f'(0) = 0.
+# x^2 half-stable (attracts from the left), -x^2 half-stable (from the right),
+# x^3 unstable, -x^3 stable with algebraic decay x ~ (2t)^(-1/2).
+# --- x' = x^2
+set a=1;n=2
+keys i r                  # Range over x(0) in [-1,1]
+ans "Range over=x|Steps=10|Start=-1|End=1|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y"
+set x=0.1
+keys s g                  # x* = 0, eigenvalue 0: the linearisation is inconclusive
+ans y
+set x=-0.5
+keys i g                  # from the left: x -> 0 (x = -1/(2+t))
+keys i l
+print x                   # -0.045 at t = 20: attracted, slowly
+# --- x' = -x^2
+set a=-1;n=2
+keys e
+keys i r                  # now starts on the right go to 0, those on the left run off
+ans "Range over=x|Steps=10|Start=-1|End=1|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y"
+set x=0.5
+keys i g                  # from the right: x -> 0
+keys i l
+print x                   # +0.045
+# --- x' = x^3
+set a=1;n=3
+keys e
+keys i r                  # all starts leave 0
+ans "Range over=x|Steps=10|Start=-1|End=1|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y"
+# --- x' = -x^3: stable, but not exponentially
+set a=-1;n=3
+keys e
+keys i r                  # all starts go to 0
+ans "Range over=x|Steps=10|Start=-1|End=1|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y"
+set x=1;total=100
+keys i g                  # x(t) = 1/sqrt(1+2t): at t = 100, 0.0705 (exponential would be ~0)
+keys w f
+keys i l
+print x                   # 0.0705
+quit

@@ -1,0 +1,31 @@
+# P-5.8 Poincare-Bendixson, perturbed circle r'=r(1-r^2)+mu r cos(th),
+# th'=1, mu=0.5: r'>0 on r=sqrt(1-mu)=0.707 and r'<0 on r=sqrt(1+mu)=1.225,
+# no fixed point in between, so a closed orbit lies in that annulus.
+keys i r                           # Range over r(0): from inside and outside
+ans r|4|0.3|2|N|Y|N|N
+keys w f                           # fit the window
+# the Poincare map th -> th+2 pi: sections at t = 2 pi, 4 pi, ...
+keys u p s
+ans t|6.283185307|1|n
+keys esc
+keys i r
+ans r|4|0.3|2|N|Y|N|N
+browser open                       # Data: from every start the returns converge to one r
+browsekeys w
+ans p5.8-sect.dat
+browser close
+# r on the cycle: max and min of r after a transient
+keys u p m
+ans r|0|0|n
+keys esc
+keys u r                           # Numerics -> transient
+ans 20
+keys esc
+keys i g
+browser open                       # Data: r max and r min, inside (0.707, 1.225)
+browsekeys w
+ans p5.8-maxmin.dat
+browser close
+keys u p n
+keys esc
+quit

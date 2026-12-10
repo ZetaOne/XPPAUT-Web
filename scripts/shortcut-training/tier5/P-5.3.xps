@@ -1,0 +1,32 @@
+# P-5.3 Half-stable cycle r'=r(1-r)^2: r=1 attracts from inside (slowly,
+# like 1/t) and repels outside; r' >= 0 on both sides.
+keys s g                           # Sing pts: origin, eigenvalues 1 +- i (unstable)
+ans y
+keys i g                           # from r=0.5: creeps up to r=1
+keys i i                           # mouse: more starts inside
+click 0.1 0.1
+click -0.6 0.3
+keys esc
+set x=1.5;y=0
+keys i b                           # backward from r=1.5: comes from r=1, so outside it repels
+browser open                       # Data: backward run ends near r=1
+browsekeys w
+ans p5.3-back.dat
+browser close
+# r against t: inside runs rise to 1 and stay, outside ones run away
+keys v 2                           # Viewaxes -> 2D
+ans X-axis=t|Y-axis=rad|Xmin=0|Ymin=0|Xmax=60|Ymax=2
+keys e
+set x=0.5;y=0
+keys i g
+browser open                       # Data: forward run from r=0.5 ends near 1
+browsekeys w
+ans p5.3-fwd.dat
+browser close
+set total=6;x=1.1;y=0
+keys i g                           # from r=1.1: r grows away from 1 (blows up at t=7.6)
+browser open
+browsekeys w
+ans p5.3-out.dat
+browser close
+quit

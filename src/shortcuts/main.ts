@@ -11,6 +11,7 @@ import { COMMANDS, parseKeys, type XppCommand } from '../commands'
 import * as ws from '../workspace'
 import type { XppContext } from '../workspace'
 import { isAuto, planKeys, position, startsWith } from '../xppnav'
+import { LEARNED } from './learned'
 
 // ---- the catalogue ---------------------------------------------------------------
 interface Row {
@@ -148,16 +149,27 @@ const NEXT: Record<string, string[]> = {
   'auto:f m': ['auto:g', 'auto:f s'],
 }
 
+/** what to suggest after a command: first what came next in the solved
+    problems (learned.ts, most often first; seen in 2 or more), then the list above */
+function suggest(after: string): string[] {
+  const learned = (LEARNED[after] ?? []).filter(([, n]) => n >= 2).map(([id]) => id) // once only: chance
+  const hand = NEXT[after] ?? []
+  return [...new Set([...learned, ...hand, ...NEXT['']])].filter((id) => id !== after && byId.has(id)).slice(0, 6)
+}
+
 /** "ucc" (XPP's own name of a command) -> "u c c" */
 const spaced = (seq: string) => seq.split('').join(' ')
 
 // ---- the page ---------------------------------------------------------------------------
 const root = document.getElementById('sc')!
+/** the document the list is in: this page's, or the window kept on top */
+let doc: Document = document
 root.innerHTML = `
   <header class="sc-head">
     <span class="sc-title"><img src="favicon-32.png" alt="" width="18" height="18"> XPP shortcuts</span>
     <span class="sc-link" id="sclink" title="Is XPP open in another tab?"><i></i><span>Looking for XPP…</span></span>
     <span class="sc-os" role="group" aria-label="Keys of" title="Keys of a Mac or of Windows and Linux (found out by itself; pick here to change)"><button type="button" data-os="mac">Mac</button><button type="button" data-os="pc">Win/Linux</button></span>
+    <button type="button" class="sc-pin" id="scpin" hidden title="Keep the list in a small window on top of all others (also of XPP's window); close it to bring the list back here">On top</button>
     <label class="sc-follow" title="Scroll to the commands that fit what you do in XPP"><input type="checkbox" id="scfollow" checked> Follow XPP</label>
   </header>
   <div class="sc-search">
@@ -168,7 +180,7 @@ root.innerHTML = `
   <main class="sc-list" id="sclist"></main>
   <footer class="sc-foot">Click a command to run it in XPP. Keys go to XPP’s window: press the letters there, or click here. <b>/</b> searches, <b>↑ ↓</b> and <b class="sc-enter">Enter</b> pick from the results.</footer>
 `
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => doc.getElementById(id) as T
 const list = $('sclist')
 const query = $<HTMLInputElement>('scq')
 const follow = $<HTMLInputElement>('scfollow')
@@ -283,7 +295,7 @@ function flash(r: Row | null, text: string) {
   setTimeout(() => r?.el.classList.remove('sc-sent'), 700)
   const t = $('sctoast') ?? Object.assign(document.createElement('div'), { id: 'sctoast', className: 'sc-toast' })
   t.textContent = text
-  document.body.append(t)
+  if (t.ownerDocument !== doc || !t.isConnected) doc.body.append(t)
   t.classList.add('show')
   clearTimeout(flashTimer)
   flashTimer = window.setTimeout(() => t.classList.remove('show'), 2600)
@@ -378,8 +390,8 @@ function renderNext() {
   el.innerHTML = ''
   if (!ctx) return
   // AUTO in front: after the last AUTO command run from here (else after opening it)
-  const lastKey = isAuto(ctx.active) ? (mine.find((id) => id.startsWith('auto:') && NEXT[id]) ?? 'f a') : ctx.com ? spaced(ctx.com) : ''
-  const next = NEXT[lastKey] ?? NEXT['']
+  const lastKey = isAuto(ctx.active) ? (mine.find((id) => id.startsWith('auto:') && (NEXT[id] || LEARNED[id])) ?? 'f a') : ctx.com ? spaced(ctx.com) : ''
+  const next = suggest(lastKey)
   const recent = [...new Set([...mine, ...ctx.history.map(spaced)])].filter((id) => byId.has(id)).slice(0, 6)
   const add = (title: string, ids: string[]) => {
     const ok = ids.filter((id) => byId.has(id))
@@ -410,7 +422,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 let picked = -1
 function search() {
   const q = query.value.trim().toLowerCase()
-  document.body.classList.toggle('sc-searching', !!q)
+  doc.body.classList.toggle('sc-searching', !!q)
   picked = -1
   if (!q) {
     for (const r of rows) r.el.hidden = false
@@ -461,13 +473,14 @@ query.addEventListener('keydown', (e) => {
     search()
   }
 })
-document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && document.activeElement !== query) {
+function slashKey(e: KeyboardEvent) {
+  if (e.key === '/' && doc.activeElement !== query) {
     e.preventDefault()
     query.focus()
     query.select()
   }
-})
+}
+document.addEventListener('keydown', slashKey)
 follow.addEventListener('change', () => {
   try {
     localStorage.setItem('xpp-shortcuts-follow', follow.checked ? '1' : '0')
@@ -485,7 +498,7 @@ try {
 // Mac or Windows/Linux
 const osButtons = [...document.querySelectorAll<HTMLButtonElement>('.sc-os button')]
 function showOs() {
-  document.querySelector('.sc-enter')!.textContent = keyName('Enter')
+  root.querySelector('.sc-enter')!.textContent = keyName('Enter')
   for (const b of osButtons) b.setAttribute('aria-pressed', String((b.dataset.os === 'mac') === mac))
   for (const r of rows) r.el.querySelector('.sc-keys')!.innerHTML = keycaps(keysOf(r.cmd), r.cmd.to)
   renderNow()
@@ -504,11 +517,73 @@ for (const b of osButtons)
     showOs()
   })
 showOs()
+// ---- On top: the list moves into a Document Picture-in-Picture window, which
+// the browser keeps above all other windows (Chrome and Edge; elsewhere the
+// button is not shown). This page stays open behind it.
+interface PipApi {
+  requestWindow(o: { width: number; height: number }): Promise<Window>
+  window: Window | null
+}
+const pip = (window as Window & { documentPictureInPicture?: PipApi }).documentPictureInPicture
+const pinBtn = $<HTMLButtonElement>('scpin')
+if (pip) pinBtn.hidden = false
+const parked = Object.assign(document.createElement('div'), { className: 'sc-parked' })
+parked.innerHTML = `<p>The shortcuts are in a small window kept on top of the others.</p><p>Keep this window open (you can minimise it): closing it closes that one too.</p><p><button type="button">Bring the list back here</button></p>`
+parked.querySelector('button')!.addEventListener('click', () => pip?.window?.close())
+async function onTop() {
+  if (!pip) return
+  if (pip.window) {
+    pip.window.close()
+    return
+  }
+  let w: Window
+  try {
+    w = await pip.requestWindow({ width: Math.max(340, Math.min(innerWidth, 440)), height: Math.max(420, innerHeight) })
+  } catch (err) {
+    flash(null, 'The browser did not open the window on top: ' + ((err as Error).message || err))
+    return
+  }
+  const d = w.document
+  // this page's styles and theme
+  for (const sheet of [...document.styleSheets]) {
+    try {
+      const st = d.createElement('style')
+      st.textContent = [...sheet.cssRules].map((r) => r.cssText).join('\n')
+      d.head.append(st)
+    } catch {
+      if (sheet.href) d.head.append(Object.assign(d.createElement('link'), { rel: 'stylesheet', href: sheet.href }))
+    }
+  }
+  // the theme; "system" as this page sees it (the window on top may not)
+  d.documentElement.dataset.theme = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  d.title = 'XPP shortcuts'
+  d.body.className = document.body.className
+  d.body.append(root)
+  doc = d
+  d.addEventListener('keydown', slashKey)
+  document.body.append(parked)
+  pinBtn.textContent = 'Back'
+  pinBtn.setAttribute('aria-pressed', 'true')
+  w.addEventListener('pagehide', () => {
+    parked.remove()
+    document.body.prepend(root)
+    doc = document
+    pinBtn.textContent = 'On top'
+    pinBtn.setAttribute('aria-pressed', 'false')
+    lastFocus = ''
+    update()
+  })
+  lastFocus = ''
+  update()
+}
+pinBtn.addEventListener('click', onTop)
+
 // the theme follows XPP's tab
 window.addEventListener('storage', (e) => {
   if (e.key !== 'xpp-theme') return
   if (!e.newValue || e.newValue === 'system') delete document.documentElement.dataset.theme
   else document.documentElement.dataset.theme = e.newValue
+  if (doc !== document) doc.documentElement.dataset.theme = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 })
 
 update()
@@ -516,10 +591,10 @@ update()
 ;(window as unknown as { scState: () => unknown }).scState = () => ({
   linked: !!ctx,
   ctx,
-  here: document.querySelector('.sc-here')?.getAttribute('data-group') ?? null,
-  fit: [...document.querySelectorAll<HTMLElement>('.sc-fit')].map((e) => e.dataset.id),
-  last: document.querySelector<HTMLElement>('.sc-last')?.dataset.id ?? null,
-  next: [...document.querySelectorAll('#scnext .sc-chips')].map((b) => [b.querySelector('h3')!.textContent, [...b.querySelectorAll('.sc-chip span:first-child')].map((s) => s.textContent)]),
+  here: doc.querySelector('.sc-here')?.getAttribute('data-group') ?? null,
+  fit: [...doc.querySelectorAll<HTMLElement>('.sc-fit')].map((e) => e.dataset.id),
+  last: doc.querySelector<HTMLElement>('.sc-last')?.dataset.id ?? null,
+  next: [...doc.querySelectorAll('#scnext .sc-chips')].map((b) => [b.querySelector('h3')!.textContent, [...b.querySelectorAll('.sc-chip span:first-child')].map((s) => s.textContent)]),
   shown: visible().map((r) => r.id),
   keysFor: (id: string) => {
     const r = byId.get(id)

@@ -1,0 +1,41 @@
+# P-6.1(d) subcritical pitchfork x'=ax+x^3, y'=-y: for a<0 a stable node
+# between two saddles x=+-sqrt(-a); they close in on it and at a>0 only a
+# saddle is left (orbits run off to infinity); AUTO: a BP at a=0 with the
+# side branches bending back to a<0 (unstable)
+set a=-0.5
+keys n n
+keys d d
+ans 10
+set x=0.1;y=1
+keys s g                  # x=0: stable node (a, -1)
+ans y
+ans n
+set x=0.8
+keys s g                  # x=+sqrt(-a)=0.707: saddle (-2a, -1)
+ans y
+ans y
+set x=-0.8
+keys s g                  # x=-sqrt(-a): saddle
+ans y
+ans y
+keys i i                  # inside |x|<0.707 to the origin, outside away
+click 0.5 1.5
+click -0.6 -1.5
+click 0.9 1
+keys esc
+set a=0.5
+keys e
+keys n n
+keys d d
+ans 10
+set x=0.1;y=1
+keys s g                  # x=0: the only fixed point, a saddle (a, -1)
+ans y
+ans y
+set a=-0.5;x=0;y=0
+keys f a
+autokeys r s              # steady states: BP at a=0
+auto goto BP 1
+autokeys r s              # Switch: x^2=-a, the branches for a<0
+auto list
+quit

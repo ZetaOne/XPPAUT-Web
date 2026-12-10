@@ -1,0 +1,22 @@
+# P-3.2 Damped harmonic oscillator x''+x'+x=0: tau=-1, Delta=1, tau^2-4Delta=-3,
+# eigenvalues -1/2 +- i sqrt(3)/2: a stable spiral.
+keys s g                 # Sing pts -> Go: the origin
+ans y                    # eigenvalues -0.5 +- 0.866 i
+keys n n                 # nullclines y = 0 and y = -x
+keys d d                 # direction field
+ans 12
+keys g f o               # auto freeze: keep every trajectory
+keys i i                 # tap to start: every start spirals in
+click 2 0
+click -2 2
+click 0 -2.5
+click 2.5 2.5
+keys esc
+keys w f                 # Fit window
+set x=2;y=0
+keys i g                 # from (2,0) for t = 15 ...
+keys i l
+print x                  # ... ends at the origin (|x| ~ 2 e^-7.5)
+print y
+keys g f o               # auto freeze off
+quit

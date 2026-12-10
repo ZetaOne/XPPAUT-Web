@@ -1,0 +1,26 @@
+# Tier 1 and Tier 2: results from XPP (desktop build, headless)
+
+- P-1.1 ok: Monte Carlo finds 0, +-pi, +-2pi, 3pi... with eigenvalues +-1 (cos x*); s g: pi -> -1 (stable), 0 -> +1 (unstable); from pi/4, x -> 3.14156. Key: n pi, odd stable, x -> pi.
+- P-1.2 ok: x(2) = 2.5100039 numerically = 2 atan(tan(x0/2) e^2) = 2.5100040; the closed form drawn on top (Add curve). Key: formula exists, phase line answers the limit at once.
+- P-1.3a ok: pi/2 (eig -3), -pi/2 (+3), 3pi/2 (+3), 5pi/2 (-3)... alternating. Key: pi/2 + n pi, alternating.
+- P-1.3b ok: -1.414 (eig -1.414, stable), +1.414 (eig +1.414, unstable). Key: same.
+- P-1.3c ok: x* = 0 eigenvalue 0 (inconclusive); range of starts all leave 0; x0 = 0.5 out of bounds at t = 2.05 (exact 2). Key: unstable, blow-up.
+- P-1.3d ok: 0 (eig +1), +-1 (eig -2). Key: 0 unstable, +-1 stable.
+- P-1.4 ok: eigenvalue ~0 at 0 for all; x^2: from -0.5 -> -0.04545 at t = 20 (attracted from the left), -x^2: +0.04545 from the right; x^3 all leave; -x^3: x(100) = 0.07053 = 1/sqrt(201) (algebraic). Key: half-stable L/R, unstable, stable with t^(-1/2).
+- P-1.5 ok: XPP stops the run: "X out of bounds at t = 1.570"; Monte Carlo and Sing pts find no fixed point. Key: tan t, blow-up at pi/2, no fixed points.
+- P-1.6 ok (r = 1, K = 10): x* = 0 eig +1.000 = r, x* = K eig -1.001 = -r; x(20) from 0.1 -> 9.99999; x'/x vs x drawn as the straight line. Key: same.
+- P-1.7 ok: V = -x^2/2 + x^4/4 against x along the runs (double well); x* = 1 eig -2.003, x* = 0 eig +1. Key: same.
+- P-1.8 skipped: a proof (existence/uniqueness, no oscillation); nothing numeric adds to it.
+- P-1.9 ok: from x0 = 0 XPP returns x = 0 only; from 1e-9, x(3) = 2.8266 vs (2t/3)^(3/2) = 2.8284; Sing pts at 0 gives eigenvalue 1903 (finite difference of an unbounded f'). XPP gives no warning itself. Key: non-unique, Lipschitz fails.
+- P-1.10 ok: as a system, the only fixed point (0,0), eigenvalues -0.5 +- 0.866 i. Key: only (0,0).
+- P-2.1 ok: AUTO LP at r = -6e-11 (x = 0), branch back to r < 0; Monte Carlo at r = -1: -1 (eig -2), +1 (eig +2); Sing pts Range to r = -0.01: x* = -0.1; no root at r = 0.5. Key: saddle-node at (0,0).
+- P-2.2 ok: AUTO BP at r = -3e-9; switch: branch x = r; eigenvalues at x* = r: +0.5 (r = -0.5), -0.5 (r = 0.5); x* = 0 at r = 0.5: +0.5. Key: exchange of stability.
+- P-2.3 ok: BP at r = 0; switched branch goes to r > 0 (x = +-1.016 at r = 1.032), stable; at r = 1: x* = 1 eig -2, 0 eig +1. Key: supercritical.
+- P-2.4 ok: BP at r = 0; switched branch goes to r < 0 (x = +-1.016 at r = -1.032), unstable (eig +2 at r = -1); r = 0.2 blows up (t = 7.65). Key: subcritical, blow-up.
+- P-2.5 ok: BP at r = 0; switched branch has LP at r = -0.25000 (x = +-0.7070); hysteresis by Range: up to r = 0.2 x = 1.0820, down to r = -0.2 stays at 0.85065, to r = -0.4 falls to 0. Key: r_s = -1/4, hysteresis.
+- P-2.6 ok: AUTO LP at r = -4e-10, x = 0; at r = -0.005 fixed points 0.1034 and -0.0967 (normal form r + x^2/2: +-0.1). Key: saddle-node at r = 0, x = 0.
+- P-2.7 ok: BP at r = 2.0000; switched branch goes to r < 2 (r = 0.24 at x = 1.4496 = acos(r/2)), unstable; r = 1: x* = 1.047 eig +1.50. Key: subcritical pitchfork at r = 2.
+- P-2.8 ok: at r = 1 folds at h = +-0.384900 (= 2/(3 sqrt3)); two-parameter fold curve passes through the cusp: (h, r) = (1.0157, 1.9096), (-0.3257, 0.8946), (-1.0127, 1.9058) all satisfy 4r^3 = 27h^2; Range in h: on the upper branch at h = -0.3 (x = 0.7865). Key: fold curves 4r^3 = 27h^2, cusp at 0, hysteresis. (No CP label is printed: the curve is one LP curve through the cusp.)
+- P-2.9 ok: Poincare section x = 10 with stop, time T from -10 to 10: 31.2157, 62.6317, 313.959 for r = 0.01, 0.0025, 0.0001 = (2/sqrt r) atan(10/sqrt r) exactly; T sqrt(r) -> pi. Key: T = pi/sqrt r.
+- P-2.10 ok: phi* = pi eig 1.5 (gamma = 0.5); AUTO BP at gamma = 1.0000, switched branch stable, phi = 1.4705 at gamma = 9.99 (acos(0.1) = 1.4706); gamma = 2: eig -1.5; gamma = 100: Monte Carlo +-1.5608 = acos(0.01). Key: supercritical pitchfork at gamma = 1, -> +-pi/2.
+- P-2.11 ok (k = 10): fixed points 0, 0.6834, 2, 7.3166 at r = 0.5; AUTO folds at r = 0.559525 and 0.383971 (formula: 0.559525, 0.383971); fold in (r, k) passes (0.6494, 5.198) (cusp 0.6495, 5.196) and its points fit r = 2a^3/(1+a^2)^2, k = 2a^3/(a^2-1) with a = x; hysteresis: outbreak 5.8437 kept at r = 0.4, refuge 0.320 at r = 0.3. Key: same.

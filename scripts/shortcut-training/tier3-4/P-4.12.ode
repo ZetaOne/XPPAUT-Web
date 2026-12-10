@@ -1,0 +1,6 @@
+# P-4.12 Reversible system x' = y - y^3, y' = -x - y^2
+x'=y-y^3
+y'=-x-y^2
+init x=.5,y=0
+@ total=1,dt=.005,xp=x,yp=y,xlo=-2,xhi=1.5,ylo=-1.75,yhi=1.75,bounds=1e4
+done

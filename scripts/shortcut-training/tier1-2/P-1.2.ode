@@ -1,0 +1,8 @@
+# P-1.2: x' = sin x and its closed form x(t) = 2 atan(tan(x0/2) e^t)
+# (the same as t = ln|(csc x0 + cot x0)/(csc x + cot x)|)
+par x0=0.785398
+x'=sin(x)
+aux xex=2*atan(tan(x0/2)*exp(t))
+init x=0.785398
+@ total=2, xlo=0, xhi=2, ylo=0, yhi=3.5
+done

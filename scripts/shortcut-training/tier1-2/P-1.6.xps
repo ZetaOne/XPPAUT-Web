@@ -1,0 +1,21 @@
+# P-1.6 logistic x' = r x(1 - x/K) (r = 1, K = 10): x* = 0 unstable
+# (eigenvalue r), x* = K stable (eigenvalue -r), x -> K for every x0 > 0;
+# x'/x against x is the line r(1 - x/K), slope -r/K, zero at K.
+keys i r                  # Range over x(0) from 0.5 to 20
+ans "Range over=x|Steps=8|Start=0.5|End=20|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y"
+keys w f
+set x=0.1
+keys s g                  # x* = 0: eigenvalue +1 = r, unstable
+ans y
+set x=8
+keys s g                  # x* = 10 = K: eigenvalue -1 = -r, stable
+ans y
+set x=0.1
+keys i g                  # one run from x0 = 0.1
+keys i l
+print x                   # -> 10 = K
+set x=0.1
+keys i g
+keys v 2                  # Viewaxes 2D: x'/x against x
+ans "X-axis=x|Y-axis=percap|Xmin=0|Ymin=-0.2|Xmax=12|Ymax=1.2|Xlabel=x|Ylabel=xdot/x"
+quit

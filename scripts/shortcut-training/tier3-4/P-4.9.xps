@@ -1,0 +1,40 @@
+# P-4.9 Nullclines y=x (x'=0) and y=x^2 (y'=0) cross at (0,0) and (1,1).
+# J = [-1 1; 2x -1]: (0,0) eigenvalues -1,-1 with one eigenvector, a stable
+# degenerate node; (1,1) Delta = -1, a saddle (eigenvalues -1 +- sqrt 2).
+keys n n                 # nullclines y = x and y = x^2
+keys d d                 # direction field: the sign of (x', y') in each region
+ans 14
+keys s c                 # Sing pts -> Monte Carlo: two equilibria
+ans 0
+ans 0
+ans 100
+ans .001
+ans -3
+ans 3
+ans -3
+ans 3
+keys u i                 # nUmerics -> sIng pt control
+ok
+ok
+ans 1e-7                 # a finer Jacobian step
+keys esc
+keys s m                 # Fixed point here: (0,0)
+click 0 0
+ans y                    # -1, -1: a degenerate (one eigenvector) stable node
+ans n                    # no strong stable set
+keys s m                 # (1,1)
+click 1 1
+ans y                    # 0.414 and -2.414: a saddle
+ans y                    # its manifolds: the stable one bounds the basin of (0,0)
+keys i i                 # tap to start: below the stable manifold to (0,0), above it away
+click -1 2
+click 1.5 0
+click 0.5 1.2
+click -1 -0.5
+keys esc
+set x=1.5;y=0;total=25
+keys i g                 # a point below the stable manifold of the saddle (x^2 > y: y rises; y < x: x falls) ...
+keys i l
+print x                  # ... ends at the origin
+print y
+quit

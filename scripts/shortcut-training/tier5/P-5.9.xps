@@ -1,0 +1,49 @@
+# P-5.9 Glycolysis (Sel'kov) x'=-x+ay+x^2y, y'=b-ay-x^2y at a=0.07, b=0.53:
+# nullclines y=x/(a+x^2), y=b/(a+x^2) meet at (b, b/(a+b^2))=(0.53,1.51),
+# an unstable spiral; a stable limit cycle surrounds it. Then AUTO: the Hopf
+# points in b (b^2=(1-2a+-sqrt(1-8a))/2: b=0.3136 and 0.8727) and the Hopf
+# curve tau=0 in the (a,b) plane, which closes at a=1/8.
+keys n n                           # nullclines
+keys d s                           # scaled direction field
+ans 12
+keys s g                           # Sing pts: (0.53, 1.5096), unstable
+ans y
+keys i g                           # from (0.5,1.5): out onto the cycle
+keys i i                           # mouse: a start outside too
+click 2.5 0.3
+keys esc
+keys w f                           # fit the window
+# the period: Poincare map, Period, section x=0.53 upward
+keys u p p
+ans x|0.53|1|n
+keys esc
+keys i g
+browser open                       # Data: periods of the cycle
+browsekeys w
+ans p5.9-period.dat
+browser close
+keys u p n
+keys esc
+# AUTO: steady states in b from b=0.1 (stable)
+set b=0.1
+keys i g i l i l                   # settle at rest
+keys f a                           # File -> Auto
+autokeys p                         # parameters: b, then a for two-parameter runs
+ans Par1=b|Par2=a
+autokeys r s                       # Run -> Steady state: two Hopf points
+auto list
+auto goto HB 1
+autokeys r p                       # periodic orbits from the first Hopf point
+auto list
+auto goto HB 1 branch 1
+autokeys r t                       # Hopf point -> Two param: the curve tau=0
+auto goto HB 1 branch 1
+autokeys n
+ans Ds=-0.005
+autokeys r t                       # ... the other way
+auto list
+autokeys a t                       # Axes -> Two par: b across, a up
+ans Xmin=0|Ymin=-0.1|Xmax=1.3|Ymax=0.15
+autokeys f w                       # File -> Write points: the Hopf curve, top at a=1/8
+ans p5.9-hopf.dat
+quit

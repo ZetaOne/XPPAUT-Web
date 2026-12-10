@@ -1,0 +1,53 @@
+# P-6.4 super vs subcritical Hopf: same linearisation (eigenvalues mu +- i for
+# any c), different cubic term c. Numerical test: step mu just past 0 and back.
+# Then AUTO: the direction and stability of the periodic branch, and the Hopf
+# curve in (mu,c), where AUTO marks the change of type (GH, l1=0) at c=0
+set c=-1;mu=0.01;x=0.01;y=0;total=1000
+keys s g                  # linear analysis: 0.01 +- i, the same for any c
+ans y
+keys i g                  # c=-1, mu=0.01: a small cycle, r = sqrt(mu) ~ 0.1
+keys i l
+print x
+print y
+set mu=-0.01
+keys i l                  # back below 0: the cycle shrinks away (no hysteresis)
+keys i l
+print x
+print y
+set c=1;mu=0.01;x=0.01;y=0
+keys e
+keys s g                  # the same eigenvalues 0.01 +- i
+ans y
+keys i g                  # c=+1, mu=0.01: jumps to a distant cycle, r ~ 1
+keys i l
+print x
+print y
+set mu=-0.01
+keys i l                  # back below 0: it stays on the big cycle (hysteresis)
+keys i l
+print x
+print y
+# AUTO for each sign of c
+set c=-1;mu=-0.2;x=0.01;y=0
+set total=200
+keys i g i l i l
+keys f a
+autokeys p
+ans Par1=mu|Par2=c
+autokeys r s              # HB at mu=0
+auto goto HB 1
+autokeys r p              # c=-1: stable cycles for mu>0 (supercritical)
+auto list
+auto goto HB 1
+autokeys n
+ans Nmax=100|Ds=0.02
+autokeys r t              # Hopf point -> Two Param: the Hopf curve mu=0, c going up
+auto goto HB 1
+autokeys n
+ans Ds=-0.02
+autokeys r t              # ... and down
+auto list                 # GH (generalised Hopf) at c=0: the cubic term changes sign
+autokeys a t              # Axes -> Two par
+ans Xmin=-0.5|Ymin=-2|Xmax=0.5|Ymax=2
+autokeys f m              # File -> codim-2 table
+quit

@@ -1,0 +1,5 @@
+# P-1.1: x' = sin x, the canonical phase line
+x'=sin(x)
+init x=0.785398
+@ total=12, xlo=0, xhi=12, ylo=-8, yhi=8, bounds=1000
+done

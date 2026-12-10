@@ -1,0 +1,7 @@
+# P-4.14 Double well x'' = x - x^3 (lin=0) and its linearisation at the saddle (lin=1)
+par lin=0
+x'=y
+y'=x-(1-lin)*x^3
+init x=.3,y=0
+@ total=5,dt=.01,xp=x,yp=y,xlo=-2,xhi=2,ylo=-1.5,yhi=1.5,bounds=1e5
+done

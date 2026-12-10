@@ -1,0 +1,7 @@
+# P-1.6: logistic equation x' = r x (1 - x/K), with the per-capita rate x'/x
+par r=1, K=10
+x'=r*x*(1-x/K)
+aux percap=r*(1-x/K)
+init x=0.1
+@ total=20, xlo=0, xhi=20, ylo=0, yhi=20
+done

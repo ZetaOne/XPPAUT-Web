@@ -1,0 +1,33 @@
+# P-5.14 Floquet multipliers of the cycle r=1 of r'=r(1-r^2), theta'=1:
+# (1, exp(-4 pi)=3.49e-6). AUTO: the cycles r=sqrt(mu) born at the Hopf
+# point mu=0, a user point at mu=1, its multipliers in File -> All info.
+# Then the Poincare map on the positive x-axis: P(2)=1+1.3e-6, so returns
+# land on r=1 at once.
+keys i g                           # mu=-0.5: settle at the origin
+keys f a                           # File -> Auto
+autokeys u 1                       # Usr period: one user point, mu=1
+ans Uzr1=mu=1
+autokeys r s                       # Run -> Steady state: Hopf point at mu=0
+auto goto HB 1
+autokeys r p                       # periodic orbits (period 2 pi)
+auto list
+auto goto UZ 1 branch -2           # the cycle at mu=1: its multipliers on screen
+autokeys f a                       # File -> All info: last columns = multipliers
+ans p5.14-allinfo.dat
+# the Poincare map of the problem (mu=1), section y=0 upward, from x=2
+set mu=1;x=2;y=0;dt=0.0001              # small output step: the crossing is interpolated linearly
+keys u m q                         # Numerics -> Method -> Qualst. RK4, tight tolerance
+ans 1e-12                          # tolerance
+ok                                 # minimum step: keep
+ok                                 # maximum step: keep
+keys p s                           # Poincare map -> Section
+ans y|0|1|n
+keys esc
+keys i g
+browser open                       # Data: x of the returns: 1.0000013, then 1
+browsekeys w
+ans p5.14-returns.dat
+browser close
+keys u p n
+keys esc
+quit

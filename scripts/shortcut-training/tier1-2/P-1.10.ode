@@ -1,0 +1,6 @@
+# P-1.10: x'' + x' + x = 0 written as a system
+x'=v
+v'=-v-x
+init x=1, v=0
+@ total=20, xp=x, yp=v, xlo=-1.5, xhi=1.5, ylo=-1.5, yhi=1.5
+done

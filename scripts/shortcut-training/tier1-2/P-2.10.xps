@@ -1,0 +1,27 @@
+# P-2.10 bead on a hoop phi' = sin phi (gamma cos phi - 1): phi* = 0 and
+# +-pi always, plus cos phi* = 1/gamma for gamma > 1: a supercritical
+# pitchfork at gamma = 1; the new pair tends to +-pi/2 as gamma grows.
+keys i g i l i l          # gamma = 0.5: the bead sits at the bottom, phi = 0
+keys w f
+set phi=3
+keys s g                  # phi* = pi: eigenvalue gamma + 1 = 1.5, unstable (top)
+ans y
+set phi=0
+keys f a                  # AUTO
+autokeys r s              # phi* = 0 against gamma: BP at gamma = 1
+auto list
+auto goto BP 1
+autokeys r s              # Switch: phi* = +-acos(1/gamma) to gamma > 1, stable
+auto list
+set gamma=2;phi=1
+keys s g                  # gamma = 2: phi* = acos(1/2) = 1.047, eigenvalue 1/gamma - gamma = -1.5
+ans y
+set gamma=100
+keys s c                  # Monte Carlo at gamma = 100: 0, +-pi and +-1.5608 = +-acos(0.01), near +-pi/2
+ans 0
+ans 0
+ans 60
+ans 0.001
+ans -3.2
+ans 3.2
+quit

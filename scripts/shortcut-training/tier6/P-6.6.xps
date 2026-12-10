@@ -1,0 +1,52 @@
+# P-6.6 SNIC: r'=r(1-r^2), theta'=w-sin(theta). For w>1 a stable cycle r=1
+# with a bottleneck at theta=pi/2, period 2pi/sqrt(w^2-1); at w=1 a saddle-
+# node appears on the circle (infinite period); for w<1 a node and a saddle
+# sit on the invariant circle. AUTO: the fold at w=1 and the periodic branch
+# whose period blows up like (w-1)^(-1/2), reported as a SNIC
+set w=0.8;x=0.5;y=-0.5
+keys n n                  # nullclines
+keys i i                  # trajectories: all end on the circle at the node
+click 0.5 -0.5
+click -1.4 0
+click 1.4 1.4
+click 0.1 0.1
+keys esc
+set x=0.6;y=0.8
+keys s g                  # (0.6,0.8), theta=asin(w): stable node
+ans y
+ans n
+set x=-0.6;y=0.8
+keys s g                  # (-0.6,0.8), theta=pi-asin(w): saddle on the circle
+ans y
+ans y                     # its unstable manifold is the rest of the circle
+set w=1.05;x=0.5;y=0;total=60
+keys e
+keys n n
+keys i g                  # w just above 1: long pauses near (0,1), the ghost
+keys x                    # x against time: the bottleneck as a slow plateau
+ans x
+keys v 2                  # back to the phase plane
+ans "x|y|-1.5|-1.5|1.5|1.5"
+# AUTO: the fixed points against w
+set w=0.5;x=0.866;y=0.5;total=50
+keys i g i l i l
+keys f a
+autokeys n
+ans Ds=0.02
+autokeys r s              # the node: fold (LP) at w=1, back along the saddle
+auto list
+# the cycle, from a simulation at w=1.5 over one period 2pi/sqrt(1.25)=5.62
+set w=1.5;x=0.5;y=0
+keys i g i l
+set total=5.62
+keys i g
+autokeys f c              # Clear grab: start afresh
+autokeys n
+ans Ds=-0.02
+autokeys r p              # periodic orbits from w=1.5 down: period -> infinity, a SNIC
+auto list
+autokeys a p              # Axes -> Period
+ans Ymin=0|Ymax=60
+autokeys f w              # Write points: w, T
+ans p66-period.dat
+quit

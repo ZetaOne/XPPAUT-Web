@@ -1,0 +1,23 @@
+# P-1.5 x' = 1 + x^2, x(0) = 0: x = tan t, blows up at t = pi/2 = 1.5708;
+# no fixed points. XPP stops the run and reports the escape time.
+try
+  keys i g                # XPP: "X out of bounds at t = 1.570"
+else
+  msg "x left the bounds at t = pi/2: finite-time blow-up"
+end
+keys w f
+keys g a                  # Add curve: tan t on top
+ans "X-axis=t|Y-axis=xex|Color=1"
+keys s c                  # Monte Carlo: no fixed point is found
+ans 0
+ans 0
+ans 50
+ans 0.001
+ans -10
+ans 10
+try
+  keys s g                # Sing pts: no root
+else
+  msg "No fixed point: 1 + x^2 > 0"
+end
+quit

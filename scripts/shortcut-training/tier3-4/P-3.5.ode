@@ -1,0 +1,7 @@
+# P-3.5 Damped oscillator x'' + 2 zeta wn x' + wn^2 x = 0
+par zeta=0.5,wn=1
+x'=v
+v'=-2*zeta*wn*v-wn^2*x
+init x=1,v=0
+@ total=15,dt=.01,xp=x,yp=v,xlo=-3,xhi=3,ylo=-3,yhi=3,bounds=1e6
+done

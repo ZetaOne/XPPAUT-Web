@@ -1,0 +1,10 @@
+# P-6.6: SNIC  r'=r(1-r^2), theta'=w-sin(theta), in x=r cos(theta), y=r sin(theta)
+par w=1.5
+init x=0.5,y=0
+r=sqrt(x^2+y^2)
+x'=x*(1-r^2)-y*(w-y/r)
+y'=y*(1-r^2)+x*(w-y/r)
+@ total=50,xp=x,yp=y,xlo=-1.5,xhi=1.5,ylo=-1.5,yhi=1.5
+@ ds=-.02,dsmax=.05,dsmin=1e-5,nmax=300,npr=300,parmin=0.5,parmax=2
+@ autoxmin=0.5,autoxmax=2,autoymin=0,autoymax=60
+done

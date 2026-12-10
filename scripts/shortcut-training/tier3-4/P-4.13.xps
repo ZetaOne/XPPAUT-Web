@@ -1,0 +1,37 @@
+# P-4.13 V = x^2 + 4y^2 has V' = -2x^2 - 8y^4 < 0 away from the origin, so the
+# origin of x'=-x+4y, y'=-x-y^3 is globally asymptotically stable (no closed orbits).
+keys s g                 # Sing pts: -0.5 +- 1.94 i, a stable spiral
+ans y
+keys s c                 # Sing pts -> Monte Carlo: no other equilibrium
+ans 0
+ans 0
+ans 200
+ans .001
+ans -20
+ans 20
+ans -20
+ans 20
+keys n n                 # nullclines y = x/4 and x = -y^3
+keys d s                 # scaled direction field
+ans 14
+keys i i                 # tap to start: every start spirals into the origin
+click 5 3
+click -5 3
+click 5 -3
+click -5 -3
+click 0 3.8
+keys esc
+keys v 2                 # Viewaxes 2D: V against t
+ans X-axis=t|Y-axis=V|Xmin=0|Ymin=0|Xmax=20|Ymax=30|Xlabel=t|Ylabel=V
+keys e                   # Erase
+set x=3;y=2
+keys i g                 # V(t) only goes down, to 0
+keys w f                 # Fit window
+keys i l
+print x                  # at t = 20: the origin
+print y
+browser open             # the Data browser ...
+browsekeys w             # ... Write: t, x, y, V of the last run to a file
+ans p413.dat
+browser close
+quit

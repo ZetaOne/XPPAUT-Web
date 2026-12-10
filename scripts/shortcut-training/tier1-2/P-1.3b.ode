@@ -1,0 +1,5 @@
+# P-1.3(b): x' = 0.5 x^2 - 1
+x'=0.5*x^2-1
+init x=0
+@ total=8, xlo=0, xhi=8, ylo=-4, yhi=4, bounds=100
+done

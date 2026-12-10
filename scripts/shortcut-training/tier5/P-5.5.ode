@@ -1,0 +1,7 @@
+# P-5.5 Dulac's criterion, example 2; g=exp(-2x) gives div(g f)=-exp(-2x)<0
+x'=y
+y'=-x-y+x^2+y^2
+aux divgf=-exp(-2*x)
+init x=0.5,y=0
+@ total=30,dt=0.01,xp=x,yp=y,xlo=-1.5,xhi=2,ylo=-1.5,yhi=1.5,bound=100
+done

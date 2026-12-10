@@ -1,0 +1,8 @@
+# P-5.11 Van der Pol, relaxation regime, Lienard plane:
+# x'=mu(y-F(x)), y'=-x/mu, F(x)=x^3/3-x
+par mu=10
+x'=mu*(y-(x^3/3-x))
+y'=-x/mu
+init x=0.5,y=0
+@ total=100,dt=0.01,meth=qualrk,tol=1e-8,xp=x,yp=y,xlo=-2.5,xhi=2.5,ylo=-1,yhi=1
+done

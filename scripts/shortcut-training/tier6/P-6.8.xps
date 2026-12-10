@@ -1,0 +1,27 @@
+# P-6.8 telling the routes apart by T(mu) and the amplitude where a cycle
+# dies. Here the saddle-node of cycles (P-6.3 model): at the fold mu=-1/4 the
+# period stays finite (2pi/1.5 = 4.19) and the amplitude finite (r=0.707).
+# Compare P-6.2 (Hopf: T finite, amplitude -> 0), P-6.6 (SNIC:
+# T ~ (w-1)^(-1/2)) and P-6.7 (homoclinic: T ~ -ln|mu-mu_c|), each with
+# its period written by the same Axes -> Period, File -> Write points.
+set mu=-0.4;x=0.01;y=0
+keys i g i l i l
+keys f a
+autokeys r s              # HB at mu=0
+auto goto HB 1
+autokeys r p              # the cycles: fold LP at mu=-1/4
+auto list
+autokeys a p              # Axes -> Period: no blow-up at the fold
+ans Ymin=0|Ymax=8
+autokeys f w              # Write points: mu, T
+ans p68-period.dat
+autokeys a h              # Axes -> Hi: max x, finite (0.707) at the fold
+ok
+set mu=-0.24;x=0.8;y=0;total=200
+keys i g                  # just right of the fold: the big cycle is still there
+set mu=-0.26;x=0.8;y=0
+keys i g                  # just left: it has gone, the orbit spirals into the origin
+keys i l
+print x
+print y
+quit

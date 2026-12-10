@@ -1,0 +1,11 @@
+# P-2.11: spruce budworm x' = r x (1 - x/k) - x^2/(1 + x^2)
+x'=r*x*(1-x/k)-x^2/(1+x^2)
+# the two sides of r (1 - x/k) = x/(1 + x^2): they cross at the fixed points x > 0
+aux grow=r*(1-x/k)
+aux pred=x/(1+x^2)
+par r=0.5, k=10
+init x=0.5
+@ total=100, xlo=0, xhi=100, ylo=0, yhi=10, bounds=1000
+@ autoxmin=0.2, autoxmax=0.8, autoymin=0, autoymax=10
+@ parmin=0, parmax=1, dsmax=0.02, nmax=400, npr=100
+done

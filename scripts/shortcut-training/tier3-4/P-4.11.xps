@@ -1,0 +1,36 @@
+# P-4.11 Index theory, part (c): x'=x(3-x-2y), y'=y(2-x-y) has no closed orbit in
+# the open first quadrant: its only interior fixed point is the saddle (1,1),
+# index -1, and a closed orbit must enclose fixed points of total index +1.
+# (Parts (a), (b) are proofs: node, spiral, centre +1, saddle -1.)
+keys n n                 # nullclines
+keys d s                 # scaled direction field
+ans 14
+keys s c                 # Sing pts -> Monte Carlo: four equilibria, only (1,1) off the axes
+ans 0
+ans 0
+ans 200
+ans .001
+ans .05
+ans 4
+ans .05
+ans 3
+keys s m                 # Fixed point here: (1,1)
+click 1 1
+ans y                    # 0.414 and -2.414: a saddle, index -1
+ans n
+keys g f o               # auto freeze: keep every run
+keys i 2                 # Initialconds -> Range over 2: a 4 x 4 grid of starts in the quadrant
+ans Vary1=x|Start1=0.2|End1=3.2|Vary2=y|Start2=0.2|End2=2.2|Steps=3|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y|Movie(Y/N)=N|Crv(1) Array(2)=2|Steps2=3
+keys w f                 # Fit window: every start ends on (3,0) or (0,2), none on a cycle
+set x=.2;y=2.2
+keys i g                 # a corner of the grid ...
+keys i l
+print x                  # ... at (0,2)
+print y
+set x=3.2;y=.2
+keys i g                 # the opposite corner ...
+keys i l
+print x                  # ... at (3,0)
+print y
+keys g f o               # auto freeze off
+quit

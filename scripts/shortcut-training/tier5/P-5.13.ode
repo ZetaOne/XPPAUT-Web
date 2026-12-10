@@ -1,0 +1,11 @@
+# P-5.13 Two-timing: x''+x+mu h(x,x')=0 with h=(x^2-1)x' (van der Pol).
+# Slow flow: R'=-mu<h sin>=mu R/2 (1-R^2/4), phi'=-mu<h cos>/R=0.
+# Integrated together with the full system; r is the true amplitude.
+par mu=0.05
+x'=y
+y'=-x-mu*(x^2-1)*y
+R'=mu*R/2*(1-R^2/4)
+aux r=sqrt(x^2+y^2)
+init x=0.5,y=0,R=0.5
+@ total=200,dt=0.01,xp=t,yp=r,xlo=0,xhi=200,ylo=0,yhi=2.5
+done

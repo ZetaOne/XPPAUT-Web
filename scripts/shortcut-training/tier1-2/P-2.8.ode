@@ -1,0 +1,8 @@
+# P-2.8: imperfect bifurcation / cusp x' = h + r x - x^3
+x'=h+r*x-x^3
+par h=-1, r=1
+init x=-1.3
+@ total=30, xlo=0, xhi=30, ylo=-2, yhi=2
+@ autoxmin=-1, autoxmax=1, autoymin=-2, autoymax=2
+@ parmin=-1, parmax=1, dsmax=0.05, nmax=300, npr=50
+done

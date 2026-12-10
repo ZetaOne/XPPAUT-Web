@@ -1,0 +1,28 @@
+# P-5.15 Poincare-Bendixson: a bounded orbit of a planar autonomous flow
+# ends on a fixed point or a closed orbit, so no chaos in 2-D. Duffing
+# x''+0.25x'-x+x^3=g cos t: g=0 (planar) settles; g=0.3 (forced: a 3-D
+# flow) is chaotic - its stroboscopic section is a cloud, not a point.
+keys n n                           # nullclines (g=0)
+keys s g                           # Sing pts: (1,0) a stable spiral
+ans y
+keys i g                           # the orbit settles on (1,0)
+keys w f
+keys u p s                         # Poincare map -> Section at t = 2 pi, 4 pi, ...
+ans t|6.283185307|1|n
+keys esc
+keys i g
+browser open                       # Data: the section points collapse to (1,0)
+browsekeys w
+ans p5.15-g0.dat
+browser close
+set g=0.3                          # forcing on
+keys e
+keys i g                           # the strange attractor of the section
+keys w f
+browser open                       # Data: points scattered, never repeating
+browsekeys w
+ans p5.15-g03.dat
+browser close
+keys u p n
+keys esc
+quit

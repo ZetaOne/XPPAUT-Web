@@ -1,0 +1,18 @@
+# P-2.9 x' = r + x^2, 0 < r << 1: the passage through the bottleneck takes
+# T = pi/sqrt(r) (from -inf to +inf); from x = -10 to +10 it is
+# (2/sqrt r) atan(10/sqrt r), about pi/sqrt(r) - 0.2. So T ~ r^(-1/2).
+set total=30
+keys i g                  # r = 0.01 from x = -10: a long plateau near x = 0 (the ghost)
+keys w f
+keys u p s                # nUmerics -> Poincare map -> Section: x = 10, stop there
+ans "Variable=x|Section=10|Direction (+1,-1,0)=1|Stop on sect(y/n)=y"
+keys esc                  # leave nUmerics
+set total=2000
+browser open              # the Data browser
+for rr in 0.01 0.0025 0.0001
+  set r=$rr;x=-10;s=0
+  keys i g                # one passage, stopped (and stored) at x = 10
+  browsekeys e g          # browser: last row -> Get (its values become the ICs)
+  print s                 # T = 31.216, 62.632, 313.96 = (2/sqrt r) atan(10/sqrt r); pi/sqrt r = 31.4, 62.8, 314.2
+end
+quit

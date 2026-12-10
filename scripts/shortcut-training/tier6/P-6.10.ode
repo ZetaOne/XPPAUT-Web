@@ -1,0 +1,16 @@
+# P-6.10: Morris-Lecar neuron, for the onset of firing: type I (SNIC, any low
+# rate) with v3=0.1,v4=0.145,phi=0.333; type II (Hopf, finite frequency)
+# with v3=0,v4=0.3,gca=1.1,phi=0.2
+params iapp=-0.1,phi=.333
+param v1=-.01,v2=0.15,v3=0.1,v4=0.145,gca=1
+params vk=-.7,vl=-.5,gk=2.0,gl=.5
+minf(v)=.5*(1+tanh((v-v1)/v2))
+ninf(v)=.5*(1+tanh((v-v3)/v4))
+lamn(v)= phi*cosh((v-v3)/(2*v4))
+v'=iapp+gl*(vl-v)+gk*w*(vk-v)-gca*minf(v)*(v-1)
+w'=lamn(v)*(ninf(v)-w)
+init v=-.144,w=.03
+@ total=60,dt=.05,xp=v,yp=w,xlo=-.6,xhi=.6,ylo=-.1,yhi=.6
+@ dsmin=1e-5,dsmax=.02,parmin=-.2,parmax=.5,npr=500,nmax=2000
+@ autoymax=.4,autoymin=-.5,autoxmin=-.2,autoxmax=.5
+done

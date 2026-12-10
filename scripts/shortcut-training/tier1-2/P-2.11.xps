@@ -1,0 +1,53 @@
+# P-2.11 spruce budworm x' = r x(1 - x/k) - x^2/(1+x^2): fixed points x > 0
+# where r(1 - x/k) = x/(1+x^2). At k = 10 there are three for 0.384 < r < 0.5595
+# (refuge, separator, outbreak). The folds bound the cusp region
+# r = 2a^3/(1+a^2)^2, k = 2a^3/(a^2-1), cusp at a = sqrt3 (r = 0.6495, k = 5.196).
+keys i r                  # Range over x(0) at r = 0.5: runs end at the refuge 0.683 or the outbreak 7.317
+ans "Range over=x|Steps=10|Start=0.1|End=10|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y"
+keys w f
+keys v 2                  # Viewaxes 2D: x/(1+x^2) against x ...
+ans "X-axis=x|Y-axis=pred|Xmin=0|Ymin=0|Xmax=10|Ymax=0.7|Xlabel=x|Ylabel=growth, predation"
+keys g a                  # ... and the line r(1 - x/k): three crossings
+ans "X-axis=x|Y-axis=grow|Color=1"
+keys s c                  # Monte Carlo: x* = 0, 0.683, 2, 7.317
+ans 0
+ans 0
+ans 60
+ans 0.001
+ans 0
+ans 10
+set r=0.3;x=0.5
+keys i g i l i l          # r = 0.3: settle at the refuge
+keys v 2                  # back to x against t
+ans "X-axis=t|Y-axis=x|Xmin=0|Ymin=0|Xmax=100|Ymax=10|Xlabel=t|Ylabel=x"
+keys f a                  # AUTO
+autokeys p
+ans Par1=r|Par2=k
+autokeys r s              # x* against r at k = 10: folds at r = 0.5595 and 0.384
+auto list
+autokeys n
+ans Nmax=600|Dsmax=0.05|Par Min=0|Par Max=2
+autokeys a t              # Axes -> Two par: (r, k)
+ans Xmin=0|Ymin=0|Xmax=1|Ymax=20
+auto goto LP 1
+autokeys r                # the fold in (r, k), one way ...
+auto goto LP 1
+autokeys n
+ans Ds=-0.02
+autokeys r                # ... and the other: meets the other fold at the cusp
+auto list
+# hysteresis at k = 10: r up (outbreak), then down (collapse)
+set r=0.3;k=10;x=0.5      # (AUTO left r and k where its last run ended)
+keys e
+keys i r                  # r up from 0.3 to 0.65: jumps to the outbreak after 0.5595
+ans "Range over=r|Steps=7|Start=0.3|End=0.65|Reset storage (Y/N)=Y|Use old ic's (Y/N)=N|Cycle color (Y/N)=Y"
+keys w f
+keys i r                  # r down to 0.4: stays at the outbreak
+ans "Range over=r|Steps=5|Start=0.65|End=0.4|Reset storage (Y/N)=Y|Use old ic's (Y/N)=N|Cycle color (Y/N)=Y"
+keys i l
+print x                   # 5.843 at r = 0.4 (outbreak; the refuge 0.463 is stable too)
+keys i r                  # on down to 0.3: collapses to the refuge after 0.384
+ans "Range over=r|Steps=2|Start=0.4|End=0.3|Reset storage (Y/N)=Y|Use old ic's (Y/N)=N|Cycle color (Y/N)=Y"
+keys i l
+print x                   # 0.33 at r = 0.3 (refuge)
+quit

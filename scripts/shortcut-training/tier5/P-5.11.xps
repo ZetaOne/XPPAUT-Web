@@ -1,0 +1,29 @@
+# P-5.11 Van der Pol, relaxation regime (mu=10), Lienard plane: the orbit
+# creeps along the slow manifold y=x^3/3-x and jumps at x=+-1. Period:
+# T ~ mu(3-2 ln 2) = 1.614 mu (plus 7.01 mu^(-1/3) at finite mu).
+keys n n                           # nullclines: the cubic slow manifold and x=0
+keys s g                           # Sing pts: origin, an unstable node
+ans y
+keys i g                           # onto the relaxation cycle
+keys x                             # x against t: square-ish wave, not a sine
+ans x
+keys w f
+keys v 2                           # back to the Lienard plane
+ans X-axis=x|Y-axis=y|Xmin=-2.5|Ymin=-1|Xmax=2.5|Ymax=1
+# period: Poincare map -> Period (x=0 upward), after a transient
+keys u r                           # Numerics -> transient
+ans 100
+keys p p                           # Poincare map -> Period
+ans x|0|1|n
+keys t                             # total
+ans 400
+keys esc
+keys i r                           # Range over mu: 10, 30, 50
+ans mu|2|10|50|N|Y|N|N
+browser open                       # Data: periods for each mu (T/mu falls towards 1.614)
+browsekeys w
+ans p5.11-period.dat
+browser close
+keys u p n
+keys esc
+quit

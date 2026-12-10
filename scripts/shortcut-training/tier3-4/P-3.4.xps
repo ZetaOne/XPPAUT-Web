@@ -1,0 +1,22 @@
+# P-3.4 x'=ax+y, y'=-x+ay: tau=2a, Delta=a^2+1, eigenvalues a +- i: a spiral for
+# every a != 0 (stable a<0, unstable a>0) and a centre at the borderline a=0.
+keys n n                 # nullclines
+keys d d                 # direction field
+ans 12
+for a in -0.2 0 0.2
+  set a=$a;x=1;y=0
+  keys s g               # Sing pts: eigenvalues a +- i
+  ans y
+  keys i g               # one trajectory from (1,0)
+  keys i l
+  print x                # after t = 20: e^(20a) cos(20) on the x side
+  print y
+  msg "a = $a"
+  wait 1
+  keys e                 # Erase for the next a
+  keys n n
+end
+set a=0;x=1;y=0
+keys i g                 # a = 0: the closed orbit (borderline, a centre)
+keys w f                 # Fit window
+quit

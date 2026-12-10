@@ -1,0 +1,40 @@
+# P-6.9(b) cusp x'=b1+b2*x-x^3, y'=-y: inside the wedge 27 b1^2 < 4 b2^3
+# three equilibria (two stable nodes and a saddle, bistable), outside one;
+# the two fold curves meet at the cusp point (0,0)
+set b1=0;b2=1;x=1;y=0.5
+keys n n
+keys s g                  # inside the wedge: x=1 a stable node
+ans y
+ans n
+set x=0.1
+keys s g                  # x=0 a saddle
+ans y
+ans y
+set x=-1
+keys s g                  # x=-1 a stable node
+ans y
+ans n
+set b1=0.5;x=1.2
+keys e
+keys n n
+keys s g                  # outside: one node only
+ans y
+ans n
+set b1=-1;b2=1;x=-1.3247;y=0
+keys i g i l i l
+keys f a
+autokeys p
+ans Par1=b1|Par2=b2
+autokeys r s              # S-shaped branch: folds at b1=-+0.385 (2/(3 sqrt 3))
+auto list
+auto goto LP 1
+autokeys r                # the fold continued in (b1,b2)
+auto goto LP 1
+autokeys n
+ans Ds=-0.02
+autokeys r                # ... the other way, through the cusp
+auto list
+autokeys a t
+ans Xmin=-1|Ymin=-1|Xmax=1|Ymax=2
+autokeys f m              # codim-2 table: CP at (0,0)
+quit

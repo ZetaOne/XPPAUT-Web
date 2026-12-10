@@ -1,0 +1,28 @@
+# P-2.5 x' = r x + x^3 - x^5: subcritical pitchfork at r = 0 whose branches
+# turn at a saddle-node r_s = -1/4; for -1/4 < r < 0 the origin and the two
+# large branches are stable (bistable): jumps up at r = 0, down at r = -1/4.
+keys i g i l i l          # r = -1: settle at 0
+keys f a                  # AUTO
+autokeys r s              # x* = 0 against r: BP at r = 0
+auto list
+auto goto BP 1
+autokeys r s              # Switch: the unstable branch, fold (LP) at r = -0.25, then the large stable branch
+auto list
+# hysteresis by integration: sweep r up and down, each run starting from the
+# end of the one before
+set r=-0.1;x=0.01;total=50
+keys e
+keys i r                  # r up from -0.1 to 0.2: near 0 until r passes 0, then jumps
+ans "Range over=r|Steps=3|Start=-0.1|End=0.2|Reset storage (Y/N)=Y|Use old ic's (Y/N)=N|Cycle color (Y/N)=Y"
+keys w f
+keys i l
+print x                   # 1.082 at r = 0.2: on the large branch
+keys i r                  # r down from 0.2 to -0.2: stays on the large branch
+ans "Range over=r|Steps=4|Start=0.2|End=-0.2|Reset storage (Y/N)=Y|Use old ic's (Y/N)=N|Cycle color (Y/N)=Y"
+keys i l
+print x                   # 0.851 at r = -0.2 (the origin is stable too)
+keys i r                  # on down to -0.4: falls to 0 after r_s = -0.25
+ans "Range over=r|Steps=4|Start=-0.2|End=-0.4|Reset storage (Y/N)=Y|Use old ic's (Y/N)=N|Cycle color (Y/N)=Y"
+keys i l
+print x                   # 0 at r = -0.4
+quit

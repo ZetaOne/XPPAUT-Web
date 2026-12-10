@@ -1,0 +1,36 @@
+# P-6.7 homoclinic bifurcation x'=y, y'=mu*y+x-x^2+xy: the stable cycle born
+# at the Hopf point mu=-1 around (1,0) grows until it touches the saddle at
+# the origin, mu_c = -0.8645 (a homoclinic orbit, infinite period), and is
+# gone above it; the period grows like -ln(mu_c-mu)/lambda_u
+set mu=-0.9;x=1.1;y=0
+keys n n                  # nullclines
+keys s g                  # (1,0): unstable focus for mu>-1
+ans y
+set x=0.01;y=0
+keys s g                  # the origin: a saddle
+ans y
+ans y                     # its manifolds: they pass outside the cycle
+set x=1.1;y=0;total=200
+keys i g                  # from near the focus out to the stable cycle
+set mu=-0.8;x=1.1;y=0;total=20
+keys e
+keys n n
+set x=0.01;y=0
+keys s g                  # mu=-0.8: the manifolds have crossed over
+ans y
+ans y
+set x=1.1;y=0
+keys i g                  # no cycle: the orbit leaves past the saddle
+# AUTO: the Hopf point at mu=-1 and its cycles up to the homoclinic orbit
+set mu=-1.5;x=1.1;y=0;total=100
+keys i g i l i l          # settle on the stable focus
+keys f a
+autokeys r s              # steady states of (1,0): HB at mu=-1
+auto goto HB 1
+autokeys r p              # periodic orbits: the period grows without bound (homoclinic)
+auto list
+autokeys a p              # Axes -> Period
+ans Ymin=0|Ymax=100
+autokeys f w              # Write points: mu, T
+ans p67-period.dat
+quit

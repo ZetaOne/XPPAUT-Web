@@ -77,11 +77,14 @@ Last). Click a preview to play the full 2-minute video.*
   ("u c", "ucc"). It follows what you do in XPP: it shows where you are
   (XPP › Numerics › Color code), scrolls to the commands of the menu that is
   open, shows the question XPP asks on its command line, and suggests what
-  usually comes next. Click a command to run it in XPP, from wherever XPP is.
+  usually comes next (learned from 66 problems of a nonlinear-dynamics problem
+  set solved with XPP scripts). Click a command to run it in XPP, from wherever XPP is.
   With several XPP tabs open it follows the one you are using. Keys of the
   computer itself (Return or Enter, zoom, full screen, switching windows) are
   shown for a Mac or for Windows and Linux: found out by itself, with a
-  **Mac / Win/Linux** switch at the top. Not on phones and tablets (use
+  **Mac / Win/Linux** switch at the top. **On top** (Chrome and Edge) moves
+  the list into a small window that stays above all others, XPP's included;
+  close it to bring the list back. Not on phones and tablets (use
   **Cmd** there) nor in the Android app.
 - **Phones**: detected automatically, with touch controls
   (see [below](#phones)), and [voice commands](#voice-commands).

@@ -1,0 +1,24 @@
+# P-4.10 Invariant sets of r'=r(1-r^2), theta'=1: the origin (a fixed point)
+# and the unit circle r=1 (r'=0 there: the field is tangent to it).
+keys s m                 # Fixed point here: near the origin
+click 0.05 0.05
+ans y                    # 1 +- i: an unstable spiral
+keys d s                 # scaled direction field: tangent to the unit circle on it
+ans 14
+set x=1;y=0
+keys i g                 # start on the circle, t = 2 ...
+keys i l
+print x                  # ... still on it: (cos 2, sin 2) = (-0.416, 0.909)
+print y
+set x=0;y=0
+keys i g                 # start at the origin: it stays there
+keys i l
+print x
+print y
+keys i i                 # tap to start: inside and outside, all wind onto r = 1
+click 0.05 0
+click -0.3 0.2
+click 1.5 1.5
+click -1.5 -0.5
+keys esc
+quit

@@ -1,0 +1,39 @@
+# P-4.12 x'=y-y^3, y'=-x-y^2 is unchanged by t -> -t, y -> -y, so orbits are
+# mirror images about the x-axis; the linear centre at the origin (+- i) is a
+# true nonlinear centre. (Saddles at (-1, +-1).)
+keys n n                 # nullclines: y = 0, +-1; x = -y^2
+keys d s                 # scaled direction field: mirror symmetric about y = 0
+ans 14
+keys s c                 # Sing pts -> Monte Carlo: (0,0) and (-1, +-1)
+ans 0
+ans 0
+ans 100
+ans .001
+ans -2
+ans 2
+ans -2
+ans 2
+keys s m                 # Fixed point here: the origin
+click 0 0
+ans y                    # 0 +- i: a linear centre
+set x=.5;y=0
+keys i g                 # from (0.5, 0) forward for t = 1 ...
+keys i l
+print x
+print y
+set x=.5;y=0
+keys i b                 # ... and backward: the same point with y -> -y (reversibility)
+keys i l
+print x
+print y
+keys s m                 # (-1,1)
+click -1 1
+ans y                    # a saddle
+ans y                    # manifolds: the saddle connection to (-1,-1) bounds the centre's orbits
+keys i i                 # tap to start: closed orbits around the origin
+click .2 0
+click .4 0
+click .6 0
+click -.6 0
+keys esc
+quit

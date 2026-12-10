@@ -1,0 +1,26 @@
+# P-4.3 Borderline centre: the linearisation at the origin is a centre (+-i) for
+# every a, but r' = a r^3: a<0 stable spiral, a=0 centre, a>0 unstable spiral.
+# From r = 0.5, r(0.8) = 1/sqrt(4 - 1.6a): 0.422 (a=-1), 0.5 (a=0), 0.645 (a=1).
+keys n n                 # nullclines
+for a in -1 0 1
+  set a=$a;x=.5;y=0
+  keys s g               # Sing pts: 0 +- i whatever a is
+  ans y
+  keys i g               # from (0.5, 0) for t = 0.8
+  keys i l
+  print x                # r = sqrt(x^2+y^2) at t = 0.8
+  print y
+  msg "a = $a"
+  wait 1
+end
+keys e                   # Erase: the three portraits on long runs
+keys g f o               # auto freeze: keep all three
+set total=40;a=-1;x=1;y=0
+keys i g                 # a = -1: spirals in, slowly (r ~ 1/sqrt(2t))
+set a=0;x=0.6;y=0
+keys i g                 # a = 0: a closed circle
+set a=1;x=0.2;y=0;total=12
+keys i g                 # a = 1: spirals out (blows up at t = 1/(2 r0^2) = 12.5)
+keys w f                 # Fit window
+keys g f o               # auto freeze off
+quit

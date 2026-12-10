@@ -1,0 +1,28 @@
+# P-5.6 Dulac weight search on Lotka-Volterra x'=x(beta-delta y),
+# y'=y(gamma x-alpha): g=1/(xy) gives div(g f)=0 identically, so Dulac is
+# inconclusive - rightly: (alpha/gamma, beta/delta)=(2,2) is a neutral centre
+# with a continuum of closed orbits (H is conserved).
+keys n n                           # nullclines
+keys d s                           # scaled direction field
+ans 12
+keys s g                           # Sing pts from (2.5,2): goes to (2,2), eigenvalues +- i sqrt(alpha beta)
+ans y
+set y=2
+keys i r                           # Range over x(0): nested closed orbits
+ans x|4|2.4|4.8|N|Y|N|N
+browser open                       # Data: H stays at its start value on each run
+browsekeys w
+ans p5.6-range.dat
+browser close
+# the period of one orbit: Poincare map, Period, section y=2 upward
+keys u p p
+ans y|2|1|n
+keys esc
+keys i g
+browser open
+browsekeys w
+ans p5.6-period.dat
+browser close
+keys u p n
+keys esc
+quit

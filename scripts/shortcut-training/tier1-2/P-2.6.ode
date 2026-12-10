@@ -1,0 +1,8 @@
+# P-2.6: x' = r + x - ln(1 + x)   (x > -1)
+x'=r+x-ln(1+x)
+par r=-0.5
+init x=-0.5
+@ total=30, xlo=0, xhi=30, ylo=-1, yhi=1
+@ autoxmin=-0.6, autoxmax=0.2, autoymin=-1, autoymax=1.5
+@ parmin=-0.6, parmax=0.2, dsmax=0.02, nmax=300, npr=50
+done

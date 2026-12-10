@@ -1,0 +1,57 @@
+# P-4.5 Competition x'=x(3-x-2y), y'=y(2-x-y): (0,0) unstable node (3,2),
+# (0,2) stable node (-1,-2), (3,0) stable node (-3,-1), (1,1) saddle; the
+# saddle's stable manifold splits the quadrant into the two basins
+# (competitive exclusion: one species always dies out).
+keys n n                 # nullclines: x=0 and x+2y=3; y=0 and x+y=2
+keys d s                 # scaled direction field
+ans 14
+keys s c                 # Sing pts -> Monte Carlo: all four equilibria
+ans 0
+ans 0
+ans 200
+ans .001
+ans -.5
+ans 4
+ans -.5
+ans 3
+# Eigenvalues above are off by ~0.001-0.003 (Jacobian by differences, step 0.001):
+keys u i                 # nUmerics -> sIng pt control
+ok                       # maximum iterates: keep
+ok                       # Newton tolerance: keep
+ans 1e-7                 # Jacobian epsilon: smaller step
+keys esc                 # leave Numerics
+keys s m                 # Fixed point here: (0,0)
+click 0.03 0.03
+ans y                    # 3 and 2: unstable node
+ans n                    # no strong unstable set
+keys s m                 # (0,2)
+click 0.03 2
+ans y                    # -1 and -2: stable node
+ans n
+keys s m                 # (3,0)
+click 3 0.03
+ans y                    # -3 and -1: stable node
+ans n
+keys s m                 # (1,1)
+click 1 1
+ans y                    # -1 +- sqrt 2: a saddle (Delta = -1)
+ans y                    # its manifolds: the stable one is the basin boundary
+keys i i                 # tap to start: on each side of the boundary
+click 0.2 0.3
+click 0.3 0.2
+click 2.5 2.3
+click 2.3 2.5
+click 0.1 2.4
+click 3.4 0.1
+keys esc
+set x=1.1;y=1
+keys i g                 # just right of the saddle: to (3,0), the rabbits win
+keys i l
+print x
+print y
+set x=1;y=1.1
+keys i g                 # just above it: to (0,2), the sheep win
+keys i l
+print x
+print y
+quit

@@ -1,0 +1,17 @@
+# P-5.13 Two-timing for x''+x+mu h(x,x')=0, h=(x^2-1)x' (van der Pol,
+# mu=0.05): the slow flow R'=-mu<h sin>=mu R/2 (1-R^2/4), phi'=0 is
+# integrated next to the full equation; its R follows the true amplitude r,
+# and its fixed point R=2 is the limit cycle.
+keys i g                           # r(t) of the full system (window: r against t)
+keys g a                           # Graphics -> Add curve: R(t) of the slow flow
+ans Y-axis=R|Color=1
+keys w f                           # fit the window
+browser open                       # Data: r and R agree to O(mu) at all t
+browsekeys w
+ans p5.13-rR.dat
+browser close
+keys g d                           # Graphics -> Delete last curve (R)
+keys v 2                           # the phase plane: x, y spiral out to the cycle
+ans X-axis=x|Y-axis=y|Xmin=-3|Ymin=-3|Xmax=3|Ymax=3
+keys i g
+quit

@@ -1,0 +1,8 @@
+# P-2.1: saddle-node normal form x' = r + x^2
+x'=r+x^2
+par r=-1
+init x=-1
+@ total=20, xlo=0, xhi=20, ylo=-3, yhi=3
+@ autoxmin=-2, autoxmax=1, autoymin=-2, autoymax=2
+@ parmin=-2, parmax=1, dsmax=0.05, nmax=400, npr=50
+done

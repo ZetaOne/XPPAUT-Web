@@ -1,0 +1,6 @@
+# P-4.11(c) Competition x'=x(3-x-2y), y'=y(2-x-y)
+x'=x*(3-x-2*y)
+y'=y*(2-x-y)
+init x=.5,y=.5
+@ total=20,dt=.01,xp=x,yp=y,xlo=-.1,xhi=3.5,ylo=-.1,yhi=2.5,bounds=1e5
+done

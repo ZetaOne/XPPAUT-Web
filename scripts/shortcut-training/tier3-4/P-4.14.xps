@@ -1,0 +1,39 @@
+# P-4.14 Nonlinear vs linearised portrait (the double well of P-4.7 at the saddle
+# (0,0), linearised: x'=y, y'=x). Near the saddle they agree (the cubic term is
+# under 10% of the linear one for |x| < 0.32); far from it the linear portrait
+# misses the centres at (+-1,0), the homoclinic figure eight and the bounded orbits.
+keys g f o               # Graphic stuff -> Freeze -> auto freeze: keep both portraits
+keys n n                 # nonlinear nullclines: y = 0; x = 0, +-1
+keys s m                 # Fixed point here: the saddle
+click 0 0
+ans y                    # 1 and -1
+ans y                    # its manifolds: the figure eight
+keys i i                 # nonlinear: tap to start
+click 0.3 0
+click -0.3 0
+click 0 0.3
+click 0 -0.3
+keys esc
+set lin=1
+keys s m                 # the linearisation: the same saddle, 1 and -1 ...
+click 0 0
+ans y
+ans y                    # ... but its manifolds are the straight lines y = +-x
+keys i i                 # linear: the same starts
+click 0.3 0
+click -0.3 0
+click 0 0.3
+click 0 -0.3
+keys esc
+set lin=0;x=.3;y=0
+keys i g                 # from (0.3, 0), nonlinear: x stays below 1.4 ...
+keys i l
+print x
+print y
+set lin=1;x=.3;y=0
+keys i g                 # ... linear: x = 0.3 cosh t = 22.3 at t = 5
+keys i l
+print x
+print y
+keys g f o               # auto freeze off
+quit

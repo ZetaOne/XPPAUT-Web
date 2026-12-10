@@ -1,0 +1,37 @@
+# P-6.5 Sel'kov: the Hopf points at a=0.07 (b = 0.3136 and 0.8727, from
+# b^2 = (1-2a +- sqrt(1-8a))/2), their type (supercritical: small stable
+# cycles), and the Hopf curve in (b,a), which exists only for a < 1/8
+set a=0.07;b=0.53;x=0.5;y=1.5
+keys n n                  # nullclines y=x/(a+x^2), y=b/(a+x^2)
+keys s g                  # the fixed point (b, b/(a+b^2)): unstable focus
+ans y
+keys i g                  # the test point oscillates
+keys w f
+set b=0.2;x=0.2;y=2
+keys e
+keys n n
+keys s g                  # b=0.2: stable focus
+ans y
+keys i g i l i l          # settle at rest
+keys f a                  # AUTO
+autokeys p
+ans Par1=b|Par2=a
+autokeys r s              # steady states in b: two Hopf points
+auto list
+auto goto HB 1
+autokeys r p              # periodic orbits from b=0.3136: stable, growing from zero
+auto list
+auto goto HB 2
+autokeys r p              # ... and from b=0.8727: stable too
+auto list
+auto goto HB 1 branch 1
+autokeys r t              # Two Param: the Hopf curve in (b,a)
+auto goto HB 1 branch 1
+autokeys n
+ans Ds=-0.01
+autokeys r t              # ... the other way
+autokeys a t              # Axes -> Two par
+ans Xmin=0|Ymin=0|Xmax=1.2|Ymax=0.15
+autokeys f w              # File -> Write points: the curve, to find its top
+ans p65-hopf.dat
+quit

@@ -1,0 +1,16 @@
+# P-1.3(c) x' = x^3: x* = 0 unstable; every x0 != 0 blows up
+# (at t = 1/(2 x0^2)).
+keys i r                  # Range over x(0) in [-1,1]
+ans "Range over=x|Steps=10|Start=-1|End=1|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y"
+keys w w
+ans "X Lo=0|X Hi=1.5|Y Lo=-5|Y Hi=5"
+set x=0.1
+keys s g                  # x* = 0: eigenvalue 0, linearisation says nothing
+ans y
+set x=0.5;total=3
+try
+  keys i g                # from 0.5: blows up at t = 2
+else
+  msg "x0 = 0.5 left the bounds: finite-time blow-up"
+end
+quit

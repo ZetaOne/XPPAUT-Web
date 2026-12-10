@@ -1,0 +1,6 @@
+# P-3.1 Harmonic oscillator x''+x=0 as a planar system
+x'=y
+y'=-x
+init x=1,y=0
+@ total=6.283185307,dt=.01,xp=x,yp=y,xlo=-3,xhi=3,ylo=-3,yhi=3
+done

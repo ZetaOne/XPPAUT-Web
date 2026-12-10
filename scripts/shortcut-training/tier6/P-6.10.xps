@@ -1,0 +1,42 @@
+# P-6.10 onset of firing in a neuron (Morris-Lecar): type I, the rest state
+# is lost in a saddle-node on the firing cycle (SNIC: arbitrarily low rate),
+# against type II, a Hopf point (firing starts at a finite frequency).
+# (Flutter, Tacoma Narrows, BZ and tremor: Hopf onsets, as in P-6.2 to P-6.4.)
+# 1. type I parameters
+set iapp=0.07;v=-0.3;w=0.01
+keys n n
+keys s a                  # Sing pts -> All 2D: node, saddle and unstable focus
+ans "1|1|0|0"
+set iapp=0.09
+keys e
+keys n n
+keys i g                  # just past the fold: slow firing, long pauses at the ghost
+keys x                    # v against time
+ans v
+keys v 2
+ans "v|w|-0.6|-0.1|0.6|0.6"
+set iapp=-0.1;v=-0.3;w=0.01
+keys i g i l i l          # rest
+keys f a
+autokeys r s              # steady states: folds and a Hopf point
+auto goto HB 1
+autokeys r p              # firing orbits: the branch ends in a SNIC (period -> infinity)
+auto list
+autokeys a p              # Axes -> Period
+ans Ymin=0|Ymax=200
+autokeys a h              # back to Hi
+ok
+# 2. type II parameters
+autokeys f r              # File -> Reset diagram
+ans y
+set v3=0;v4=0.3;gca=1.1;phi=0.2;iapp=-0.1;v=-0.3;w=0.01
+keys i g i l i l
+autokeys r s              # one equilibrium, no folds: a Hopf point
+auto goto HB 1
+autokeys r p              # firing orbits from the Hopf point with a finite period
+auto list
+autokeys a p
+ans Ymin=0|Ymax=200
+autokeys f w              # Write points: iapp, T (finite at the onset)
+ans p610-period.dat
+quit

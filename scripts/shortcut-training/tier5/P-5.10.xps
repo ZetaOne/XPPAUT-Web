@@ -1,0 +1,43 @@
+# P-5.10 Van der Pol, weakly nonlinear (mu=0.1): two-timing predicts a cycle
+# of amplitude 2 (for any small mu) and frequency 1+O(mu^2), i.e. period
+# 2 pi (1+mu^2/16) = 6.2857.
+keys s g                           # Sing pts: origin, eigenvalues mu/2 +- i (unstable)
+ans y
+keys i g                           # from x=0.5: slowly spirals out to the cycle
+keys w f                           # fit the window
+keys x                             # x against t: the envelope rises to 2
+ans x
+keys w f
+keys v 2                           # back to the phase plane
+ans X-axis=x|Y-axis=y|Xmin=-3|Ymin=-3|Xmax=3|Ymax=3
+# amplitude: maxima of x after a transient
+keys u r                           # Numerics -> transient
+ans 150
+keys p m                           # (still in Numerics) Poincare map -> Max/min of x
+ans x|0|1|n
+keys esc
+keys i g
+browser open                       # Data: max x = 2.00
+browsekeys w
+ans p5.10-maxx.dat
+browser close
+# ... the same for mu = 0.05 ... 0.3: still 2 (Range over mu)
+keys i r
+ans mu|5|0.05|0.3|N|Y|N|N
+browser open
+browsekeys w
+ans p5.10-maxmu.dat
+browser close
+# period: Poincare map -> Period, at mu=0.1
+set mu=0.1
+keys u p p
+ans y|0|-1|n
+keys esc
+keys i g
+browser open                       # Data: periods 6.286
+browsekeys w
+ans p5.10-period.dat
+browser close
+keys u p n
+keys esc
+quit

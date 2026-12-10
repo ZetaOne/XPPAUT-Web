@@ -1,0 +1,9 @@
+# P-6.9(b): cusp  x'=b1+b2*x-x^3, y'=-y
+par b1=-1,b2=1
+init x=-1.3247,y=0
+x'=b1+b2*x-x^3
+y'=-y
+@ total=20,xp=x,yp=y,xlo=-2,xhi=2,ylo=-1,yhi=1
+@ ds=.02,dsmax=.05,nmax=300,npr=300,parmin=-1,parmax=1
+@ autoxmin=-1,autoxmax=1,autoymin=-2,autoymax=2
+done

@@ -1,0 +1,6 @@
+# P-1.5: finite-time blow-up, x' = 1 + x^2, x(0) = 0; x = tan t
+x'=1+x^2
+aux xex=tan(t)
+init x=0
+@ total=3, dt=0.001, bounds=1000, xlo=0, xhi=1.6, ylo=-1, yhi=50
+done

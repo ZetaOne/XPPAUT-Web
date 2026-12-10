@@ -1,0 +1,24 @@
+# P-1.1 x' = sin x: fixed points x* = n pi, stable for odd n, unstable for
+# even n (f' = cos x); from x(0) = pi/4 the solution goes to pi.
+keys i g                  # integrate from x(0) = pi/4
+keys w f                  # fit window: x(t) rises to pi
+keys i l                  # Last: start again from the end of that run
+print x                   # x(0) of this run = the limit: 3.14159 = pi
+keys e                    # erase
+keys i r                  # Range over x(0): the flow on the whole line
+ans "Range over=x|Steps=16|Start=-8|End=8|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y"
+keys w f                  # all runs end on the odd multiples of pi
+keys s c                  # Sing pts -> Monte Carlo: all fixed points in [-7,7]
+ans 0                     # append: no
+ans 0                     # shoot: no
+ans 100                   # guesses
+ans 0.001                 # tolerance
+ans -7                    # x_lo
+ans 7                     # x_hi
+set x=3
+keys s g                  # Sing pts near x = 3: x* = pi
+ans y                     # print eigenvalues: f'(pi) = -1, stable
+set x=0.2
+keys s g                  # Sing pts near x = 0.2: x* = 0
+ans y                     # f'(0) = +1, unstable
+quit

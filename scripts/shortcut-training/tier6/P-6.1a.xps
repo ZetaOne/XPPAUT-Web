@@ -1,0 +1,48 @@
+# P-6.1(a) saddle-node x'=a-x^2, y'=-y: no fixed point for a<0 (a slow
+# bottleneck, the ghost), a saddle and a stable node for a>0; AUTO: a fold (LP) at a=0
+set a=-0.5
+keys n n                  # nullclines: y=0 only, the x-nullcline is missing
+keys d d                  # direction field
+ans 10
+try
+  keys s g                # sing pts: no root for a<0
+else
+  msg "a<0: no fixed point ($error)"
+end
+keys e
+set a=-0.01;x=2;y=1;total=10
+keys n n
+keys i g                  # x falls from 2 and then creeps past x=0: the ghost of the fold
+keys i l                  # carry on from the end (t=10 to 20)
+print x                   # x(10) = 0.057
+keys i l                  # t=20 to 30
+print x                   # x(20) = -0.052: ten time units to cross the bottleneck (~pi/sqrt(-a) in all)
+keys w f
+set a=0.5;x=1;y=1;total=20
+keys w w                  # Window: back to -2..2
+ans "-2|2|-2|2"
+keys e
+keys n n
+keys d d
+ans 10
+keys s g                  # x=+sqrt(a): stable node (eigenvalues -2sqrt(a), -1)
+ans y
+ans n
+set x=-1
+keys s g                  # x=-sqrt(a): saddle (2sqrt(a), -1)
+ans y
+ans y                     # draw its stable and unstable manifolds
+keys i i                  # a few trajectories
+click -1.5 1.5
+click 0 -1.5
+click 1.8 1
+click -0.5 0.5
+keys esc
+set x=1;y=0
+keys i g i l              # settle on the node
+keys f a                  # AUTO
+autokeys n
+ans Ds=-0.02              # follow a downwards
+autokeys r s              # steady states: the fold LP at a=0
+auto list
+quit

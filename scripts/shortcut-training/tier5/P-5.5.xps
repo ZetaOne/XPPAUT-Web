@@ -1,0 +1,22 @@
+# P-5.5 Dulac's criterion, example 2: x'=y, y'=-x-y+x^2+y^2.
+# g=exp(-2x) gives div(g f)=-exp(-2x)<0: no closed orbits. Portrait: a
+# stable spiral at (0,0) and a saddle at (1,0) whose stable manifold
+# bounds the spiral's basin; outside it orbits escape.
+keys n n                           # nullclines
+keys d s                           # scaled direction field
+ans 14
+keys s m                           # Sing pts -> Fixed point here: (0,0)
+click 0 0
+ans y
+keys s m                           # (1,0): a saddle
+click 1 0
+ans y
+ans y                              # draw its stable and unstable manifolds
+set y=0
+keys i r                           # Range over x(0) inside the basin
+ans x|4|-0.8|0.8|N|Y|N|N
+browser open                       # Data: every run ends at (0,0)
+browsekeys w
+ans p5.5-range.dat
+browser close
+quit

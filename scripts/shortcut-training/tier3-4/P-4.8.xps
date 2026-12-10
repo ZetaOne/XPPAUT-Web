@@ -1,0 +1,35 @@
+# P-4.8 Pendulum th''+sin th=0: equilibria (n pi, 0); even n centres (Delta=1,
+# tau=0; minima of E = w^2/2 - cos th), odd n saddles (Delta=-1). The
+# separatrices E = 1 join (-pi,0) to (pi,0): heteroclinic on the plane,
+# homoclinic on the cylinder (th taken mod 2 pi: P-4.8b).
+keys n n                 # nullclines: w = 0; th = n pi
+keys d s                 # scaled direction field
+ans 14
+keys u i                 # nUmerics -> sIng pt control
+ok
+ok
+ans 1e-7                 # a finer Jacobian step for exact eigenvalues
+keys esc
+keys s m                 # Fixed point here: (0,0)
+click 0 0
+ans y                    # +- i: a centre
+keys s m                 # (pi,0)
+click 3.14 0
+ans y                    # +-1: a saddle
+ans y                    # its manifolds: the separatrices to (-pi,0) and (3 pi,0)
+keys s m                 # (-pi,0)
+click -3.14 0
+ans y
+ans y
+keys i i                 # tap to start: librations inside, rotations outside
+click 0 1
+click 0 1.6
+click -6 2.4
+click 6 -2.4
+keys esc
+set th=0;w=2
+keys i g                 # E = 1 exactly: along the separatrix ...
+keys i l
+print th                 # ... it creeps up to the saddle (pi, 0)
+print w
+quit

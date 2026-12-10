@@ -1,0 +1,8 @@
+# P-2.10: bead on a rotating hoop, phi' = sin(phi) (gamma cos(phi) - 1)
+phi'=sin(phi)*(gamma*cos(phi)-1)
+par gamma=0.5
+init phi=0.3
+@ total=40, xlo=0, xhi=40, ylo=-3.5, yhi=3.5
+@ autoxmin=0, autoxmax=10, autoymin=-2, autoymax=2
+@ parmin=0, parmax=10, dsmax=0.1, nmax=400, npr=100
+done

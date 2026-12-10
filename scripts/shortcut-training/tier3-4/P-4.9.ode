@@ -1,0 +1,6 @@
+# P-4.9 x' = y - x, y' = x^2 - y
+x'=y-x
+y'=x^2-y
+init x=.5,y=0
+@ total=8,dt=.01,xp=x,yp=y,xlo=-1.5,xhi=2,ylo=-1,yhi=2.5,bounds=1e4
+done

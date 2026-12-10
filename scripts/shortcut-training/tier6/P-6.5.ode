@@ -1,0 +1,9 @@
+# P-6.5: Sel'kov glycolysis  x'=-x+a*y+x^2*y, y'=b-a*y-x^2*y
+par a=0.07,b=0.2
+init x=0.2,y=2
+x'=-x+a*y+x^2*y
+y'=b-a*y-x^2*y
+@ total=100,xp=x,yp=y,xlo=0,xhi=2.5,ylo=0,yhi=3
+@ ds=.01,dsmax=.02,nmax=400,npr=50,parmin=0,parmax=1.2
+@ autoxmin=0,autoxmax=1.2,autoymin=0,autoymax=2.5
+done

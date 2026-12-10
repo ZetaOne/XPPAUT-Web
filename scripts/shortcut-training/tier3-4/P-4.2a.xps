@@ -1,0 +1,16 @@
+# P-4.2(a) x'=-y+xy, y'=x: drop the quadratic term xy and it is x'=-y, y'=x,
+# a linear centre (eigenvalues +-i) at the origin: borderline.
+keys s g                 # Sing pts at the origin: 0 +- i
+ans y
+keys n n                 # nullclines: y = 0 or x = 1 (x'), x = 0 (y')
+keys d d                 # direction field
+ans 12
+keys g f o               # auto freeze: keep every orbit
+keys i i                 # tap to start: small orbits look like the linear circles
+click 0.2 0
+click 0.5 0
+click 0.8 0
+keys esc
+keys w f                 # Fit window
+keys g f o               # auto freeze off
+quit

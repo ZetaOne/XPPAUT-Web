@@ -1,0 +1,9 @@
+# P-6.9(a): Bogdanov-Takens normal form  x'=y, y'=b1+b2*y+x^2-x*y
+par b1=-6,b2=-2
+init x=-2.4,y=0
+x'=y
+y'=b1+b2*y+x^2-x*y
+@ total=100,xp=x,yp=y,xlo=-4,xhi=4,ylo=-4,yhi=4,bound=1000
+@ ds=.02,dsmax=.1,dsmin=1e-6,nmax=500,npr=500,ntst=60,parmin=-10,parmax=1
+@ autoxmin=-10,autoxmax=1,autoymin=-4,autoymax=4
+done

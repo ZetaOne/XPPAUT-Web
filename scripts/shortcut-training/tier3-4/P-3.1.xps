@@ -1,0 +1,35 @@
+# P-3.1 Harmonic oscillator x''+x=0: tau=0, Delta=1, eigenvalues +-i, a centre
+# (closed orbits, stable but not asymptotically), clockwise, x = A cos t + B sin t.
+keys s g                 # Sing pts -> Go: the equilibrium at the origin
+ans y                    # print eigenvalues: 0 +- i => a centre
+keys n n                 # nullclines: x' = 0 on y = 0, y' = 0 on x = 0
+keys d d                 # direction field: arrows circle the origin
+ans 12
+set x=1;y=0;total=0.2
+keys i g                 # a short run from (1,0) ...
+keys i l                 # ... Last: the ICs are now where it ended
+print x
+print y                  # y < 0: from (1,0) it moves down => clockwise
+set x=1;y=2;total=1.5707963
+keys i g                 # A=1, B=2: at t = pi/2, x = B = 2 and y = -A = -1
+keys i l
+print x
+print y
+keys e                   # Erase
+set total=6.2831853
+keys g f o               # Graphic stuff -> Freeze -> auto freeze: keep every orbit
+keys i i                 # tap to start: one closed orbit per start
+click 0.5 0
+click 1 0
+click 1.5 0
+click 2 0
+click 2.5 0
+keys esc
+keys w f                 # Fit window
+set x=2;y=0
+keys i g                 # one full period from (2,0) ...
+keys i l
+print x                  # ... comes back to (2,0): period 2 pi, neutral
+print y
+keys g f o               # auto freeze off
+quit

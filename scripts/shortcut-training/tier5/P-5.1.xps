@@ -1,0 +1,51 @@
+# P-5.1 Limit cycle taxonomy: r'=f(r), theta'=1 for five f (parameter k).
+# Starting points inside and outside r=1 show a stable, an unstable and two
+# half-stable cycles, then a centre (closed orbits at every r: no limit cycle).
+set k=1;y=0
+keys i r                           # Initialconds -> Range over x(0): 0.25 ... 1.75
+ans x|3|0.25|1.75|N|Y|N|N
+browser open                       # Data: every run ends on r=1 (stable)
+browsekeys w
+ans p5.1-k1.dat
+browser close
+# unstable: forward from inside falls to 0, backward from both sides finds r=1
+set k=2;x=0.5
+keys e
+keys i g
+keys i b                           # Initialconds -> Backward
+set x=1.5
+keys i b
+browser open                       # Data: the last (backward) run ends on r=1
+browsekeys w
+ans p5.1-k2.dat
+browser close
+# half-stable, attracting from outside: outside runs come to r=1, inside to 0
+set k=3
+keys e
+keys i r
+ans x|3|0.25|1.75|N|Y|N|N
+browser open
+browsekeys w
+ans p5.1-k3.dat
+browser close
+# half-stable, attracting from inside: inside runs come to r=1; outside
+# ones leave (seen backward: they come from r=1)
+set k=4;x=0.5
+keys e
+keys i g
+set x=1.5
+keys i b
+browser open
+browsekeys w
+ans p5.1-k4.dat
+browser close
+# centre: every circle is closed, so none is isolated (not a limit cycle)
+set k=5
+keys e
+keys i r
+ans x|3|0.25|1.75|N|Y|N|N
+browser open
+browsekeys w
+ans p5.1-k5.dat
+browser close
+quit

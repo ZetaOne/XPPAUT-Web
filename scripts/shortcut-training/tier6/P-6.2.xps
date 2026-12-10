@@ -1,0 +1,36 @@
+# P-6.2 supercritical Hopf r'=mu*r-r^3, theta'=w+b*r^2 (w=b=1, in x,y):
+# stable spiral for mu<0, unstable spiral and a stable cycle r=sqrt(mu) of
+# period 2pi/(w+b*mu) for mu>0; AUTO: HB at mu=0, amplitude a half-parabola
+set mu=-0.3;x=0.8;y=0
+keys n n                  # nullclines
+keys i g                  # spirals into the origin
+keys s g                  # stable focus: -0.3 +- i
+ans y
+set mu=0.25;x=0.05;y=0
+keys e
+keys n n
+keys i g                  # from near the origin out to the cycle r=0.5
+set x=1;y=0
+keys i g                  # and from outside in to it
+keys s g                  # unstable focus: 0.25 +- i
+ans y
+set x=0.05;y=0;total=200
+keys i g
+keys i l                  # a point on the cycle
+print x
+print y                   # sqrt(x^2+y^2) = 0.5 = sqrt(mu)
+set mu=-0.5;x=0.1;y=0;total=60
+keys i g i l i l          # settle at rest for AUTO
+keys f a                  # AUTO
+autokeys r s              # steady states: HB at mu=0
+auto goto HB 1
+autokeys r p              # periodic orbits: stable (filled), MAX x = sqrt(mu)
+auto list
+auto goto lab 8           # mu = 0.498: the orbit there
+print mu
+print x                   # a point of that orbit (its MAX(1) above is 0.705 = sqrt(0.498))
+autokeys a p              # Axes -> Period: T against mu
+ans Ymin=0|Ymax=8
+autokeys f w              # File -> Write points: mu, T
+ans p62-period.dat
+quit

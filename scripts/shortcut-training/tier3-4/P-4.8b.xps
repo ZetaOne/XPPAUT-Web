@@ -1,0 +1,19 @@
+# P-4.8(b) The pendulum on the cylinder (theta mod 2 pi): the separatrix E = 1
+# leaves the saddle (pi,0) and comes back to it, a homoclinic orbit; rotations
+# are closed loops round the cylinder, librations circle the centre at 0 = 2 pi.
+keys n n                 # nullclines: w = 0; th = pi (and 0 = 2 pi)
+keys s m                 # Fixed point here: the saddle (pi, 0)
+click 3.14 0
+ans y                    # +-1
+ans n                    # no manifolds: the separatrix is drawn from E = 1 below
+keys g f o               # auto freeze: keep every orbit
+set th=0.01;w=2
+keys i g                 # E = 1 (almost): back to the same saddle round the cylinder
+set th=0.01;w=-2
+keys i g                 # the other separatrix, the other way round
+set th=0;w=2.5
+keys i g                 # a rotation
+set th=2;w=0
+keys i g                 # a libration about the centre 0 = 2 pi (split across the edges)
+keys g f o               # auto freeze off
+quit

@@ -1,0 +1,6 @@
+# P-3.2 Damped harmonic oscillator x''+x'+x=0
+x'=y
+y'=-x-y
+init x=2,y=0
+@ total=15,dt=.01,xp=x,yp=y,xlo=-3,xhi=3,ylo=-3,yhi=3
+done

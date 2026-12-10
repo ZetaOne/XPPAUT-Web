@@ -1,0 +1,19 @@
+# P-1.3(a) x' = 3 cos x: fixed points pi/2 + n pi with alternating
+# stability (pi/2 stable, -pi/2 and 3pi/2 unstable).
+keys i r                  # Range over x(0): the flow on the line
+ans "Range over=x|Steps=24|Start=-6|End=6|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y"
+keys w f
+keys s c                  # Monte Carlo: all fixed points in [-5,5]
+ans 0
+ans 0
+ans 60
+ans 0.001
+ans -5
+ans 5
+set x=1.5
+keys s g                  # near pi/2: eigenvalue -3, stable
+ans y
+set x=-1.5
+keys s g                  # near -pi/2: eigenvalue +3, unstable
+ans y
+quit

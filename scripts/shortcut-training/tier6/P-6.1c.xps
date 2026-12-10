@@ -1,0 +1,45 @@
+# P-6.1(c) supercritical pitchfork x'=ax-x^3, y'=-y: one stable node for a<0;
+# for a>0 the origin is a saddle between two stable nodes x=+-sqrt(a);
+# AUTO: a branch point at a=0 and the two symmetric stable branches
+set a=-0.5
+keys n n                  # nullclines: only x=0 meets y=0
+keys d d
+ans 10
+set x=0.1;y=1
+keys s g                  # x=0: stable node (a, -1)
+ans y
+ans n
+keys i i                  # everything goes to the origin
+click -1.5 1.5
+click 1.5 -1.5
+keys esc
+set a=0.5
+keys e
+keys n n
+keys d d
+ans 10
+set x=0.1;y=1
+keys s g                  # x=0: saddle (a, -1)
+ans y
+ans y
+set x=0.8
+keys s g                  # x=+sqrt(a)=0.707: stable node (-2a, -1)
+ans y
+ans n
+set x=-0.8
+keys s g                  # x=-sqrt(a): stable node
+ans y
+ans n
+keys i i                  # left half goes left, right half goes right
+click -0.1 1.5
+click 0.1 1.5
+click -1.8 -1
+click 1.8 -1
+keys esc
+set a=-0.5;x=0;y=0
+keys f a                  # AUTO from the origin at a=-0.5
+autokeys r s              # steady states: BP at a=0
+auto goto BP 1
+autokeys r s              # Switch: the branch x^2=a (both halves)
+auto list
+quit

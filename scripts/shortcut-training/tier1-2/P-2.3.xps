@@ -1,0 +1,21 @@
+# P-2.3 x' = r x - x^3: x* = 0 stable for r < 0, unstable for r > 0;
+# x* = +-sqrt(r) for r > 0, both stable: a supercritical pitchfork at r = 0.
+keys i g i l i l          # r = -1: settle at 0
+keys f a                  # AUTO
+autokeys r s              # x* = 0 against r: BP at r = 0
+auto list
+auto goto BP 1
+autokeys r s              # Switch: the branch sqrt(r), stable, to r > 0
+auto list
+set r=1;x=0.8
+keys s g                  # r = 1, x* = 1: eigenvalue -2, stable
+ans y
+set x=0.1
+keys s g                  # r = 1, x* = 0: eigenvalue +1, unstable
+ans y
+set x=0.05
+keys e
+keys i r                  # Range over x(0) at r = 1: every start goes to +1 or -1
+ans "Range over=x|Steps=10|Start=-2|End=2|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y"
+keys w f
+quit

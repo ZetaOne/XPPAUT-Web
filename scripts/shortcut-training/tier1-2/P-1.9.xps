@@ -1,0 +1,17 @@
+# P-1.9 x' = x^(1/3), x(0) = 0: x = 0 and x = (2t/3)^(3/2) both solve it
+# (f' is unbounded at 0, no Lipschitz condition). XPP returns only x = 0;
+# a start a hair above 0 follows the other solution.
+keys i g                  # from x0 = 0: XPP gives x = 0 for ever
+keys i l
+print x                   # 0
+set x=1e-9
+keys i g                  # from 1e-9: leaves at once
+keys w f
+keys g a                  # Add curve: (2t/3)^(3/2)
+ans "X-axis=t|Y-axis=xb|Color=1"
+keys i l
+print x                   # 2.828 = (2*3/3)^(3/2) at t = 3
+set x=1e-6
+keys s g                  # Sing pts at 0: a huge eigenvalue, f' blows up there
+ans y
+quit

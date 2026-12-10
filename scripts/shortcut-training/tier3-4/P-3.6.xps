@@ -1,0 +1,18 @@
+# P-3.6 x'=-y, y'=x: counter-clockwise rotation; from (1,0), x(t) = (cos t, sin t).
+keys s g                 # Sing pts: eigenvalues +- i, a centre
+ans y
+keys d d                 # direction field: arrows turn counter-clockwise
+ans 10
+keys i g                 # from (1,0) up to t = pi/2 ...
+keys i l
+print x                  # ... (cos pi/2, sin pi/2) = (0, 1)
+print y
+set x=1;y=0;total=1
+keys i g                 # t = 1: (cos 1, sin 1) = (0.5403, 0.8415)
+keys i l
+print x
+print y
+set x=1;y=0;total=6.2831853
+keys i g                 # the full circle
+keys w f                 # Fit window
+quit

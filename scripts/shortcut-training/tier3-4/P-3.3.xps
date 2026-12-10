@@ -1,0 +1,137 @@
+# P-3.3 Classification battery: eight matrices A, one after another, each with
+# Sing pts (eigenvalues), nullclines and a few tapped trajectories.
+# (a) saddle 2,-3  (b) stable node -3,-1  (c) unstable node 1,3
+# (d) degenerate stable node -1,-1  (e) unstable star 2,2
+# (f) line of fixed points y=-x (0, 2)  (g) every point fixed  (h) unstable spiral 1+-2i
+#
+# (a) A = [1 1; 4 -2]: a saddle
+set a11=1;a12=1;a21=4;a22=-2
+keys s g                 # Sing pts: eigenvalues 2 and -3
+ans y
+ans y                    # draw the invariant sets (the eigen-directions)
+keys i h                 # Initialconds -> sHoot: start on the unstable direction
+ans 1
+print x                  # XPP's eigenvector for lambda = 2 (exact: (1,1))
+print y
+keys i h
+ans 3                    # ... and on the stable one (exact: (1,-4))
+print x
+print y
+keys n n                 # nullclines y = -x and y = 2x
+keys i i                 # tap to start
+click -1.5 1.8
+click 1.5 -1.8
+click -1.8 -1.5
+click 1.8 1.5
+keys esc
+#
+# (b) A = [-3 0; 0 -1]: stable node, slow direction the y-axis
+set a11=-3;a12=0;a21=0;a22=-1
+keys e                   # Erase
+keys s g
+ans y                    # -3 and -1
+ans n                    # no strong stable set
+keys n n
+keys d d                 # direction field
+ans 12
+keys i i                 # trajectories come in tangent to the y-axis
+click 1.8 1.8
+click -1.8 1.8
+click 1.8 -1
+click -1 -1.8
+keys esc
+#
+# (c) A = [1 0; 0 3]: unstable node
+set a11=1;a12=0;a21=0;a22=3
+keys e
+keys s g
+ans y                    # 1 and 3
+ans n                    # no strong unstable set
+keys n n
+keys i i                 # trajectories leave tangent to the x-axis (slow, lambda=1)
+click .1 .05
+click -.1 .05
+click .1 -.05
+click -.1 -.05
+keys esc
+#
+# (d) A = [-1 1; 0 -1]: degenerate stable node (one eigenvector)
+set a11=-1;a12=1;a21=0;a22=-1
+keys e
+keys s g
+ans y                    # -1, -1
+ans n
+keys n n
+keys d d
+ans 12
+keys i i
+click -1.8 1.8
+click 1.8 -1.8
+click 0 1.8
+click 0 -1.8
+keys esc
+#
+# (e) A = [2 0; 0 2]: unstable star (every direction an eigenvector)
+set a11=2;a12=0;a21=0;a22=2
+keys e
+keys s g
+ans y                    # 2, 2
+ans n
+keys d d                 # straight rays out of the origin
+ans 12
+#
+# (f) A = [1 1; 1 1]: a line of fixed points y = -x
+set a11=1;a12=1;a21=1;a22=1
+keys e
+keys d d
+ans 12
+keys n n                 # both nullclines are the line y = -x: every point on it is fixed
+set x=.5;y=-.5
+try
+  keys s g               # Sing pts: Newton fails, the Jacobian is singular (det A = 0)
+  ans y
+else
+  msg "No isolated fixed point: det A = 0, a whole line y = -x is fixed"
+end
+set x=.5;y=-.5;total=1
+keys i g                 # start on the line: it stays put
+keys i l
+print x
+print y
+set x=.51;y=-.49
+keys i g                 # 0.01 off the line along (1,1): the offset grows as e^(2t)
+keys i l
+print x                  # 0.5 + 0.01 e^2 = 0.5739: the other eigenvalue is 2
+set total=3
+keys i i                 # trajectories leave the line along (1,1)
+click .5 -.4
+click -.5 .6
+click 1 -.9
+keys esc
+#
+# (g) A = 0: every point is fixed
+set a11=0;a12=0;a21=0;a22=0
+keys e
+set x=1;y=1
+keys i g                 # it does not move ...
+keys i l
+print x                  # ... still (1,1)
+print y
+#
+# (h) A = [1 -2; 2 1]: unstable spiral, counter-clockwise
+set a11=1;a12=-2;a21=2;a22=1
+keys e
+set x=.1;y=.1
+keys s g
+ans y                    # 1 +- 2i
+keys n n
+keys d d
+ans 12
+set x=.05;y=0;total=.1
+keys i g                 # a short step from (0.05, 0) ...
+keys i l
+print y                  # ... y grows: counter-clockwise
+set total=3
+keys i g
+keys w f                 # Fit window to the outgoing spiral
+quit

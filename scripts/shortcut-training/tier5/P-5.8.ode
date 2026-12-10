@@ -1,0 +1,10 @@
+# P-5.8 Poincare-Bendixson, perturbed circle: r'=r(1-r^2)+mu r cos(th), th'=1
+# (polar variables; x, y for the phase plane)
+par mu=0.5
+r'=r*(1-r^2)+mu*r*cos(th)
+th'=1
+aux x=r*cos(th)
+aux y=r*sin(th)
+init r=0.3,th=0
+@ total=40,dt=0.01,xp=x,yp=y,xlo=-2,xhi=2,ylo=-2,yhi=2
+done

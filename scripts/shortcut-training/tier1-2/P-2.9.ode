@@ -1,0 +1,8 @@
+# P-2.9: the ghost of a saddle-node, x' = r + x^2 with 0 < r << 1;
+# s' = 1 clocks the time taken from x = -10 to x = +10
+x'=r+x^2
+s'=1
+par r=0.01
+init x=-10, s=0
+@ total=1000, dt=0.01, bounds=1000, xlo=0, xhi=40, ylo=-10, yhi=10
+done

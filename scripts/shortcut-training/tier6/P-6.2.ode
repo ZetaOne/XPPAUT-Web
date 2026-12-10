@@ -1,0 +1,11 @@
+# P-6.2: supercritical Hopf  r'=mu*r-r^3, theta'=w+b*r^2  (in x,y)
+par mu=-0.5,w=1,b=1
+init x=0.8,y=0
+r2=x^2+y^2
+x'=mu*x-r2*x-(w+b*r2)*y
+y'=mu*y-r2*y+(w+b*r2)*x
+aux r=sqrt(x^2+y^2)
+@ total=60,xp=x,yp=y,xlo=-1.2,xhi=1.2,ylo=-1.2,yhi=1.2
+@ ds=.02,dsmax=.05,nmax=200,npr=10,parmin=-0.5,parmax=1
+@ autoxmin=-0.5,autoxmax=1,autoymin=0,autoymax=1.2
+done

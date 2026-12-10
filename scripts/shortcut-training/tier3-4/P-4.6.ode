@@ -1,0 +1,7 @@
+# P-4.6 Lotka-Volterra predator-prey: x' = alpha x - beta x y, y' = gamma beta x y - delta y
+par alpha=2,beta=1,gamma=1,delta=1
+x'=alpha*x-beta*x*y
+y'=gamma*beta*x*y-delta*y
+init x=1,y=1
+@ total=10,dt=.01,xp=x,yp=y,xlo=-.2,xhi=5,ylo=-.2,yhi=7,bounds=1e7
+done

@@ -1,0 +1,6 @@
+# P-4.1 x' = 4x - 4xy, y' = -9y + 18xy (Lotka-Volterra)
+x'=4*x-4*x*y
+y'=-9*y+18*x*y
+init x=.5,y=1.5
+@ total=3,dt=.005,xp=x,yp=y,xlo=-.1,xhi=1.5,ylo=-.1,yhi=3,bounds=1e7
+done

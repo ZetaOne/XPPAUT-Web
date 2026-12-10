@@ -1,0 +1,24 @@
+# P-5.4 Dulac's criterion, example 1: x'=x(2-x-y), y'=y(4x-x^2-3), x,y>0.
+# g=1/(xy) gives div(g f)=-1/y<0, so no closed orbits in the open first
+# quadrant: every start there ends at the stable spiral (1,1).
+keys n n                           # nullclines
+keys d s                           # scaled direction field
+ans 12
+keys s m                           # Sing pts -> Fixed point here: (1,1)
+click 1 1
+ans y
+keys s m                           # (2,0): saddle
+click 2 0.05
+ans y
+ans y                              # draw its invariant sets (stable/unstable manifolds)
+keys s m                           # (0,0): saddle
+click 0.05 0.05
+ans y
+ans y                              # its manifolds: the two axes
+keys i 2                           # Range over x(0) and y(0): a grid of starts
+ans Vary1=x|Start1=0.3|End1=2.7|Vary2=y|Start2=0.3|End2=2.7|Steps=4|Steps2=4|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Crv(1) Array(2)=2
+browser open                       # Data: every run ends at (1,1), none on a cycle
+browsekeys w
+ans p5.4-grid.dat
+browser close
+quit

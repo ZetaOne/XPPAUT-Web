@@ -1,0 +1,39 @@
+# P-6.1(b) transcritical x'=ax-x^2, y'=-y: the fixed points x=0 and x=a
+# swap stability at a=0; AUTO: a branch point (BP) at a=0, both branches
+set a=-0.5
+keys n n                  # nullclines: x=0 and x=a meet y=0
+keys d d                  # direction field
+ans 10
+set x=0.1;y=1
+keys s g                  # x=0: stable node (a, -1)
+ans y
+ans n
+set x=-0.6
+keys s g                  # x=a: saddle (-a, -1)
+ans y
+ans y
+set a=0.5
+keys e
+keys n n
+keys d d
+ans 10
+set x=0.1;y=1
+keys s g                  # x=0 is now a saddle (a, -1)
+ans y
+ans y
+set x=0.6
+keys s g                  # x=a: stable node (-a, -1)
+ans y
+ans n
+keys i i                  # trajectories from both sides
+click -0.3 1.5
+click 0.2 -1.5
+click 1.5 1
+keys esc
+set a=-0.5;x=0;y=0
+keys f a                  # AUTO from the origin at a=-0.5
+autokeys r s              # steady states: BP at a=0
+auto goto BP 1
+autokeys r s              # Run at the branch point -> Switch: the branch x=a
+auto list
+quit

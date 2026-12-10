@@ -1,0 +1,7 @@
+# P-4.3 x' = -y + a x (x^2+y^2), y' = x + a y (x^2+y^2)
+par a=-1
+x'=-y+a*x*(x^2+y^2)
+y'=x+a*y*(x^2+y^2)
+init x=.5,y=0
+@ total=0.8,dt=.005,xp=x,yp=y,xlo=-1.2,xhi=1.2,ylo=-1.2,yhi=1.2,bounds=1e4
+done

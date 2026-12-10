@@ -395,3 +395,37 @@ body.sc-searching .sc-now {
 kbd + .sc-combo {
   margin-left: 6px;
 }
+
+/* On top (Document Picture-in-Picture) */
+.sc-pin {
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sc-pin[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.sc-os + .sc-pin {
+  margin-left: 8px;
+}
+.sc-parked {
+  padding: 24px 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.sc-parked button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bar);
+  color: var(--fg);
+  cursor: pointer;
+}

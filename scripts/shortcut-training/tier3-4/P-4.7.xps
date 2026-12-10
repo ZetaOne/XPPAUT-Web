@@ -1,0 +1,46 @@
+# P-4.7 Double well x'=y, y'=x-x^3: (0,0) a saddle, (+-1,0) centres (energy
+# minima); E = y^2/2 - x^2/2 + x^4/4 is conserved; at E = 0 two homoclinic
+# orbits leave and return to the saddle: a figure eight.
+keys n n                 # nullclines: y = 0; x = 0, +-1
+keys d s                 # scaled direction field
+ans 14
+keys s c                 # Sing pts -> Monte Carlo: three equilibria
+ans 0
+ans 0
+ans 100
+ans .001
+ans -2
+ans 2
+ans -2
+ans 2
+keys u i                 # nUmerics -> sIng pt control: Monte Carlo gave 1.415, not sqrt 2
+ok
+ok
+ans 1e-7                 # Jacobian epsilon 0.001 -> 1e-7
+keys esc
+keys s m                 # Fixed point here: (1,0)
+click 1 0
+ans y                    # 0 +- 1.414 i: a centre (a minimum of E)
+keys s m                 # (-1,0)
+click -1 0
+ans y
+keys s m                 # (0,0)
+click 0 0
+ans y                    # 1 and -1: a saddle
+ans y                    # its manifolds: the two homoclinic loops, a figure eight
+keys i h                 # sHoot: start on the unstable manifold, to the right
+ans 1
+keys i g
+keys i l
+print x                  # after t = 20 it is back next to the saddle: a homoclinic orbit
+print y
+keys g f o               # auto freeze: keep every orbit
+keys i i                 # tap to start: closed orbits inside each loop and around both
+click 1.2 0
+click -0.6 0
+click 0 1
+click 1.6 0
+keys esc
+keys w f                 # Fit window
+keys g f o               # auto freeze off
+quit

@@ -1,0 +1,22 @@
+# P-3.8 A linear system has no isolated closed orbit: if x(t) is closed so is
+# c x(t), so closed orbits come as a continuum (a centre), never a limit cycle.
+keys s g                 # Sing pts: +- i, a centre
+ans y
+set x=1;y=0
+keys i g                 # from (1,0) for t = 1 ...
+keys i l
+print x
+print y
+set x=3;y=0
+keys i g                 # ... and from (3,0) = 3 (1,0): exactly 3 times the point above
+keys i l
+print x
+print y
+keys e                   # Erase
+set total=6.2831853;x=1;y=0
+keys g f o               # auto freeze: keep every orbit
+keys i r                 # Range over x(0): nested closed orbits, each one 2 pi long
+ans Range over=x|Steps=5|Start=0.5|End=3|Reset storage (Y/N)=N|Use old ic's (Y/N)=Y|Cycle color (Y/N)=Y|Movie(Y/N)=N
+keys w f                 # Fit window: a family of ellipses, none of them isolated
+keys g f o               # auto freeze off
+quit

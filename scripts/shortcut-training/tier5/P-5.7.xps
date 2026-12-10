@@ -1,0 +1,26 @@
+# P-5.7 Gradient system x'=sin y, y'=x cos y = grad V with V=x sin y:
+# V rises along every non-constant orbit, so no orbit can close.
+# Equilibria (0,k pi) are all saddles (eigenvalues +-1).
+keys n n                           # nullclines
+keys d s                           # scaled direction field
+ans 14
+keys s m                           # Sing pts -> Fixed point here: (0,0)
+click 0 0
+ans y
+ans y                              # its stable and unstable manifolds
+keys s m                           # (0,pi)
+click 0 3.14
+ans y
+ans y
+set y=0.5
+keys i r                           # Range over x(0)
+ans x|4|-2|2|N|Y|N|N
+browser open                       # Data: V (last column) increases on every run
+browsekeys w
+ans p5.7-range.dat
+browser close
+keys v 2                           # Viewaxes: V against t for the last run
+ans X-axis=t|Y-axis=V|Xmin=0|Ymin=-1|Xmax=3|Ymax=6
+keys i g
+keys w f                           # fit the window
+quit

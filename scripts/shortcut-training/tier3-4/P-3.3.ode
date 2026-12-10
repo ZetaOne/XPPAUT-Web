@@ -1,0 +1,7 @@
+# P-3.3 Linear systems x' = A x, A = [[a11,a12],[a21,a22]]
+par a11=1,a12=1,a21=4,a22=-2
+x'=a11*x+a12*y
+y'=a21*x+a22*y
+init x=.1,y=.1
+@ total=3,dt=.01,xp=x,yp=y,xlo=-2,xhi=2,ylo=-2,yhi=2,bounds=1e6
+done

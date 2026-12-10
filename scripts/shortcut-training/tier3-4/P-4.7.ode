@@ -1,0 +1,6 @@
+# P-4.7 Double well x'' = x - x^3
+x'=y
+y'=x-x^3
+init x=.5,y=0
+@ total=20,dt=.01,xp=x,yp=y,xlo=-2,xhi=2,ylo=-1.5,yhi=1.5,bounds=1e4
+done

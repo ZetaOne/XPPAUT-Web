@@ -1,0 +1,6 @@
+# P-1.4: degenerate fixed points x' = a x^n  (a = +1 or -1, n = 2 or 3)
+par a=1, n=2
+x'=a*x^n
+init x=-0.5
+@ total=20, xlo=0, xhi=20, ylo=-1, yhi=1, bounds=100
+done

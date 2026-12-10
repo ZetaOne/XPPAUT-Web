@@ -1,0 +1,5 @@
+# P-1.3(a): x' = 3 cos x
+x'=3*cos(x)
+init x=0
+@ total=5, xlo=0, xhi=5, ylo=-6, yhi=6
+done

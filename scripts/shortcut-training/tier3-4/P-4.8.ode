@@ -1,0 +1,6 @@
+# P-4.8 Mathematical pendulum th'' + sin(th) = 0
+th'=w
+w'=-sin(th)
+init th=1,w=0
+@ total=10,dt=.01,xp=th,yp=w,xlo=-7,xhi=7,ylo=-3,yhi=3,bounds=1e4
+done

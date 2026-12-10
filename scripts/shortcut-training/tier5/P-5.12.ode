@@ -1,0 +1,9 @@
+# P-5.12 Lienard's theorem: x''+f(x)x'+g(x)=0, van der Pol f=mu(x^2-1), g=x
+# Lienard plane: x'=y-F(x), y'=-g(x), F(x)=mu(x^3/3-x), zero at x=sqrt(3)
+par mu=1
+F(x)=mu*(x^3/3-x)
+x'=y-F(x)
+y'=-x
+init x=0.1,y=0
+@ total=50,dt=0.01,xp=x,yp=y,xlo=-3,xhi=3,ylo=-3,yhi=3
+done

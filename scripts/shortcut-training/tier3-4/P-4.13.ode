@@ -1,0 +1,7 @@
+# P-4.13 x' = -x + 4y, y' = -x - y^3, with the Lyapunov function V = x^2 + 4y^2
+x'=-x+4*y
+y'=-x-y^3
+aux V=x^2+4*y^2
+init x=3,y=2
+@ total=20,dt=.01,xp=x,yp=y,xlo=-6,xhi=6,ylo=-4,yhi=4,bounds=1e6
+done

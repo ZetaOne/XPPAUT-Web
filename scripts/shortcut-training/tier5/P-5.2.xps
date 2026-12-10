@@ -1,0 +1,30 @@
+# P-5.2 Simplest limit cycle r'=r(1-r^2), theta'=1: unstable spiral at the
+# origin, stable cycle r=1 of period 2 pi, reached from every point but 0.
+keys s g                           # Sing pts: origin, eigenvalues 1 +- i
+ans y
+keys n n                           # nullclines
+keys d f                           # direction field (flow)
+ans 10
+keys e
+keys i g                           # from x=0.1: spirals out onto r=1
+keys w f                           # fit the window
+keys w d                           # back to the default window
+keys i i                           # mouse: starts inside and outside
+click 0.05 0.05
+click 1.8 1.8
+click -1.9 0.3
+click 0.3 -1.5
+keys esc
+# the period: Poincare map, Period of crossings of y=0 upward
+set dt=0.001                       # finer steps: the period is timed to dt
+keys u p p
+ans y|0|1|n
+keys esc
+keys i g
+browser open                       # Data: t column holds the periods (6.28)
+browsekeys w
+ans p5.2-period.dat
+browser close
+keys u p n                         # map off
+keys esc
+quit

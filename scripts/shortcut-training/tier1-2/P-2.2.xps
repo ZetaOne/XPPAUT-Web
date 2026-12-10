@@ -1,0 +1,21 @@
+# P-2.2 x' = r x - x^2: fixed points x* = 0 and x* = r, f'(0) = r and
+# f'(r) = -r: they exchange stability at r = 0 (transcritical); both
+# branches exist on both sides.
+keys i g i l i l          # r = -1: settle at x* = 0
+keys w f
+keys f a                  # AUTO
+autokeys r s              # x* = 0 against r: a branch point (BP) at r = 0
+auto list
+auto goto BP 1
+autokeys r s              # Run at the BP -> Switch: the branch x* = r
+auto list
+set r=-0.5;x=-0.4
+keys s g                  # r = -0.5, x* = r: eigenvalue +0.5, unstable
+ans y
+set r=0.5;x=0.4
+keys s g                  # r = 0.5, x* = r: eigenvalue -0.5, stable
+ans y
+set x=0.1
+keys s g                  # r = 0.5, x* = 0: eigenvalue +0.5, unstable
+ans y
+quit
