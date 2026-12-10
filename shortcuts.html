@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // the theme of XPP's tab, before the page is drawn
+      try {
+        var t = localStorage.getItem('xpp-theme')
+        if (t && t !== 'system') document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+    <title>XPP shortcuts</title>
+  </head>
+  <body class="sc">
+    <div id="sc"></div>
+    <script type="module" src="/src/shortcuts/main.ts"></script>
+  </body>
+</html>

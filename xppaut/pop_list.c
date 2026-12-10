@@ -1666,6 +1666,12 @@ Window *root,hwin;
   p.base=w;
   p.entries=list;
   p.title=title;
+#ifdef __EMSCRIPTEN__
+  { /* XPPAUT-Web: tell the page which menu is open (the Shortcuts page follows it) */
+    void xw_popup_open(const char *title);
+    xw_popup_open(title);
+  }
+#endif
   p.n=n;
   p.hints=hints;
   p.max=max;
@@ -1729,6 +1735,9 @@ Window *root,hwin;
 	 XDestroyWindow(display,p.base);
          XFlush(display);
         free(p.w);   /* allocated above; this is the only way out of the loop */
+#ifdef __EMSCRIPTEN__
+        { void xw_popup_close(void); xw_popup_close(); }   /* XPPAUT-Web: see xw_popup_open above */
+#endif
         if(value==13)value=(int)key[def];
 	return(value);
 

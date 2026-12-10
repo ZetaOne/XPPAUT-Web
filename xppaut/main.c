@@ -1383,6 +1383,13 @@ void commander(ch)
   
   
   case FILE_HELP: {
+#ifdef __EMSCRIPTEN__
+          { /* XPPAUT-Web: the File menu does not go through run_the_commands; tell the page too */
+            void xw_command_keys(const char *seq);
+            char fs[3]={'f',(char)ch,0};
+            if(ch>' '&&ch<127)xw_command_keys(fs);
+          }
+#endif
           switch(ch){
 	  case 't': do_transpose();
 	            break;

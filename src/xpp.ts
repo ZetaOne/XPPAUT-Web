@@ -640,6 +640,30 @@ export class XppSession {
     return { line, name: full.slice(full.lastIndexOf('/') + 1) };
   }
 
+  /** what XPP is doing, for the Shortcuts page: the last command (its keys,
+      e.g. "ucc"), the menus open (outermost first), the left menu and the
+      question on XPP's command line (empty when it shows "Command:") */
+  context(): { count: number; com: string; menu: 'main' | 'file' | 'numerics'; pops: string[]; ask: string } | null {
+    const m = this.mod;
+    if (!m || !m._xw_context) return null;
+    if (!this.ctxPtr) this.ctxPtr = m._malloc(1024);
+    const n = m._xw_context(this.ctxPtr, 1024);
+    const v: Record<string, string> = {};
+    for (const line of m.UTF8ToString(this.ctxPtr, n).split('\n')) {
+      const i = line.indexOf('=');
+      if (i > 0) v[line.slice(0, i)] = line.slice(i + 1);
+    }
+    const ask = (v.ask ?? '').trim();
+    return {
+      count: Number(v.count) || 0,
+      com: v.com ?? '',
+      menu: v.menu === '2' ? 'numerics' : v.menu === '1' ? 'file' : 'main',
+      pops: v.pops ? v.pops.split('|').map((t) => t.trim()) : [],
+      ask: /^Command:?\s*$/.test(ask) ? '' : ask,
+    };
+  }
+  private ctxPtr = 0
+
   /** delete a file from XPP's working folder (the editor deleted it) */
   removeFile(name: string): void {
     try {

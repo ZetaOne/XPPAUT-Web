@@ -12,6 +12,7 @@ import { ENGINES, WebVoice, canRun, type RealEngine, type WebEngine } from './we
 import { COMMANDS as CATALOG } from './commands'
 import { snap, type FlowOption } from './voiceflow'
 import * as ws from './workspace'
+import { planKeys } from './xppnav'
 import { COMMANDS as VOICE_COMMANDS, helpFor, interpret, learnWords, matchPhrase, plainWords, setOfflineWords, setTaught, spokenForm, vocabulary, words, type Action, type Context } from './voicecmd'
 import { FONT_NAMES, PRESETS, chosenFont, fontArgs, fontKey, saveFont, type FontChoice } from './fonts'
 
@@ -62,6 +63,7 @@ app.innerHTML = `
         </div>
       </details>
       <button type="button" class="micbtn" id="voicehdr" hidden aria-label="Voice commands" title="Voice: speak commands (tap again to stop)">🎤</button>
+      <button type="button" id="shortcutsbtn" title="Open the shortcuts list beside XPP: every command with its keys, searchable; it follows what you do in XPP and shows the commands that fit, and a click runs one">Shortcuts</button>
       <button type="button" id="editorbtn" title="Open the editor in a new tab: XPP's files with tabs, previews (PostScript, SVG, PNG, data plots) and live checking of .ode files">Editor</button>
       <details class="settings" id="settings">
         <summary title="Exports, output and window options">Settings</summary>
@@ -412,6 +414,7 @@ async function launch(name: string, text: string, extras: Array<{ name: string; 
     onNotice: notice,
     onFileWritten: exported,
     onExit: async (status) => {
+      ws.post({ t: 'ctx-bye' }) // the Shortcuts page: XPP is gone
       statusText = `${name}: XPP has quit`
       $('status').textContent = statusText
       // what XPP deleted when quitting (AUTO's .b .d .s) leaves the workspace too
@@ -1027,6 +1030,8 @@ async function forgetSession() {
     if (box.checked) try { localStorage.removeItem(AUTOSAVE) } catch { /* ignore */ }
   })
 }
+/** commands from the Shortcuts page run one after another */
+let planChain: Promise<void> = Promise.resolve()
 /** what the workspace has of each of XPP's files ("size:mtime") */
 const wsSeen = new Map<string, string>()
 let wsBusy = false
@@ -1087,12 +1092,41 @@ const paramsReply = () =>
 ws.onMessage(async (m) => {
   if (m.t === 'hello') return ws.post({ t: 'xpp-here', ode: odeName, dir: wsDir })
   if (session && m.t === 'cmd') {
+    if (m.target && m.target !== ws.tabId) return // for another XPP tab
     if (m.to === 'auto') {
       const w = session.windows().find((x) => x.title.startsWith("It's AUTO"))
       if (!w) return notice('The AUTO window is not open')
       session.activate(w.id)
     } else session.activate(session.mainWindow)
-    for (const k of m.keys) session.pressKey(k)
+    let keys = m.keys
+    if (m.plan) {
+      // one at a time, in the order they came
+      const prev = planChain
+      let release = () => {}
+      planChain = new Promise<void>((r) => (release = r))
+      await prev
+      // from where XPP is once it has dealt with the keys before (a menu that is
+      // just opening has to be closed first)
+      const s = session
+      // (XPP's tab hidden behind the Shortcuts tab: nobody types in it, and its
+      // timers are slowed down, so no waiting)
+      if (!document.hidden) await new Promise<void>((done) => {
+        let last = '', same = 0, n = 0
+        const t = setInterval(() => {
+          const now = JSON.stringify(s.context())
+          same = now === last && !s.busy ? same + 1 : 0
+          last = now
+          if (same >= 2 || ++n > 30) (clearInterval(t), done())
+        }, 60)
+      })
+      const c = s.context()
+      const active = s.windows().find((w) => w.active)?.title ?? ''
+      keys = planKeys(m.keys.join(' '), m.to, c ? { ...c, active } : null)
+      for (const k of keys) session.pressKey(k)
+      setTimeout(release, 150)
+      return
+    }
+    for (const k of keys) session.pressKey(k)
     return
   }
   if (session && m.t === 'params-req') return void paramsReply()
@@ -1151,6 +1185,62 @@ function openEditor(name?: string) {
 $('editorbtn').addEventListener('click', () => openEditor())
 // the Android app: no browser tabs (the editor comes to the app later)
 if (inApp) $('editorbtn').hidden = true
+
+// ---- the Shortcuts page (shortcuts.html): a narrow window beside this one ------------
+function openShortcuts() {
+  const w = Math.min(420, Math.round(screen.availWidth * 0.3))
+  const left = Math.max(0, screen.availWidth - w)
+  const win = window.open('shortcuts.html', 'xpp-shortcuts', `popup,width=${w},height=${screen.availHeight},left=${left},top=0`)
+  if (!win) notice('Allow pop-ups for this site to open the shortcuts beside XPP')
+  else win.focus()
+}
+$('shortcutsbtn').addEventListener('click', openShortcuts)
+// the side page needs a second window beside XPP's: not in the app, nor on a
+// phone or tablet (touch only); the Cmd panel stays there
+{
+  const touch = matchMedia('(pointer: coarse) and (hover: none)')
+  const hide = () => ($('shortcutsbtn').hidden = inApp || touch.matches)
+  hide()
+  touch.addEventListener?.('change', hide)
+}
+{
+  // what XPP is doing, sent whenever it changes (and every 3 s, so the page
+  // knows this tab is still here)
+  const history: string[] = []
+  let lastCount = 0
+  let lastSent = ''
+  let sentAt = 0
+  const ctxNow = (): ws.XppContext | null => {
+    const c = session?.running ? session.context() : null
+    if (!c || !session) return null
+    if (c.count !== lastCount && c.com) {
+      lastCount = c.count
+      if (history[0] !== c.com) history.unshift(c.com)
+      history.length = Math.min(history.length, 12)
+    }
+    const wins = session.windows()
+    const sl = session.scriptLine()
+    return {
+      ode: odeName, ...c, history: [...history],
+      active: wins.find((w) => w.active)?.title ?? '', windows: wins.map((w) => w.title),
+      busy: session.busy, script: sl.name, line: sl.line,
+    }
+  }
+  const send = (force = false) => {
+    const c = ctxNow()
+    if (!c) return
+    const key = JSON.stringify(c)
+    if (!force && key === lastSent && Date.now() - sentAt < 3000) return
+    lastSent = key
+    sentAt = Date.now()
+    ws.post({ t: 'ctx', ctx: c })
+  }
+  setInterval(() => send(), 200)
+  ws.onMessage((m) => {
+    if (m.t === 'ctx-req') send(true)
+  })
+  window.addEventListener('pagehide', () => ws.post({ t: 'ctx-bye' }))
+}
 
 // ---- .ode editor --------------------------------------------------------------
 const editor = $<HTMLDialogElement>('editor')

@@ -604,3 +604,74 @@ int xppweb_shot_png(int auto_diagram, const char *file)
   if (!rgba || w <= 0 || h <= 0) return -1;
   return js_write_png(rgba, w, h, file);
 }
+
+/* ---- what XPP is doing, for the Shortcuts page (src/shortcuts) ------------------------
+   run_the_commands (menudrive.c) and pop_up_list (pop_list.c) call the two functions
+   below; xw_context gives the page the command that ran last, the menus that are
+   open, the left menu (XPP, NUMERICS or FILE) and the line XPP asks on. */
+typedef struct { int com; char seq[5]; } xw_kbs;
+extern xw_kbs kbs[400];            /* kbs.h: command number -> its keys ("ucc") */
+extern int help_menu;              /* MAIN_HELP 0, FILE_HELP 1, NUM_HELP 2 */
+extern Window command_pop;         /* the line at the top: "Command:" or a question */
+static int xw_last_com = -1, xw_com_count = 0, xw_asking = 0;
+
+/* new_string (ggets.c): XPP waits for an answer on its command line */
+void xw_ask(int on)
+{
+  xw_asking = on;
+}
+static const char *xw_pops[8];
+static int xw_pop_depth = 0;
+
+static char xw_last_seq[8] = "";
+
+void xw_command_run(int com)
+{
+  xw_last_com = com;
+  xw_last_seq[0] = 0;
+  xw_com_count++;
+}
+
+/* a command known by its keys ("fa": the File menu, main.c) */
+void xw_command_keys(const char *seq)
+{
+  snprintf(xw_last_seq, sizeof xw_last_seq, "%s", seq);
+  xw_last_com = -1;
+  xw_com_count++;
+}
+
+void xw_popup_open(const char *title)
+{
+  if (xw_pop_depth < 8) xw_pops[xw_pop_depth] = title;
+  xw_pop_depth++;
+}
+
+void xw_popup_close(void)
+{
+  if (xw_pop_depth > 0) xw_pop_depth--;
+}
+
+/* Lines "key=value": count (commands run so far), com (keys of the last one, or
+   #number), menu (0 1 2), pops (open menus, outermost first, separated by |),
+   ask (the text of XPP's command line). Returns the length. */
+EMSCRIPTEN_KEEPALIVE int xw_context(char *out, int max)
+{
+  char seq[16] = "", pops[256] = "", ask[256] = "";
+  int i, n;
+  if (xw_last_seq[0]) snprintf(seq, sizeof seq, "%s", xw_last_seq);
+  else if (xw_last_com >= 0) {
+    snprintf(seq, sizeof seq, "#%d", xw_last_com);
+    for (i = 0; i < 400; i++)
+      if (kbs[i].com == xw_last_com && kbs[i].seq[0]) { snprintf(seq, sizeof seq, "%s", kbs[i].seq); break; }
+  }
+  for (i = 0; i < xw_pop_depth && i < 8; i++) {
+    size_t l = strlen(pops);
+    snprintf(pops + l, sizeof pops - l, "%s%s", i ? "|" : "", xw_pops[i] ? xw_pops[i] : "");
+  }
+  if (command_pop && xw_asking) {
+    xw_window_text(command_pop, ask, sizeof ask);
+    for (i = 0; ask[i]; i++) if (ask[i] == '\n') ask[i] = ' ';
+  }
+  n = snprintf(out, max, "count=%d\ncom=%s\nmenu=%d\npops=%s\nask=%s\n", xw_com_count, seq, help_menu, pops, ask);
+  return n < max ? n : max - 1;
+}

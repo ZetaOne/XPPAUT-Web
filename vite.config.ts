@@ -71,7 +71,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       // the editor is a page of its own (editor.html, opened in a new tab)
-      input: { main: resolve(__dirname, 'index.html'), editor: resolve(__dirname, 'editor.html') },
+      input: { main: resolve(__dirname, 'index.html'), editor: resolve(__dirname, 'editor.html'), shortcuts: resolve(__dirname, 'shortcuts.html') },
       output: {
         // the voice engines in their own files, loaded only when chosen
         manualChunks(id) {

@@ -271,6 +271,12 @@ void clr_all_scrns()
 void run_the_commands(int com)
 {
   if(com<0)return;
+#ifdef __EMSCRIPTEN__
+  { /* XPPAUT-Web: tell the page which command runs (the Shortcuts page follows it) */
+    void xw_command_run(int com);
+    xw_command_run(com);
+  }
+#endif
   if(com<=MAX_M_I){
     do_init_data(com);
     return;

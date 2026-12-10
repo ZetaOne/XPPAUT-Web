@@ -71,6 +71,18 @@ Last). Click a preview to play the full 2-minute video.*
   The first is about what you save when you press Save; the second about what
   the page keeps when you leave. Files XPP saves itself (Graphic stuff → SVG,
   Write data) still follow **Settings → Exports**.
+- **Shortcuts** (on a computer): a side window, opened with the **Shortcuts**
+  button, listing every command of XPP and AUTO with its keys. Search it by
+  name, by what a command does ("pdf", "equilibrium") or by its keys
+  ("u c", "ucc"). It follows what you do in XPP: it shows where you are
+  (XPP › Numerics › Color code), scrolls to the commands of the menu that is
+  open, shows the question XPP asks on its command line, and suggests what
+  usually comes next. Click a command to run it in XPP, from wherever XPP is.
+  With several XPP tabs open it follows the one you are using. Keys of the
+  computer itself (Return or Enter, zoom, full screen, switching windows) are
+  shown for a Mac or for Windows and Linux: found out by itself, with a
+  **Mac / Win/Linux** switch at the top. Not on phones and tablets (use
+  **Cmd** there) nor in the Android app.
 - **Phones**: detected automatically, with touch controls
   (see [below](#phones)), and [voice commands](#voice-commands).
 - **Install as an app**: its own icon and window, works offline, and offers

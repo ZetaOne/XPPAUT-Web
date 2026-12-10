@@ -32,6 +32,10 @@ Changes to upstream files are marked with `XPPAUT-Web:` comments.
 | `parserslow.h`, `parserslow2.c` | `strupr`/`strlwr` return `char *` (and return their argument) | Emscripten's libc declares them returning `char *`; callers ignore the result |
 | `eispack.c` | `get_qp`: `iv1`/`ier` declared `integer` (long) instead of `int` | Passed to `rg()`, which writes `long`s: a real overflow on 64-bit. Unused debug code (only caller is commented out), but newer clang refuses to compile it |
 | `nullcline.c`, `diagram.c`, `auto_nox.c`, `auto_x11.c`, `auto.h`, `parserslow2.c`, `load_eqn.c` | Corrected return types in local declarations of `user_set_color_par`, `refresh_browser`, `go_go_auto`, `sleep`, `do_auto_win`, `nsrand48` | They disagreed with the definitions. Harmless natively, but in WebAssembly a call through a mismatched signature traps |
+| `menudrive.c` | `run_the_commands` calls `xw_command_run(com)` (web build only) | The Shortcuts page follows the command that runs |
+| `pop_list.c` | `pop_up_list` calls `xw_popup_open(title)` / `xw_popup_close()` (web build only) | The Shortcuts page knows which menu is open |
+| `ggets.c` | `new_string` calls `xw_ask(1)` / `xw_ask(0)` around the prompt (web build only) | The Shortcuts page shows the question XPP asks on its command line |
+| `main.c` | The File menu keys (`FILE_HELP`) call `xw_command_keys("f?")` (web build only) | File menu commands do not go through `run_the_commands` |
 
 
 | `menudrive.c` | WebAssembly build only: `xpp_hlp` opens the bundled HTML help (`help/xpphelp.html`) in a browser tab | The desktop version needs XPPHELP/XPPBROWSER and fork/exec, which a browser cannot do |

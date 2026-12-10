@@ -701,7 +701,13 @@ char *value;
  int h,r;
  strncpy(init,value,255);init[255]=0;
  h=rec_text_begin(init);
+#ifdef __EMSCRIPTEN__
+ { void xw_ask(int on); xw_ask(1); }   /* XPPAUT-Web: XPP asks on its command line (the Shortcuts page shows it) */
+#endif
  r=new_string_x(name,value);
+#ifdef __EMSCRIPTEN__
+ { void xw_ask(int on); xw_ask(0); }
+#endif
  rec_text_end(h,r==1||r==2,name,value);
  return(r);
 }

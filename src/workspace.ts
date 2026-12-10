@@ -17,6 +17,30 @@ export interface WsFile {
   mtime: number
 }
 
+/** what XPP is doing in a tab (see XppSession.context and src/shortcuts) */
+export interface XppContext {
+  ode: string
+  /** commands run so far, and the keys of the last one ("ucc"; "#n" if it has none) */
+  count: number
+  com: string
+  /** the last commands, newest first (keys as above) */
+  history: string[]
+  /** XPP's left menu */
+  menu: 'main' | 'file' | 'numerics'
+  /** XPP's menus open now, outermost first ("Numerics" is the left menu, not here) */
+  pops: string[]
+  /** the question on XPP's command line, '' when it waits for a command */
+  ask: string
+  /** the window in front, and all open windows */
+  active: string
+  windows: string[]
+  /** XPP is computing */
+  busy: boolean
+  /** a script runs: its name and line (0: none) */
+  script: string
+  line: number
+}
+
 export type WsMessage =
   | { t: 'changed'; name: string; from: string }
   | { t: 'deleted'; name: string; from: string }
@@ -31,8 +55,16 @@ export type WsMessage =
   | { t: 'out'; lines: string[]; from: string }
   /** the script line now running ("folder/x.xps"; line 0: no script runs) */
   | { t: 'script-line'; name: string; line: number; from: string }
-  /** the editor's command bar: keys for XPP's main window or AUTO's */
-  | { t: 'cmd'; keys: string[]; to?: 'auto'; from: string }
+  /** the editor's command bar and the Shortcuts page: keys for XPP's main
+      window or AUTO's (target: only that XPP tab; plan: the keys of a command
+      from XPP's main menu, and XPP's tab adds the Esc keys it needs then) */
+  | { t: 'cmd'; keys: string[]; to?: 'auto'; target?: string; plan?: boolean; from: string }
+  /** the Shortcuts page asks what XPP is doing; XPP tabs answer with 'ctx'
+      (and send it whenever it changes, and every few seconds) */
+  | { t: 'ctx-req'; from: string }
+  | { t: 'ctx'; ctx: XppContext; from: string }
+  /** an XPP tab closed or its XPP quit */
+  | { t: 'ctx-bye'; from: string }
   /** the editor's sliders (XPP's own Par/Var sliders k = 0..2) */
   | { t: 'params-req'; from: string }
   | { t: 'params'; list: Array<{ name: string; value: number; ic: boolean }>; sliders: Array<{ name: string; value: number; lo: number; hi: number } | null>; from: string }

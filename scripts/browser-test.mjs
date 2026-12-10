@@ -17,6 +17,8 @@
 //   popshot TITLE F    screenshot of another browser window by title prefix
 //   popclose TITLE     close another browser window by title prefix
 //   popclick TITLE X Y click in another browser window
+//   popeval TITLE JS   print the value of an expression in another browser
+//                      window (TITLE: its title prefix, _ for spaces)
 //   downloads DIR      save downloads into DIR
 //   throttle KBPS MS   emulate a slow network (download kbit/s, latency ms)
 //   netlog             print every network response with its size (after load)
@@ -142,7 +144,7 @@ try {
       const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
       console.log(JSON.stringify(list.filter((t) => t.type === 'page').map((t) => t.title)));
     } else if (cmd === 'popshot') {
-      const title = a[0];
+      const title = a[0].replace(/_/g, ' ');
       const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
       const t = list.find((x) => x.type === 'page' && x.title.startsWith(title));
       if (!t) throw new Error('no browser window titled ' + title);
@@ -159,7 +161,7 @@ try {
       pws.close();
     } else if (cmd === 'popclick') {
       const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-      const t = list.find((x) => x.type === 'page' && x.title.startsWith(a[0]));
+      const t = list.find((x) => x.type === 'page' && x.title.startsWith(a[0].replace(/_/g, ' ')));
       if (!t) throw new Error('no browser window titled ' + a[0]);
       const pws = new WebSocket(t.webSocketDebuggerUrl);
       await new Promise((r) => pws.addEventListener('open', r));
@@ -174,6 +176,23 @@ try {
       await call('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none' });
       await call('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
       await call('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+      pws.close();
+    } else if (cmd === 'popeval') {
+      const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+      const title = a[0].replace(/_/g, ' ');
+      const t = list.find((x) => x.type === 'page' && x.title.startsWith(title));
+      if (!t) throw new Error('no browser window titled ' + title);
+      const pws = new WebSocket(t.webSocketDebuggerUrl);
+      await new Promise((r) => pws.addEventListener('open', r));
+      const expr = rest.slice(a[0].length).trim();
+      const res = await new Promise((done) => {
+        pws.addEventListener('message', (m) => {
+          const msg = JSON.parse(m.data);
+          if (msg.id === 1) done(msg.result);
+        });
+        pws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true, awaitPromise: true } }));
+      });
+      console.log(JSON.stringify(res?.result?.value ?? res?.exceptionDetails?.exception?.description ?? null));
       pws.close();
     } else if (cmd === 'screen') {
       await send('Emulation.setDeviceMetricsOverride', { width: +a[0], height: +a[1], deviceScaleFactor: 1, mobile: false });
