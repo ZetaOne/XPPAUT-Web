@@ -392,6 +392,7 @@ void run_the_commands(int com)
   if(com>=M_V2&&com<=M_VC)change_view_com(com-M_V2);
   if((com>=M_UAN&&com<=M_UAR)||(com>=M_UAI&&com<=M_UAB)||com==M_UA2)make_adj_com(com-M_UAN);
   if(com>=M_UCN&&com<=M_UCA)set_col_par_com(com-M_UCN);
+  if(com==M_UCC)set_cell_size();
   if(com>=M_UPN&&com<=M_UPP)get_pmap_pars_com(com-M_UPN);
   if(com>=M_UHN&&com<=M_UH2)do_stochast_com(com-M_UHN);
   if(com>=M_UT && com<=M_UC)quick_num(com-M_UT);
@@ -436,15 +437,16 @@ void set_col_par()
 {
   char ch;
   Window tempw=main_win;
-  static char *n[]={"(N)o color","(V)elocity","(A)nother quantity"};
-  static char key[]="nva";
+  static char *n[]={"(N)o color","(V)elocity","(A)nother quantity","(C)ell size"};
+  static char key[]="nvac";
   int i;
   ch=(char)pop_up_list(&tempw,"Color code",n,key,
-	3,11,0,10,12*DCURY+8,color_hint,
+	4,11,0,10,12*DCURY+8,color_hint,
 			 info_pop,info_message);
-  for(i=0;i<3;i++)
+  for(i=0;i<4;i++)
     if(ch==key[i])break;
   if(i>=0&&i<3)run_the_commands(i+M_UCN);
+  if(i==3)run_the_commands(M_UCC);
 }
   
 void make_adj()

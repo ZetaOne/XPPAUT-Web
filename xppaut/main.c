@@ -184,6 +184,11 @@ int tfBell;
    slider; keep drawing the trajectory too */
 /* width in pixels of the curves, nullclines and so on in the plot windows; 0 is the thinnest line X draws, and the fastest */
 int PlotLineWidth=0;
+/* defaults for the axes of every new plot window (see axes_opts) */
+int DefAxGrid=0,DefLabSize=-1,DefTickSize=-1;
+double DefXtick=0.0,DefYtick=0.0;
+char DefTickFmt[16]="";
+double DefCellX=0.0,DefCellY=0.0;   /* rectangles instead of points: width and height, 0 for points */
 /* the thick lines of the AUTO diagram (stable branches, two-parameter curves); the thin ones (unstable branches, periodic orbits, labels)
    are half as wide, rounded up: the built-in 2 and 1 */
 int AutoLineWidth=2;
@@ -358,6 +363,9 @@ int argc;
   notAlreadySet.NULL_HERE=1;
   notAlreadySet.TUTORIAL=1;
   notAlreadySet.LINEWIDTH=1;
+  notAlreadySet.CELLX=1;notAlreadySet.CELLY=1;
+  notAlreadySet.AXGRID=1;notAlreadySet.XTICK=1;notAlreadySet.YTICK=1;
+  notAlreadySet.TICKFMT=1;notAlreadySet.LABSIZE=1;notAlreadySet.TICKSIZE=1;
   notAlreadySet.LINEWIDTHA=1;
   notAlreadySet.SLIDEEQ=1;
   notAlreadySet.SLIDETRAJ=1;

@@ -58,7 +58,7 @@ export const COMMANDS: XppCommand[] = [
   ...menu('Sing pts', 's', 'g:Sing pts|m:Fixed point here|r:Range|c:Monte Carlo|a:All fixed points (2D)'),
   ...menu('View axes', 'v', '2:2D view|3:3D view|a:Array plot|t:Animation (toon)|c:Cobweb (1D map)'),
   ...menu('Make window', 'm', 'c:Create window|k:Kill all windows|d:Destroy window|b:Window to bottom|a:Auto redraw|m:Manual redraw|s:Simultaneous plot'),
-  ...menu('Text, markers', 't', 't:Text|a:Arrow|p:Pointer|m:Marker|d:Delete all|s:Markers from data'),
+  ...menu('Text, markers', 't', 't:Text|a:Arrow|p:Pointer|m:Marker|d:Delete all|s:Markers from data|b:Parameter box'),
   ...menu('Text, markers', 't e', 'm:Move item|c:Change item|d:Delete item'),
   ...menu('Boundary value', 'b', 'r:BVP range|n:BVP no show|s:BVP show|p:BVP periodic'),
   ...menu('File', 'f', 'a:AUTO|c:Calculator|h:Help|w:Write set|r:Read set|g:Get par set|p:Print source|s:Save info|' +
@@ -69,7 +69,7 @@ export const COMMANDS: XppCommand[] = [
     'n:Nullcline mesh|i:Sing pt control|u:Ruelle plot|v:BVP numerics|m:Method|l:Map manifold (stable manifold of a planar map)', { page: 'numerics' }),
   ...menu('Method', 'u m', 'r:Runge-Kutta|q:Qualst. RK4 (adaptive)|5:Dormand-Prince 5|8:Dormand-Prince 8(3)|g:Gear|c:CVODE|' +
     's:Stiff|2:Rosenbrock 2(3)|b:Backward Euler|a:Adams|m:Modified Euler|e:Euler|d:Discrete|v:Volterra|y:Symplectic', { page: 'numerics' }),
-  ...menu('Color code', 'u c', 'n:No color|v:Color by velocity|a:Color by another quantity', { page: 'numerics' }),
+  ...menu('Color code', 'u c', 'n:No color|v:Color by velocity|a:Color by another quantity|c:Cell size (rectangles)', { page: 'numerics' }),
   ...menu('Poincaré map', 'u p', 'n:Map off|s:Section|m:Max/min|p:Period', { page: 'numerics' }),
   ...menu('Stochastic, data', 'u h', 'n:New seed|c:Compute (many runs)|d:Data|m:Mean|v:Variance|h:Histogram|o:Old histogram|' +
     'f:Fourier|p:Power spectrum|i:Fit data|s:Statistics|l:Liapunov exponent|a:Autocorrelation|x:Cross-correlation|e:Spectral density|2:2D histogram', { page: 'numerics' }),

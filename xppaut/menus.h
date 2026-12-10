@@ -327,7 +327,8 @@ char *meth_hint[]={
 char *color_hint[]={
 " ",
 "Color according to magnitude of derivative",
-"Color according to height of Z-axis"
+"Color according to height of Z-axis",
+"Draw the points of a curve as rectangles of a given size, to fill the plot like an image"
 };
 
 char *tab_hint[]={"Edit the lookup tables","View a table in the data browser"};

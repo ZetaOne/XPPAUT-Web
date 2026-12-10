@@ -545,14 +545,16 @@ int auto_diagram_to_file(const char *filename,int svg)
   return 1;
 }
 
+extern int PS_AsPdf;
+
 void post_auto()
 {
   char filename[XPP_MAX_NAME];
   int status;
   status=ps_options();
   if(status==0)return;
-  sprintf(filename,"auto.ps");
-  status=file_selector("Postscript",filename,"*.ps");
+  sprintf(filename,"auto.%s",PS_AsPdf?"pdf":"ps");
+  status=file_selector(PS_AsPdf?"PDF":"Postscript",filename,PS_AsPdf?"*.pdf":"*.ps");
   if(status==0)return;
   auto_diagram_to_file(filename,0);
 }

@@ -691,6 +691,9 @@ void do_monte_carlo_search(int append, int stuffbrowse,int ishoot)
     storind=0;
     m=fixptlist.n;
     for(i=0;i<m;i++){
+      if(!(storind<MAXSTOR)){
+	if(stor_full()==0)break;
+      }
       storage[0][storind]=(float)i;
       for(j=0;j<NODE;j++)storage[j+1][storind]=(float)fixptlist.x[i][j];
       storind++;
@@ -761,6 +764,9 @@ double *x;
 	if(film_clip()==0)err_msg("Out of film");
       }
       if(mc==0){
+      if(!(storind<MAXSTOR)){     /* more steps than the store has rows: make room */
+	if(stor_full()==0)break;
+      }
       storage[0][storind]=temp;
       for(j=0;j<NODE;j++)storage[j+1][storind]=(float)x[j];
       for(j=NODE;j<NODE+NMarkov;j++)storage[j+1][storind]=0.0;
@@ -922,10 +928,19 @@ if(range.type==PARAM)get_val(range.item,&temp);
    do_start_flags(x,&MyTime);
 if(fabs(MyTime)>=TRANS&&STORFLAG==1&&POIMAP==0)
   {
+    /* The store can fill up here, with the first point of a run: it has to grow (or be overwritten) at once, as it does when integrate() stores
+       a point, because integrate() only stores while there is room and so would never notice that it is full, and the first point of
+       the next run would be written beyond the end of every column. */
+    if(!(storind<MAXSTOR)){
+      if(stor_full()==0){ierr=-1;break;}
+    }
     storage[0][storind]=(float)MyTime;
     extra(x,MyTime,NODE,NEQ);
     for(iii=0;iii<NEQ;iii++)storage[1+iii][storind]=(float)x[iii];
     storind++;
+    if(!(storind<MAXSTOR)){
+      if(stor_full()==0){ierr=-1;break;}
+    }
   }
 
  if(integrate(&t,x,TEND,DELTA_T,1,NJMP,&MyStart)==1){
@@ -2520,7 +2535,7 @@ void send_output(double *y,double t)
            if(MyGraph->line[ip]<=0)
            {
 	    PointRadius=-MyGraph->line[ip];
-	   if(MyGraph->ThreeDFlag==0) point_abs(xpl[ip],ypl[ip]);
+	   if(MyGraph->ThreeDFlag==0) plot_marker_abs(xpl[ip],ypl[ip]);
 	   else point_3d(xpl[ip],ypl[ip],zpl[ip]);
            }
            else
@@ -2689,10 +2704,10 @@ void restore(i1,i2)
 	if (fabs(oldypl-ypl)>(float)(.5*TOR_PERIOD))oldypl=ypl;
 	if (fabs(oldzpl-zpl)>(float)(.5*TOR_PERIOD))oldzpl=zpl;
       }
-      if(MyGraph->ColorFlag!=0&&i>i1){
+      if(MyGraph->ColorFlag!=0&&(i>i1||MyGraph->line[ip]<=0)){   /* a point needs only its own value, so the first one is colored too */
 	  for(j=0;j<=NEQ;j++){
 	    v1[j]=data[j][i];
-	    v2[j]=data[j][i-1];
+	    v2[j]=data[j][(i>i1)?i-1:i];
 	  }
 
 	  comp_color(v1,v2,NODE,
@@ -2702,7 +2717,7 @@ void restore(i1,i2)
 	goto noplot; */
       if(MyGraph->line[ip]<=0){
 	PointRadius=-MyGraph->line[ip];
-	if(MyGraph->ThreeDFlag==0)point_abs(xpl,ypl);
+	if(MyGraph->ThreeDFlag==0)plot_marker_abs(xpl,ypl);
 	else point_3d(xpl,ypl,zpl);
       }
       else {
@@ -2752,7 +2767,7 @@ float dt;
 /*  plintf("min=%f max=%f col = %d val = %f \n",min_scale,color_scale,
 	cur_color,sum); */  
  if(cur_color<0)cur_color=0;
- if(cur_color>color_total)cur_color=color_total-1;
+ if(cur_color>=color_total)cur_color=color_total-1;   /* a value at the top of the range is the last color (it used to be one past it, which is black) */
   cur_color+=FIRSTCOLOR;
   if (Xup){set_color(cur_color);}
  if(PltFmtFlag==1){ps_do_color(cur_color);}

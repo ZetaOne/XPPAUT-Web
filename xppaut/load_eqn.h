@@ -178,6 +178,8 @@ typedef struct {
    int NULL_HERE;
    int TUTORIAL;
    int LINEWIDTHA; /* @ LWA=n : width in pixels of the thick lines of the AUTO diagram (default 2) */
+   int CELLX,CELLY;   /* @ CELLX=, CELLY= : the points of a curve are drawn as rectangles of this size */
+   int AXGRID,XTICK,YTICK,TICKFMT,LABSIZE,TICKSIZE;   /* @ GRID=1, XTICK=, YTICK=, TICKFMT=%.2f, LABSIZE=, TICKSIZE= */
    int LINEWIDTH;  /* @ LW=n : width in pixels of the lines of the plot (0 is X's thinnest, fastest line) */
    int SLIDEEQ;    /* @ SLIDEEQ=1   : sliders find equilibria + manifolds */
    int SLIDETRAJ;  /* @ SLIDETRAJ=1 : ...and also draw the trajectory     */

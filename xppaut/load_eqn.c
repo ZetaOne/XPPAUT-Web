@@ -80,6 +80,10 @@ extern int OVERRIDE_QUIET;
 extern int OVERRIDE_LOGFILE;
 
 extern int PlotLineWidth,AutoLineWidth;
+extern int DefAxGrid,DefLabSize,DefTickSize;
+extern double DefXtick,DefYtick;
+extern char DefTickFmt[];
+extern double DefCellX,DefCellY;
 extern int SLIDEEQ,SLIDETRAJ,SLIDEALL,SLIDESEP,SLIDESTR,SLIDESUN;
 extern char SLIDERVAR[MAX_PAR_SLIDERS][20];
 extern double SLIDERLO[MAX_PAR_SLIDERS];
@@ -2324,6 +2328,38 @@ if(msc("TUTORIAL",s1)){
    return;
  }
 
+ if(strcmp(s1,"CELLX")==0){
+   if ((notAlreadySet.CELLX||force) || ((mask!=NULL)&&(mask->CELLX==1))){DefCellX=atof(s2);if(DefCellX<0.0)DefCellX=0.0;notAlreadySet.CELLX=0;}
+   return;
+ }
+ if(strcmp(s1,"CELLY")==0){
+   if ((notAlreadySet.CELLY||force) || ((mask!=NULL)&&(mask->CELLY==1))){DefCellY=atof(s2);if(DefCellY<0.0)DefCellY=0.0;notAlreadySet.CELLY=0;}
+   return;
+ }
+ if(strcmp(s1,"GRID")==0){
+   if ((notAlreadySet.AXGRID||force) || ((mask!=NULL)&&(mask->AXGRID==1))){DefAxGrid=(atoi(s2)!=0);notAlreadySet.AXGRID=0;}
+   return;
+ }
+ if(strcmp(s1,"XTICK")==0){
+   if ((notAlreadySet.XTICK||force) || ((mask!=NULL)&&(mask->XTICK==1))){DefXtick=atof(s2);if(DefXtick<0.0)DefXtick=0.0;notAlreadySet.XTICK=0;}
+   return;
+ }
+ if(strcmp(s1,"YTICK")==0){
+   if ((notAlreadySet.YTICK||force) || ((mask!=NULL)&&(mask->YTICK==1))){DefYtick=atof(s2);if(DefYtick<0.0)DefYtick=0.0;notAlreadySet.YTICK=0;}
+   return;
+ }
+ if(strcmp(s1,"TICKFMT")==0){
+   if ((notAlreadySet.TICKFMT||force) || ((mask!=NULL)&&(mask->TICKFMT==1))){strncpy(DefTickFmt,s2,15);DefTickFmt[15]=0;notAlreadySet.TICKFMT=0;}
+   return;
+ }
+ if(strcmp(s1,"LABSIZE")==0){
+   if ((notAlreadySet.LABSIZE||force) || ((mask!=NULL)&&(mask->LABSIZE==1))){DefLabSize=atoi(s2);if(DefLabSize>4)DefLabSize=4;if(DefLabSize<-1)DefLabSize=-1;notAlreadySet.LABSIZE=0;}
+   return;
+ }
+ if(strcmp(s1,"TICKSIZE")==0){
+   if ((notAlreadySet.TICKSIZE||force) || ((mask!=NULL)&&(mask->TICKSIZE==1))){DefTickSize=atoi(s2);if(DefTickSize>4)DefTickSize=4;if(DefTickSize<-1)DefTickSize=-1;notAlreadySet.TICKSIZE=0;}
+   return;
+ }
  if(strcmp(s1,"LWA")==0){
    int lw=(int)(atof(s2)+0.5);
    if(lw<1)lw=1;

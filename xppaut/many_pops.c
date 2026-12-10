@@ -91,6 +91,8 @@ typedef struct {
 } PBOX;
 static PBOX pbox[MAXPBOX];
 static void draw_pbox(PBOX *p);
+void axis_text_metrics(int size,int *cw,int *lh,int *base,int *down);
+int axis_text_width(char *s,int size,int cw);
 GROB grob[MAXGROB];
 GRAPH graph[MAXPOP];
 CURVE frz[MAXFRZ];
@@ -952,6 +954,12 @@ static void pbox_font(int size,int *cw,int *lh,int *base,int *down)
   }
 }
 
+/* the same, for the text of the axes */
+void axis_text_metrics(int size,int *cw,int *lh,int *base,int *down)
+{
+  pbox_font(size,cw,lh,base,down);
+}
+
 static int pbox_textwidth(char *s,int size,int cw)
 {
   if(PltFmtFlag!=PSFMT&&PltFmtFlag!=SVGFMT){
@@ -971,6 +979,11 @@ static void erase_text_x11(Window w,int x,int y,char *str,int size)
   XSetFont(display,font_gc,fs->fid);
   XSetForeground(display,font_gc,GrBack);
   XDrawString(display,w,font_gc,x,y,str,(int)strlen(str));
+}
+
+int axis_text_width(char *s,int size,int cw)
+{
+  return pbox_textwidth(s,size,cw);
 }
 
 static void draw_pbox(PBOX *p)

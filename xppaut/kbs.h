@@ -145,6 +145,7 @@ KBS kbs[400]={
   {M_UCN,"ucn"},
   {M_UCV,"ucv"},
   {M_UCA,"uca"},
+  {M_UCC,"ucc"},
   {M_UPN,"upn"},
   {M_UPS,"ups"},
   {M_UPM,"upm"},

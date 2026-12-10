@@ -108,6 +108,16 @@ first in the Model list, under **New in XPPAUT 8.5**.
   of large period (row **LPO** in the table): click it, then Run → Fixed
   Period follows the SNIC or homoclinic in two parameters (set NPr to 3 in
   Numerics first so that many orbits are labelled).
+- **PDF.** Graphic stuff → Postscript has **ps(0)/pdf(1)**: 1 writes the
+  picture as a PDF file (standard fonts, opens in any viewer). In a script,
+  `shot name.pdf`.
+- **Axes.** Graphic stuff → axes Opts adds the sizes of the axis labels and
+  tick numbers, the spacing of the ticks, their number format and a grid;
+  in the `.ode`: `@ grid=1, xtick=, ytick=, tickfmt=%.1f, labsize=, ticksize=`.
+- **Images from points.** Numerics → Color code → **Cell size** draws the
+  points of a curve (Line type −1) as filled rectangles, so colour-coded
+  points on a grid make an image, like MATLAB's imagesc; `@ cellx=, celly=`
+  (with `@ colorize=1, colorvia=, colorlo=, colorhi=`).
 - **Line widths.** `@ lw=2` draws the curves of the plot 2 pixels wide (0,
   the default, is the thinnest); `@ lwa=4` makes the AUTO diagram's thick
   lines 4 wide and the thin ones 2. The axes and frames stay thin.
@@ -145,7 +155,12 @@ Examples (pick the model, then File → Do script):
 - `wc-codim2.xps` (with `wc.ode`): two-parameter Hopf and fold curves of
   the Wilson–Cowan model, then the codim-2 table: a Bautin point, a cusp
   and a Bogdanov–Takens point.
-- `hh-thick-lines.ode` (first in the list) with `hh-thick-lines.xps`: a
+- `cells-image.ode` with `cells-image.xps`: the energy of the pendulum as
+  an image of the phase plane (a 61 × 61 grid of colour-coded cells), saved
+  as PNG, PDF and SVG.
+- `grid-pdf.ode` with `grid-pdf.xps`: a forced oscillator on a grid with
+  chosen ticks and number format, saved as PDF (and SVG, PNG).
+- `hh-thick-lines.ode` with `hh-thick-lines.xps`: a
   reduced Hodgkin–Huxley neuron (V, n), all in thick lines: nullclines and
   a trajectory for I = 0, 4, 8, 15, spiking V(t) at I = 10, then AUTO (Hopf
   at I = 8.82, spiking from the fold at I = 6.36); each saved as a picture.

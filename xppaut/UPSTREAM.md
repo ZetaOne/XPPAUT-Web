@@ -340,6 +340,25 @@ The three new files include `<stdlib.h>` instead of `stdfix.h`. New Xlib calls
 in `web/xlib/xlib.c`: `XMoveWindow`, `XGetWMNormalHints`, `XSetWMNormalHints`.
 `alleq.o codim2.o branchend.o` added to `web/objects.txt`.
 
+#### Update of 10 December
+
+`xppsrc8.5.tgz` (SHA-256 6cf12a5a73467410ede5455647c6fc69690fb4ca611645e0afcc76d33a195dcd)
+and `xpp_doc.pdf` (dated December 10), merged three-way on the update of
+9 December (archived as `xppsrc8.5-2026-12-10.tgz`). One conflict, in
+`xpp_script.c` (`shot`): Bard's `.pdf` kept next to our `.png`.
+
+- PDF output: Graphic stuff -> Postscript ps(0)/pdf(1); `ps_init` writes a
+  PDF page when the name ends in .pdf; `shot name.pdf` (`my_ps.c`,
+  `graf_par.c`, `main.c`, `xpp_script.c`).
+- Axes options: label and tick-number sizes, tick spacing, number format,
+  grid; `@ GRID, XTICK, YTICK, TICKFMT, LABSIZE, TICKSIZE` (`axes2.c`,
+  `graf_par.c`, `graphics.c/.h`, `load_eqn.c/.h`, `struct.h`).
+- Cells: Numerics -> Color code -> Cell size, points drawn as rectangles;
+  `@ CELLX, CELLY` (`numerics.c/.h`, `graphics.c`, `integrate.c`,
+  `menudrive.c/.h`, `menus.h`, `kbs.h`).
+- Crash fixes in `integrate.c`, `numerics.c`, `pp_shoot.c`, `diagram.c`,
+  `many_pops.c`.
+
 #### Update of 9 December
 
 `xppsrc8.5.tgz` (SHA-256 27c6a3e19e92c36b31eac264facf95dbe97841d0417f072d04212ff874b9fb61)

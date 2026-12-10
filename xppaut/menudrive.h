@@ -191,6 +191,7 @@
 #define M_UCN 310
 #define M_UCV 311
 #define M_UCA 312
+#define M_UCC 411   /* the size of the rectangles that replace the points (in the Color code menu) */
 
 #define M_UPN 320
 #define M_UPS 321

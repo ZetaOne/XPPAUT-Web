@@ -704,3 +704,23 @@ void do_meth()
 
 
 
+
+
+void clr_scrn();
+void redraw_all();
+
+/* Numerics, Color code, Cell size: the points of a curve (a negative line type) are drawn as rectangles of this width and height, in the
+   units of the plot; 0 gives the usual points.  Combined with a color code this draws a set of points on a grid, such as the result of a two-
+   parameter range, as an image: the cell size is the spacing of the grid, (End-Start)/Steps for each of the parameters. */
+void set_cell_size(void)
+{
+  double w=MyGraph->cellx,h=MyGraph->celly;
+  new_float("Cell width (0=points):",&w);
+  new_float("Cell height:",&h);
+  if(w<0.0)w=0.0;
+  if(h<0.0)h=0.0;
+  MyGraph->cellx=w;
+  MyGraph->celly=h;
+  clr_scrn();
+  redraw_all();
+}

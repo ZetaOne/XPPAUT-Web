@@ -30,7 +30,7 @@
         auto goto lab 5                would (see below);  auto list  prints the
                                        labelled points
         shot fig.ps [options]          save the plot (shot auto d.svg: the AUTO
-                                       diagram); .ps or .svg; options color=0|1
+                                       diagram); .ps, .pdf or .svg; options color=0|1
                                        orient=land|port fontsize=N font=Name
                                        linewidth=X apply to this file only
         for a in 1 2.5 4  /  for a = 0:0.5:2  /  repeat 3  ...  end
@@ -1095,8 +1095,8 @@ int script_load(void)
       if(dot!=NULL&&strcasecmp(dot,".png")==0)svg=2;
       else
 #endif
-      if(dot==NULL||(strcasecmp(dot,".ps")!=0&&strcasecmp(dot,".svg")!=0)){
-        load_error("%s:%d: shot: the file name must end in .ps (Postscript) or .svg",script_name,line);
+      if(dot==NULL||(strcasecmp(dot,".ps")!=0&&strcasecmp(dot,".svg")!=0&&strcasecmp(dot,".pdf")!=0)){
+        load_error("%s:%d: shot: the file name must end in .ps (Postscript), .pdf or .svg",script_name,line);
         bad=1;continue;
       }
       if(svg!=2)svg=(strcasecmp(dot,".svg")==0);
