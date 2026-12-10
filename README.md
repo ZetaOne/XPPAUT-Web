@@ -82,7 +82,8 @@ Last). Click a preview to play the full 2-minute video.*
 
 ## New in XPPAUT 8.5: sliders, all equilibria, codim-2 points
 
-Bard Ermentrout's XPPAUT 8.5 (7 December 2026). Examples and scripts are
+Bard Ermentrout's XPPAUT 8.5 (7 December 2026; updated 9 and 10 December: parameter
+box, PDF, axes options, images from points). Examples and scripts are
 first in the Model list, under **New in XPPAUT 8.5**.
 
 - **More sliders.** **+** and **−** at the right of the sliders add or
