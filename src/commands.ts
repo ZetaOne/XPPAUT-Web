@@ -44,8 +44,9 @@ export const COMMANDS: XppCommand[] = [
   { label: 'Xi vs t', keys: 'x', group: 'View', typing: true },
   { label: '3D parameters', keys: '3', group: 'View' },
   ...menu('Initial conditions', 'i',
-    'g:Integrate|l:Last|o:Old|n:New ICs|m:Mouse IC|i:Tap to start|s:Shift|b:Backward|' +
+    'g:Integrate|l:Last|o:Old|n:New ICs|m:Mouse IC|i:Tap to start|s:Shift|b:Backward|p:Periodic (from the peak, total = period)|' +
     'r:Range over a parameter|2:Range over 2 parameters|h:Shoot|f:ICs from file|u:Formula|d:DAE guess'),
+  ...menu('Freeze curves', 'g f k', 'n:No key|k:Key (names of the frozen curves)'),
   ...menu('Nullclines', 'n', 'n:Nullclines|r:Redraw nullclines|a:Auto redraw|m:Manual redraw|s:Save nullclines'),
   ...menu('Nullclines', 'n f', 'f:Freeze nullclines|d:Delete frozen nullclines|r:Range freeze|a:Animate nullclines'),
   ...menu('Direction field', 'd', 'd:Direction field|f:Flow|n:No direction field|c:Colorize|s:Scaled direction field'),
@@ -53,7 +54,7 @@ export const COMMANDS: XppCommand[] = [
   ...menu('Phase space', 'a', 'a:All variables periodic|n:No periodic variables|c:Choose periodic variables'),
   ...menu('Kinescope', 'k', 'c:Capture|r:Reset|p:Playback|a:Autoplay|s:Save frames|m:Make animated GIF'),
   ...menu('Graphics', 'g', 'a:Add curve|d:Delete last curve|r:Remove all curves|e:Edit curve|p:PostScript|v:SVG|x:Axes options|o:Export data'),
-  ...menu('Freeze curves', 'g f', 'f:Freeze curve|d:Delete frozen curve|e:Edit frozen curve|r:Remove all frozen|k:Key|b:Import bif. diagram|c:Clear bif. diagram|o:Auto freeze on/off'),
+  ...menu('Freeze curves', 'g f', 'f:Freeze curve|d:Delete frozen curve|e:Edit frozen curve|r:Remove all frozen|b:Import bif. diagram|c:Clear bif. diagram|o:Auto freeze on/off'),
   ...menu('Colormap', 'g c', 'n:Normal|p:Periodic|h:Hot|c:Cool|b:Blue-red|g:Gray|u:Cubehelix'),
   ...menu('Sing pts', 's', 'g:Sing pts|m:Fixed point here|r:Range|c:Monte Carlo|a:All fixed points (2D)'),
   ...menu('View axes', 'v', '2:2D view|3:3D view|a:Array plot|t:Animation (toon)|c:Cobweb (1D map)'),
@@ -74,7 +75,7 @@ export const COMMANDS: XppCommand[] = [
   ...menu('Stochastic, data', 'u h', 'n:New seed|c:Compute (many runs)|d:Data|m:Mean|v:Variance|h:Histogram|o:Old histogram|' +
     'f:Fourier|p:Power spectrum|i:Fit data|s:Statistics|l:Liapunov exponent|a:Autocorrelation|x:Cross-correlation|e:Spectral density|2:2D histogram', { page: 'numerics' }),
   ...menu('Lookup tables', 'u k', 'e:Edit table|v:View table', { page: 'numerics' }),
-  ...menu('Averaging', 'u a', 'n:New adjoint|m:Make H|a:Load adjoint|o:Load orbit|h:Load H function|p:Adjoint parameters|r:Adjoint range', { page: 'numerics' }),
+  ...menu('Averaging', 'u a', 'n:New adjoint|m:Make H|a:Load adjoint|i:Isostable|f:Floquet rho|b:B correction|o:Load orbit|h:Load H function|2:H2|p:Adjoint parameters|r:Adjoint range', { page: 'numerics' }),
   // ---- the AUTO window
   ...menu('AUTO', '', 'r:Run|g:Grab|p:Parameter|n:AUTO numerics|u:Usr period|c:Clear|d:reDraw', { to: 'auto' }),
   ...menu('AUTO run (from the start)', 'r', 's:Run steady state|p:Run periodic|b:Run boundary value|h:Run homoclinic|e:Run heteroclinic', { to: 'auto' }),

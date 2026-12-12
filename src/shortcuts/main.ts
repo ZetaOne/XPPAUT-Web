@@ -61,6 +61,9 @@ const keyName = (k: string) => (mac && MAC_NAMES[k]) || NAMES[k] || k
 
 /** words people use for what a command does (searched too) */
 const WORDS: Record<string, string> = {
+  'i p': 'period limit cycle orbit peak one period phase',
+  'u a i': 'isostable floquet',
+  'g f k k': 'legend labels names frozen',
   'i g': 'run solve simulate trajectory go',
   'i i': 'click start trajectory mouse many',
   'i r': 'sweep range loop parameter',
@@ -128,7 +131,8 @@ const NEXT: Record<string, string[]> = {
   'g p': ['g v', 'g o', 'f w'],
   'g v': ['g p', 'g o'],
   'g x': ['g p', 'g v'],
-  'g f f': ['p', 'i g', 'g f k'],
+  'g f f': ['p', 'i g', 'g f k k'],
+  'i p': ['g f f', 'u a n', 'u a m', 'x', 'g p'],
   'f a': ['auto:r s', 'auto:p', 'auto:n', 'auto:a h'],
   'f d': ['i g', 'w f'],
   'u c c': ['i 2', 'u c a', 'g e'],

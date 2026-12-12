@@ -9,7 +9,7 @@ import { parseKeys } from './commands'
 /** XPP's menu titles (pop_up_list) -> the keys that open them */
 export const POP_KEYS: Record<string, string> = {
   Integrate: 'i', Nullclines: 'n', 'Freeze cline': 'n f', 'Two-D Fun': 'd', Window: 'w', Torus: 'a',
-  Kinescope: 'k', Curves: 'g', Freeze: 'g f', Colormap: 'g c', Equilibria: 's', Axes: 'v', 'Make window': 'm',
+  Kinescope: 'k', Curves: 'g', Freeze: 'g f', Key: 'g f k', Colormap: 'g c', Equilibria: 's', Axes: 'v', 'Make window': 'm',
   'Text,etc': 't', Edit: 't e', 'Bndry Value Prob': 'b', 'Edit Stuff': 'f e', Method: 'u m', 'Color code': 'u c',
   'Poincare map': 'u p', Stochastic: 'u h', Tables: 'u k', Adjoint: 'u a',
 }

@@ -663,6 +663,7 @@ EMSCRIPTEN_KEEPALIVE int xw_context(char *out, int max)
     snprintf(seq, sizeof seq, "#%d", xw_last_com);
     for (i = 0; i < 400; i++)
       if (kbs[i].com == xw_last_com && kbs[i].seq[0]) { snprintf(seq, sizeof seq, "%s", kbs[i].seq); break; }
+    if (xw_last_com == 14) snprintf(seq, sizeof seq, "ip"); /* M_IP, Initialconds -> Periodic: not in kbs.h */
   }
   for (i = 0; i < xw_pop_depth && i < 8; i++) {
     size_t l = strlen(pops);
