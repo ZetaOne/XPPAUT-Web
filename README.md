@@ -176,6 +176,10 @@ Examples (pick the model, then File → Do script):
 - `lecar-branchend.xps`: the firing branch ends at a SNIC (iapp ≈ 0.083),
   and with `phi = 1.15` at a homoclinic orbit (iapp ≈ 0.073). The message
   is in XPP's output (Settings → Output → Side panel).
+- `lecar-grabtable.xps`: AUTO's new labels, Grab table and Par2 bounds:
+  the fold of the periodic orbits is CF (the folds of rest are LP), the Grab
+  table lists every labelled point (click one to grab it), then the Hopf curve
+  in (iapp, phi) stops at Par2 Min = 0.2 and Par2 Max = 0.6.
 - `wc-codim2.xps` (with `wc.ode`): two-parameter Hopf and fold curves of
   the Wilson–Cowan model, then the codim-2 table: a Bautin point, a cusp
   and a Bogdanov–Takens point.
