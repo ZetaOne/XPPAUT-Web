@@ -363,6 +363,7 @@ int argc;
   notAlreadySet.NULL_HERE=1;
   notAlreadySet.TUTORIAL=1;
   notAlreadySet.LINEWIDTH=1;
+  notAlreadySet.PAR2MIN=1;notAlreadySet.PAR2MAX=1;
   notAlreadySet.CELLX=1;notAlreadySet.CELLY=1;
   notAlreadySet.AXGRID=1;notAlreadySet.XTICK=1;notAlreadySet.YTICK=1;
   notAlreadySet.TICKFMT=1;notAlreadySet.LABSIZE=1;notAlreadySet.TICKSIZE=1;

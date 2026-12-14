@@ -31,6 +31,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/time.h>
 
 extern Display *display;
 extern int screen;
@@ -48,6 +49,9 @@ extern int XPPBatch;
 void wm_register_close(Window top,Window btn);
 int auto_goto_point(int kind,const char *symb,int n,int label,int branch,char *err,int errsize);
 void branch_end_clear(void);
+void codim2_set_cross(double x,double y,int icp1,int icp2);
+void codim2_hide_cross(void);
+int codim2_cross_shown(void);
 
 typedef struct {
   int type,kind,curve,icp1,icp2,nu;
@@ -60,12 +64,13 @@ typedef struct {
 
 static C2ROW *rows=NULL;
 static int nrows=0,caprows=0,sel=-1,istart=0,autoopened=0;
+static int gnote_sel=-1;      /* the note (a grey row of the Grab table) that was clicked last; any grab of a point takes the highlight away */
 
 #define NVIS 14
 
 static struct {
   int flag;
-  Window base,list,close,expo,up,down;
+  Window base,list,close,expo,lines,up,down;
   int rowh,wid,hdr;
 } cw;
 
@@ -78,6 +83,7 @@ int codim2_nrows(void){ return nrows; }
 
 void codim2_clear(void)
 {
+  gnote_sel=-1;
   int i;
   for(i=0;i<nrows;i++)free(rows[i].u);
   free(rows);
@@ -167,6 +173,7 @@ void codim2_open(void)
     XSetWMProperties(display,cw.base,&winname,&iconame,NULL,0,&size_hints,NULL,NULL);
     cw.close=make_button(cw.base,2,2,7*DCURXs,hgt,1);
     cw.expo=make_button(cw.base,2+8*DCURXs,2,8*DCURXs,hgt,1);
+    cw.lines=make_button(cw.base,2+17*DCURXs,2,7*DCURXs,hgt,1);
     cw.up=make_window(cw.base,cw.wid+4,bh,2*DCURXs+4,hgt,1);
     cw.down=make_window(cw.base,cw.wid+4,bh+2*hgt,2*DCURXs+4,hgt,1);
     cw.list=make_plain_window(cw.base,0,bh,cw.wid,(NVIS+1)*cw.rowh,0);
@@ -181,17 +188,329 @@ void codim2_open(void)
 void codim2_close(void)
 {
   if(!cw.flag)return;
+  codim2_hide_cross();     /* the lines belong to the point that is selected in the table; the point stays selected, and Lines brings them back */
   cw.flag=0;
   XDestroySubwindows(display,cw.base);
   XDestroyWindow(display,cw.base);
 }
 
+
+/* =====================================================================================================================
+   The Grab table: the labelled points of the AUTO diagram (File, Grab table in the AUTO window).  Each row is a point of the diagram, with its branch,
+   point number, type, label and parameters; click on one to grab it, as Grab followed by Enter would, whichever view of the diagram is on show,
+   so that Run (Extend, Fixed Period, ...) goes on from it and the parameters and the initial conditions are those of the point.  The rows are read off the
+   diagram when they are drawn, so the table is always the diagram's (it is not a copy).  The button on the right chooses which points are listed.
+   ===================================================================================================================== */
+static void codim2_goto(int k);
+void sptable_refresh_now(void);
+void sptable_refresh(void);
+void sptable_grab_moved(void);
+int auto_grab_nfilters(void);
+const char *auto_grab_filter_name(int f);
+int auto_grab_count(int filter);
+int auto_grab_text(int filter,int k,char *buf,int len);
+int auto_grab_kth(int filter,int k,char *err,int errsize);
+
+static struct {
+  int flag;
+  Window base,list,close,expo,filt,up,down;
+  int rowh,wid,hdr;
+} gw;
+
+/* The notes about the ends of branches of periodic orbits (SNIC, HOM? and LPO of the table of codim-2 points) are one-parameter notions: they
+   cannot be followed in two parameters, so they are listed after the points of the diagram, in grey.  They are in Special and All.  Clicking
+   one does what clicking it in the table of codim-2 points does. */
+static int gt_wants_notes(int filter){return filter==0||filter==5;}
+
+static int gt_nnotes(int filter)
+{
+  int i,n=0;
+  if(!gt_wants_notes(filter))return 0;
+  for(i=0;i<nrows;i++)if(rows[i].oneparam)n++;
+  return n;
+}
+
+static int gt_note_row(int filter,int k)       /* the index in rows[] of the k-th note, or -1 */
+{
+  int i,n=0;
+  if(!gt_wants_notes(filter)||k<0)return -1;
+  for(i=0;i<nrows;i++){
+    if(!rows[i].oneparam)continue;
+    if(n==k)return i;
+    n++;
+  }
+  return -1;
+}
+
+static int gt_total(int filter){return auto_grab_count(filter)+gt_nnotes(filter);}
+
+/* the text of the k-th row; returns 0 if there is none, 2 for the row that is current, 1 otherwise, and *note is 1 for a note about the end of a branch */
+static int gt_row_text(int filter,int k,char *buf,int len,int *note,int *rowidx)
+{
+  int n1=auto_grab_count(filter);
+  *note=0;
+  *rowidx=-1;
+  if(k<n1)return auto_grab_text(filter,k,buf,len);
+  {
+    int ri=gt_note_row(filter,k-n1);
+    C2ROW *r;
+    char lab[12];
+    if(ri<0)return 0;
+    r=&rows[ri];
+    if(r->lab>0)sprintf(lab,"%4d",r->lab);
+    else strcpy(lab,"    ");
+    snprintf(buf,len,"%4d %5s  %-4s %s  %s=%.8g  T=%.6g  (1-par)",r->ibr,"",c2_names[r->type],lab,r->name1,r->p1,r->per);
+    *note=1;
+    *rowidx=ri;
+    return (ri==gnote_sel)?2:1;
+  }
+}
+
+static int gstart=0,gfilter=0,gdirty=0;
+static unsigned long ggrey=0;
+static int ggrey_ok=0;
+static double glast=0.0;
+
+static double gnow(void)
+{
+  struct timeval tv;
+  gettimeofday(&tv,NULL);
+  return (double)tv.tv_sec+1.e-6*(double)tv.tv_usec;
+}
+
+static void gdraw_list(void)
+{
+  int n,vis,i,y;
+  char buf[260];
+  if(!gw.flag)return;
+  XClearWindow(display,gw.list);
+  XSetForeground(display,small_gc,MyForeColor);
+  sprintf(buf,"%4s %5s  %-4s %4s  %s","Br","Pt","Ty","Lab","parameters");
+  XDrawString(display,gw.list,small_gc,4,CURY_OFFs,buf,strlen(buf));
+  XDrawLine(display,gw.list,small_gc,0,gw.rowh-1,gw.wid,gw.rowh-1);
+  n=gt_total(gfilter);
+  if(gstart>n-NVIS)gstart=n-NVIS;
+  if(gstart<0)gstart=0;
+  if(n==0){
+    sprintf(buf,"(none yet: the diagram has no %s points)",auto_grab_filter_name(gfilter));
+    XDrawString(display,gw.list,small_gc,4,gw.rowh+CURY_OFFs,buf,strlen(buf));
+    return;
+  }
+  vis=n-gstart;
+  if(vis>NVIS)vis=NVIS;
+  for(i=0;i<vis;i++){
+    int note,ri,r=gt_row_text(gfilter,gstart+i,buf,(int)sizeof(buf),&note,&ri);
+    y=gw.rowh*(i+1);
+    if(r==0)break;
+    if(r==2){    /* the point that is grabbed */
+      XSetForeground(display,small_gc,MyForeColor);
+      XFillRectangle(display,gw.list,small_gc,0,y,gw.wid,gw.rowh);
+      XSetForeground(display,small_gc,MyBackColor);
+      XDrawString(display,gw.list,small_gc,4,y+CURY_OFFs,buf,strlen(buf));
+      XSetForeground(display,small_gc,MyForeColor);
+    }
+    else {
+      XSetForeground(display,small_gc,(note&&ggrey_ok)?ggrey:MyForeColor);   /* a note about the end of a branch is grey */
+      XDrawString(display,gw.list,small_gc,4,y+CURY_OFFs,buf,strlen(buf));
+      XSetForeground(display,small_gc,MyForeColor);
+    }
+  }
+  sprintf(buf,"%d",n);
+  XDrawString(display,gw.list,small_gc,gw.wid-(int)strlen(buf)*DCURXs-6,CURY_OFFs,buf,strlen(buf));
+  XFlush(display);
+}
+
+/* a point has been grabbed, by a click in the table or by the keys of Grab mode: the note that was clicked last is no longer the current row */
+void sptable_grab_moved(void)
+{
+  gnote_sel=-1;
+  sptable_refresh_now();
+}
+
+/* redraw now (the grab has moved, the diagram has been redrawn or cleared) */
+void sptable_refresh_now(void)
+{
+  if(!gw.flag)return;
+  glast=gnow();
+  gdirty=0;
+  gdraw_list();
+}
+
+/* redraw, but not more than a few times a second: this is called for every labelled point that a run computes */
+void sptable_refresh(void)
+{
+  if(!gw.flag)return;
+  if(gnow()-glast<0.15){gdirty=1;return;}
+  sptable_refresh_now();
+}
+
+/* called every time AUTO looks at the events: draw what the throttle held back */
+void sptable_flush(void)
+{
+  if(gw.flag&&gdirty&&gnow()-glast>=0.15)sptable_refresh_now();
+}
+
+void sptable_close(void)
+{
+  if(!gw.flag)return;
+  gw.flag=0;
+  XDestroySubwindows(display,gw.base);
+  XDestroyWindow(display,gw.base);
+}
+
+void sptable_open(void)
+{
+  int hgt,x,y,bh,height;
+  XTextProperty winname,iconame;
+  XSizeHints size_hints;
+  char *name[]={"Grab table"},*iname[]={"Grab"};
+  if(gw.flag){
+    XRaiseWindow(display,gw.base);
+    return;
+  }
+  hgt=DCURYs+4;
+  gw.rowh=hgt;
+  gw.wid=84*DCURXs;
+  bh=hgt+8;
+  gw.hdr=bh;
+  x=SCALEX+30+3*DCURXs;
+  if(x+gw.wid+2*DCURXs+20>DisplayWidth(display,screen))x=DisplayWidth(display,screen)-gw.wid-2*DCURXs-20;
+  if(x<0)x=0;
+  height=bh+(NVIS+1)*gw.rowh+4;
+  /* below the table of codim-2 points, which opens by itself and would otherwise cover this one; on a screen that is too small for both, over it */
+  y=40+height+30;
+  if(y+height+10>DisplayHeight(display,screen))y=70;
+  gw.base=make_plain_window(RootWindow(display,screen),x,y,gw.wid+2*DCURXs+10,height,4);
+  XStringListToTextProperty(name,1,&winname);
+  XStringListToTextProperty(iname,1,&iconame);
+  size_hints.flags=PPosition|PSize|PMinSize|PMaxSize;
+  size_hints.x=x;
+  size_hints.y=y;
+  size_hints.width=gw.wid+2*DCURXs+10;
+  size_hints.height=height;
+  size_hints.min_width=size_hints.max_width=size_hints.width;
+  size_hints.min_height=size_hints.max_height=height;
+  XSetWMProperties(display,gw.base,&winname,&iconame,NULL,0,&size_hints,NULL,NULL);
+  gw.close=make_button(gw.base,2,2,7*DCURXs,hgt,1);
+  gw.expo=make_button(gw.base,2+8*DCURXs,2,8*DCURXs,hgt,1);
+  gw.filt=make_button(gw.base,2+17*DCURXs,2,14*DCURXs,hgt,1);
+  gw.up=make_window(gw.base,gw.wid+4,bh,2*DCURXs+4,hgt,1);
+  gw.down=make_window(gw.base,gw.wid+4,bh+2*hgt,2*DCURXs+4,hgt,1);
+  gw.list=make_plain_window(gw.base,0,bh,gw.wid,(NVIS+1)*gw.rowh,0);
+  XSelectInput(display,gw.list,ExposureMask|ButtonPressMask);
+  XSelectInput(display,gw.up,ExposureMask|ButtonPressMask|EnterWindowMask|LeaveWindowMask);
+  XSelectInput(display,gw.down,ExposureMask|ButtonPressMask|EnterWindowMask|LeaveWindowMask);
+  wm_register_close(gw.base,gw.close);
+  if(!ggrey_ok){
+    XColor c,e;
+    if(XAllocNamedColor(display,DefaultColormap(display,screen),"gray50",&c,&e)){ggrey=c.pixel;ggrey_ok=1;}
+  }
+  gw.flag=1;
+  gstart=0;
+  glast=0.0;
+  XMapWindow(display,gw.base);
+  XMapSubwindows(display,gw.base);
+  gdraw_list();
+}
+
+static void gscroll(int d)
+{
+  int n=gt_total(gfilter),ni=gstart+d;
+  if(ni>n-NVIS)ni=n-NVIS;
+  if(ni<0)ni=0;
+  if(ni!=gstart){gstart=ni;gdraw_list();}
+}
+
+static void gexport(void)
+{
+  char filename[256],buf[260];
+  FILE *fp;
+  int i,n=gt_total(gfilter),note,ri;
+  if(n==0){err_msg("There are no points of this kind to write");return;}
+  strcpy(filename,"points.dat");
+  if(file_selector("Write the points of the table",filename,"*.dat")==0)return;
+  fp=fopen(filename,"w");
+  if(fp==NULL){err_msg("Can't open file");return;}
+  fprintf(fp,"# %s points: branch point type label parameters\n",auto_grab_filter_name(gfilter));
+  for(i=0;i<n;i++)
+    if(gt_row_text(gfilter,i,buf,(int)sizeof(buf),&note,&ri))fprintf(fp,"%s\n",buf);
+  fclose(fp);
+}
+
+/* the events of the table's windows; the first function says whether it was one of them */
+static int gt_expose(Window w)
+{
+  if(!gw.flag)return 0;
+  if(w==gw.list){gdraw_list();return 1;}
+  if(w==gw.close){draw_toggle_label(w,"Close");return 1;}
+  if(w==gw.expo){draw_toggle_label(w,"Export");return 1;}
+  if(w==gw.filt){char lab[40];sprintf(lab,"Show:%s",auto_grab_filter_name(gfilter));draw_toggle_label(w,lab);return 1;}
+  if(w==gw.up){XDrawString(display,w,small_gc,5,CURY_OFFs,"^",1);return 1;}
+  if(w==gw.down){XDrawString(display,w,small_gc,5,CURY_OFFs,"v",1);return 1;}
+  return 0;
+}
+
+static int gt_button(XEvent ev)
+{
+  Window w=ev.xbutton.window;
+  if(!gw.flag)return 0;
+  if(w==gw.close){sptable_close();return 1;}
+  if(w==gw.expo){gexport();return 1;}
+  if(w==gw.filt){
+    gfilter=(gfilter+1)%auto_grab_nfilters();
+    gstart=0;
+    XClearWindow(display,gw.filt);
+    {char lab[40];sprintf(lab,"Show:%s",auto_grab_filter_name(gfilter));draw_toggle_label(gw.filt,lab);}
+    gdraw_list();
+    return 1;
+  }
+  if(w==gw.up){gscroll(-NVIS+1);return 1;}
+  if(w==gw.down){gscroll(NVIS-1);return 1;}
+  if(w==gw.list){
+    if(ev.xbutton.button==4){gscroll(-3);return 1;}
+    if(ev.xbutton.button==5){gscroll(3);return 1;}
+    {
+      int r=ev.xbutton.y/gw.rowh-1;
+      char err[200]="";
+      int n1=auto_grab_count(gfilter);
+      if(r>=0&&r<NVIS&&gstart+r<gt_total(gfilter)){
+        if(gstart+r<n1){
+          gnote_sel=-1;
+          if(auto_grab_kth(gfilter,gstart+r,err,(int)sizeof(err))!=0)bottom_msg(2,err);
+        }
+        else {     /* a note about the end of a branch: the same as a click on it in the table of codim-2 points */
+          int ri=gt_note_row(gfilter,gstart+r-n1);
+          if(ri>=0){
+            codim2_goto(ri);
+            gnote_sel=ri;      /* (a grab inside codim2_goto cleared it) */
+            sptable_refresh_now();
+          }
+        }
+      }
+    }
+    return 1;
+  }
+  return 0;
+}
+
+static int gt_enter(Window w,int b)
+{
+  if(!gw.flag)return 0;
+  if(w==gw.close||w==gw.expo||w==gw.filt||w==gw.up||w==gw.down){
+    XSetWindowBorderWidth(display,w,b);
+    return 1;
+  }
+  return 0;
+}
+
 void codim2_expose(Window w)
 {
+  if(gt_expose(w))return;
   if(!cw.flag)return;
   if(w==cw.list){draw_list();return;}
   if(w==cw.close){draw_toggle_label(w,"Close");return;}
   if(w==cw.expo){draw_toggle_label(w,"Export");return;}
+  if(w==cw.lines){draw_toggle_label(w,"Lines");return;}
   if(w==cw.up){
     XDrawString(display,w,small_gc,5,CURY_OFFs,"^",1);
     return;
@@ -204,8 +523,9 @@ void codim2_expose(Window w)
 
 void codim2_enter(Window w,int b)
 {
+  if(gt_enter(w,b))return;
   if(!cw.flag)return;
-  if(w==cw.close||w==cw.expo||w==cw.up||w==cw.down)
+  if(w==cw.close||w==cw.expo||w==cw.lines||w==cw.up||w==cw.down)
     XSetWindowBorderWidth(display,w,b);
 }
 
@@ -274,6 +594,7 @@ static void codim2_goto(int k)
   sel=k;
   r=&rows[k];
   draw_list();
+  sptable_refresh_now();
 
   if(r->oneparam&&r->type==C2_LPO){
     /* Grab the orbit (as Grab and Enter do; this also loads its parameters and state), so that Run offers Extend and Fixed Period.
@@ -352,12 +673,27 @@ static void scroll(int d)
   if(ni!=istart){istart=ni;draw_list();}
 }
 
+/* The Lines button: take away the two lines through the selected point in the two-parameter diagram, or bring them back. */
+static void toggle_lines(void)
+{
+  if(codim2_cross_shown()){
+    codim2_hide_cross();
+    return;
+  }
+  if(sel>=0&&sel<nrows&&!rows[sel].oneparam)
+    codim2_set_cross(rows[sel].p1,rows[sel].p2,rows[sel].icp1,rows[sel].icp2);
+  else
+    bottom_msg(2,"Click a point of the table first (the end of a branch of periodic orbits has no lines)");
+}
+
 void codim2_button(XEvent ev)
 {
   Window w=ev.xbutton.window;
+  if(gt_button(ev))return;
   if(!cw.flag)return;
   if(w==cw.close){codim2_close();return;}
   if(w==cw.expo){export_table();return;}
+  if(w==cw.lines){toggle_lines();return;}
   if(w==cw.up){scroll(-NVIS+1);return;}
   if(w==cw.down){scroll(NVIS-1);return;}
   if(w==cw.list){
@@ -415,6 +751,7 @@ int codim2_record_end(int type,int icp1,const double *par,const double *u,int n,
     strncpy(r->eig,note,sizeof(r->eig)-1);r->eig[sizeof(r->eig)-1]=0;
   }
   nrows++;
+  sptable_refresh();      /* the Grab table lists these too */
   if(!autoopened&&!XPPBatch){
     autoopened=1;
     codim2_open();

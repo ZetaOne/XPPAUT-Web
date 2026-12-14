@@ -193,6 +193,7 @@ void dde_po_clear_saved(void);
 void codim2_clear(void);
 void codim2_stream_reset(void);
 void codim2_draw_cross(void);
+void sptable_refresh_now(void);
 void kill_diagrams()
 {
   DIAGRAM *d,*dnew;
@@ -235,6 +236,7 @@ void kill_diagrams()
      diagram that was just destroyed */
   dde_po_clear_saved();
   start_diagram(NODE);
+  sptable_refresh_now();      /* the table of the labelled points: the diagram is a new one (the list is valid again only now) */
 }
 
 void redraw_diagram()
@@ -255,6 +257,7 @@ void redraw_diagram()
     if(d==NULL)break;
   }
   codim2_draw_cross();
+  sptable_refresh_now();
 }
 
 void write_info_out()

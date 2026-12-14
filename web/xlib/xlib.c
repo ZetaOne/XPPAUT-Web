@@ -871,6 +871,45 @@ int XNextEvent(Display *d, XEvent *ev)
   return 0;
 }
 
+/* the event mask that selects an event of this type (for XCheckMaskEvent) */
+static long mask_of_type(int type)
+{
+  switch (type) {
+  case KeyPress: return KeyPressMask;
+  case KeyRelease: return KeyReleaseMask;
+  case ButtonPress: return ButtonPressMask;
+  case ButtonRelease: return ButtonReleaseMask;
+  case MotionNotify: return PointerMotionMask | ButtonMotionMask | Button1MotionMask | Button2MotionMask | Button3MotionMask;
+  case EnterNotify: return EnterWindowMask;
+  case LeaveNotify: return LeaveWindowMask;
+  case FocusIn: case FocusOut: return FocusChangeMask;
+  case Expose: case GraphicsExpose: case NoExpose: return ExposureMask;
+  case VisibilityNotify: return VisibilityChangeMask;
+  case ConfigureNotify: case MapNotify: case UnmapNotify: case DestroyNotify: case ReparentNotify: case GravityNotify:
+    return StructureNotifyMask;
+  case PropertyNotify: return PropertyChangeMask;
+  default: return 0;
+  }
+}
+
+/* the first queued event of a type the mask selects, taken out of the queue
+   (the others stay in order); False if there is none (does not wait) */
+Bool XCheckMaskEvent(Display *d, long mask, XEvent *ev)
+{
+  if (!qlen) xw_platform_poll();
+  for (int i = 0; i < qlen; i++) {
+    XEvent *e = &queue[(qhead + i) % QSIZE];
+    if (!(mask_of_type(e->type) & mask)) continue;
+    *ev = *e;
+    for (int j = i; j > 0; j--) queue[(qhead + j) % QSIZE] = queue[(qhead + j - 1) % QSIZE];
+    qhead = (qhead + 1) % QSIZE;
+    qlen--;
+    (void)d;
+    return True;
+  }
+  return False;
+}
+
 Status XSendEvent(Display *d, Window w, Bool propagate_, long mask, XEvent *ev)
 {
   (void)d; (void)propagate_; (void)mask;
@@ -1746,6 +1785,17 @@ Status XParseColor(Display *d, Colormap cm, const char *spec, XColor *c)
       return 1;
     }
   return 0;
+}
+
+/* a colour by name ("red", "#ff8000"): screen gets the allocated colour, exact the parsed one */
+Status XAllocNamedColor(Display *d, Colormap cm, const char *name, XColor *screen, XColor *exact)
+{
+  XColor c;
+  if (!XParseColor(d, cm, name, &c)) return 0;
+  if (exact) *exact = c;
+  XAllocColor(d, cm, &c);
+  if (screen) *screen = c;
+  return 1;
 }
 
 int XQueryColors(Display *d, Colormap cm, XColor *defs, int n)

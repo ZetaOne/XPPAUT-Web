@@ -97,8 +97,8 @@ Last). Click a preview to play the full 2-minute video.*
 
 ## New in XPPAUT 8.5: sliders, all equilibria, codim-2 points
 
-Bard Ermentrout's XPPAUT 8.5 (7 December 2026; updated 9 and 10 December: parameter
-box, PDF, axes options, images from points). Examples and scripts are
+Bard Ermentrout's XPPAUT 8.5 (7 December 2026; updated 9, 10 and 15 December: parameter
+box, PDF, axes options, images from points, AUTO's grab table and Par2 bounds). Examples and scripts are
 first in the Model list, under **New in XPPAUT 8.5**.
 
 - **More sliders.** **+** and **−** at the right of the sliders add or
@@ -141,6 +141,14 @@ first in the Model list, under **New in XPPAUT 8.5**.
   parameters (all, or the ones you list) on the plot. It follows the
   parameters as they change and is printed in PostScript and SVG; Text,etc →
   Edit moves, changes or deletes it.
+- **AUTO: grab table.** AUTO's File → Grab table opens a small window with
+  all labelled points of the diagram (also the two-parameter ones); click a
+  row to grab that point. Handy for two-parameter diagrams.
+- **AUTO: Par2 bounds.** AUTO's Numerics has Par2 Min and Par2 Max to stop
+  a two-parameter run at bounds of the second parameter (`@ par2min=,
+  par2max=` in the .ode).
+- **AUTO: CF labels.** A fold of periodic orbits is labelled CF, a fold of
+  equilibria stays LP (scripts: `auto goto CF 1`).
 
 New `@` options:
 

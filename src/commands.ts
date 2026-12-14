@@ -82,7 +82,7 @@ export const COMMANDS: XppCommand[] = [
   ...menu('AUTO axes', 'a', 'h:Hi|n:Norm|i:Hi-lo|p:Period|t:Two par|z:Zoom in|o:Zoom out|1:Last 1 par|2:Last 2 par|f:Fit|' +
     'r:Frequency|a:Average|d:Default|s:Scroll', { to: 'auto' }),
   ...menu('AUTO file', 'f', 'i:Import orbit|s:Save diagram|l:Load diagram|p:PostScript|v:SVG|r:Reset diagram|c:Clear grab|' +
-    'w:Write points|a:All info|d:Init data|t:Toggle redraw|n:Auto range|e:Select 2-par point|b:Draw labeled|o:Load branch|m:Codim-2 table', { to: 'auto' }),
+    'w:Write points|a:All info|d:Init data|t:Toggle redraw|n:Auto range|e:Select 2-par point|b:Draw labeled|o:Load branch|m:Codim-2 table|g:Grab table (labelled points: click one to grab it)', { to: 'auto' }),
 ]
 
 // hints for the few commands that need a tap on the graph

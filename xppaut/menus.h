@@ -388,13 +388,15 @@ char *afile_hint[]={
 "Draw orbits of labeled points automatically",
 "Put all data from branch into browser",
 "Table of codim-2 points (BT, cusp, zero-Hopf, double Hopf, Bautin)",
+"Table of the special points of the diagram: click one to grab it",
 };
 
 char *aspecial_hint[]={
 "Bifurcation or branch point",
 "Endpoint of a branch",
 "Hopf bifurcation point",
-"Limit point or turning point of a branch",
+"Limit point (fold) of a branch; also finds the folds of cycles (CF)",
+"Fold of a branch of periodic orbits (a limit point that has a period)",
 "Failure to converge",
 "Period doubling bifurcation",
 "Torus bifurcation from a periodic",

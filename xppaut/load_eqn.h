@@ -178,6 +178,7 @@ typedef struct {
    int NULL_HERE;
    int TUTORIAL;
    int LINEWIDTHA; /* @ LWA=n : width in pixels of the thick lines of the AUTO diagram (default 2) */
+   int PAR2MIN,PAR2MAX;   /* @ PAR2MIN=, PAR2MAX= : bounds of the second parameter of an AUTO two-parameter run */
    int CELLX,CELLY;   /* @ CELLX=, CELLY= : the points of a curve are drawn as rectangles of this size */
    int AXGRID,XTICK,YTICK,TICKFMT,LABSIZE,TICKSIZE;   /* @ GRID=1, XTICK=, YTICK=, TICKFMT=%.2f, LABSIZE=, TICKSIZE= */
    int LINEWIDTH;  /* @ LW=n : width in pixels of the lines of the plot (0 is X's thinnest, fastest line) */

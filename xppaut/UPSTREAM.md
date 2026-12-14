@@ -344,6 +344,27 @@ The three new files include `<stdlib.h>` instead of `stdfix.h`. New Xlib calls
 in `web/xlib/xlib.c`: `XMoveWindow`, `XGetWMNormalHints`, `XSetWMNormalHints`.
 `alleq.o codim2.o branchend.o` added to `web/objects.txt`.
 
+#### Update of 15 December
+
+`xppsrc8.5.tgz` (SHA-256 8fe0c17c91a6251c4ea4d3523b0bdfd7616ddfd194405db5051e22e50feae510), merged three-way on the update of
+10 December (archived as `xppsrc8.5-2026-12-10.tgz`; this one as
+`xppsrc8.5-2026-12-15.tgz`). No conflicts; our hooks in `pop_list.c` and
+`main.c` kept.
+
+- AUTO Numerics: "Par2 Min" and "Par2 Max" bound the second parameter of a
+  two-parameter run (0 and 0: no bounds); `@ PAR2MIN, PAR2MAX`
+  (`auto_nox.c`, `autevd.c`, `autlib1.c`, `load_eqn.c/.h`).
+- AUTO File -> Grab table: a small window with all labelled points (also the
+  codim-2 ones); a click grabs the point, and the row follows the grab
+  (`codim2.c`, `auto_x11.c`, `auto_nox.c/.h`).
+- A fold of periodic orbits is labelled CF, a fold of equilibria stays LP
+  (new `auto_syms.h`, `auto_nox.c`, `diagram.c`, `menus.h`); scripts accept
+  `auto goto CF` (`xpp_script.c`).
+- Forms with more fields than `MAX_N_SBOX` are cut to it (`pop_list.c/.h`).
+- `integrate.c`: Sing pts -> Range, Monte Carlo read from its own field (a
+  lowercase "y" for Movie turned it on).
+- Needs `XCheckMaskEvent` and `XAllocNamedColor`, added to `web/xlib/xlib.c`.
+
 #### Update of 10 December
 
 `xppsrc8.5.tgz` (SHA-256 6cf12a5a73467410ede5455647c6fc69690fb4ca611645e0afcc76d33a195dcd)

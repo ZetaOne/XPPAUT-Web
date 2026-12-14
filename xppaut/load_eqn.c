@@ -84,6 +84,7 @@ extern int DefAxGrid,DefLabSize,DefTickSize;
 extern double DefXtick,DefYtick;
 extern char DefTickFmt[];
 extern double DefCellX,DefCellY;
+extern double AutoPar2Min,AutoPar2Max;
 extern int SLIDEEQ,SLIDETRAJ,SLIDEALL,SLIDESEP,SLIDESTR,SLIDESUN;
 extern char SLIDERVAR[MAX_PAR_SLIDERS][20];
 extern double SLIDERLO[MAX_PAR_SLIDERS];
@@ -2119,6 +2120,14 @@ if(msc("PARMIN",s1)){
    	auto_rl0=atof(s2);
 	notAlreadySet.XMAX=0;
    }
+   return;
+ }
+if(strcmp(s1,"PAR2MIN")==0){
+   if ((notAlreadySet.PAR2MIN||force)|| ((mask!=NULL)&&(mask->PAR2MIN==1))){AutoPar2Min=atof(s2);notAlreadySet.PAR2MIN=0;}
+   return;
+ }
+if(strcmp(s1,"PAR2MAX")==0){
+   if ((notAlreadySet.PAR2MAX||force)|| ((mask!=NULL)&&(mask->PAR2MAX==1))){AutoPar2Max=atof(s2);notAlreadySet.PAR2MAX=0;}
    return;
  }
 if(msc("PARMAX",s1)){

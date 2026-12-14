@@ -267,6 +267,10 @@ int do_string_box_x(n,row,col,title,names,values,maxchar)
  int colm,pos;
  SCROLLBOX scrb;
  scrb.exist=0;
+ if(n>MAX_N_SBOX){      /* a form with more fields than the arrays of STRING_BOX hold would write past them */
+   plintf("A form with %d fields is too long: only the first %d are shown\n",n,MAX_N_SBOX);
+   n=MAX_N_SBOX;
+ }
 
  /* scripted answer ("ans ...") for this form */
  status=script_take_form(title,n,names,(char *)values,MAX_LEN_SBOX);

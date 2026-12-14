@@ -15,7 +15,7 @@
 
 
 
-#define MAX_N_SBOX 22
+#define MAX_N_SBOX 28     /* the most fields of a form dialog: 7 rows of 4; the arrays of STRING_BOX are this long */
 #define MAX_LEN_SBOX 25 
 
 

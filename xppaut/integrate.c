@@ -372,7 +372,7 @@ sprintf(values[7],"%s",yn[eq_range.mc]);
    else eq_range.shoot=0;
    if(values[6][0]=='Y'||values[6][0]=='y')eq_range.movie=1;
    else eq_range.movie=0;
-    if(values[7][0]=='Y'||values[6][0]=='y')eq_range.mc=1;
+    if(values[7][0]=='Y'||values[7][0]=='y')eq_range.mc=1;
    else eq_range.mc=0;
    eq_range.col=atoi(values[5]);
    if(eq_range.col<=1||eq_range.col>(NEQ+1))eq_range.col=-1;

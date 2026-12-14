@@ -85,6 +85,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "auto_syms.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdarg.h>
@@ -1007,7 +1008,7 @@ int script_load(void)
       char tmp[512],*tk[8],*t;
       int nt=0,idx,k,kind=AG_TYPE,nn=1,lab=0,br=0,okparse=1;
       char sym[4]="";
-      static const char *types[]={"BP","EP","HB","LP","MX","PD","TR","UZ",NULL};
+      static const char *types[]={"BP","EP","HB","LP",CYCLE_FOLD_SYM,"MX","PD","TR","UZ",NULL};
       strncpy(tmp,arg,sizeof(tmp)-1);tmp[sizeof(tmp)-1]=0;
       for(t=strtok(tmp," \t");t!=NULL&&nt<8;t=strtok(NULL," \t"))tk[nt++]=t;
       for(k=0;k<nt;k++){char *q;for(q=tk[k];*q;q++)*q=(char)tolower((unsigned char)*q);}
@@ -1041,7 +1042,7 @@ int script_load(void)
           if(strlen(tk[1])==2&&strcmp(up,types[k])==0){strcpy(sym,types[k]);break;}
         }
         if(sym[0]==0){
-          load_error("%s:%d: unknown point type \"%s\" (use BP EP HB LP MX PD TR UZ, lab N, first or last)",script_name,line,tk[1]);
+          load_error("%s:%d: unknown point type \"%s\" (use BP EP HB LP %s MX PD TR UZ, lab N, first or last)",script_name,line,tk[1],CYCLE_FOLD_SYM);
           bad=1;continue;
         }
         kind=AG_TYPE;

@@ -7,6 +7,10 @@ int auto_thin(void);
 #include "autevd.h"
 #include "run_auto.h"
 #include "auto_nox.h"
+#include "auto_syms.h"
+void sptable_refresh_now(void);
+void sptable_grab_moved(void);
+void sptable_open(void);
 #include "auto_x11.h"
 #include <libgen.h>
 /* #include "f2c.h" */
@@ -206,6 +210,8 @@ extern unsigned int MyBackColor,MyForeColor,GrFore,GrBack;
 void auto_scroll_window();
 double atof();
 
+/* the bounds of the second parameter in a two-parameter run, 0 and 0 for none (autevd.c) */
+extern double AutoPar2Min,AutoPar2Max;
 double outperiod[20];
 integer UzrPar[20];
 int NAutoUzr;
@@ -900,9 +906,10 @@ void auto_num_par()
 {
   static char *n[]={"Ntst","Nmax","NPr","Ds","Dsmin","Ncol","EPSL",
 		    "Dsmax","Par Min","Par Max","Norm Min","Norm Max",
-                    "EPSU","EPSS","IAD","MXBF","IID","ITMX","ITNW","NWTN","IADS","SuppBP"};
+                    "EPSU","EPSS","IAD","MXBF","IID","ITMX","ITNW","NWTN","IADS","SuppBP",
+		    "Par2 Min","Par2 Max"};
   int status;
-  char values[22][MAX_LEN_SBOX];
+  char values[24][MAX_LEN_SBOX];
   sprintf(values[0],"%d",Auto.ntst);
   sprintf(values[1],"%d",Auto.nmx);
   sprintf(values[2],"%d",Auto.npr);
@@ -925,9 +932,11 @@ void auto_num_par()
   sprintf(values[19],"%d",aauto.nwtn);
   sprintf(values[20],"%d",aauto.iads);
   sprintf(values[21],"%d",SuppressBP); 
+  sprintf(values[22],"%g",AutoPar2Min);
+  sprintf(values[23],"%g",AutoPar2Max);
 
   
-  status=do_string_box(22,7,4,"AutoNum",n,values,25);
+  status=do_string_box(24,7,4,"AutoNum",n,values,25);
   if(status!=0){
     Auto.ntst=atoi(values[0]);
     Auto.nmx=atoi(values[1]);
@@ -947,6 +956,8 @@ void auto_num_par()
     aauto.mxbf=atoi(values[15]);
     aauto.iid=atoi(values[16]);
     aauto.itmx=atoi(values[17]);
+    AutoPar2Min=atof(values[22]);
+    AutoPar2Max=atof(values[23]);
     aauto.itnw=atoi(values[18]);
     aauto.nwtn=atoi(values[19]);
     aauto.iads=atoi(values[20]);
@@ -1382,6 +1393,19 @@ void codim2_cross_off(void)
   c2_cross_on=0;
 }
 
+/* take the lines away (the diagram is drawn again without them), or ask whether they are there */
+void codim2_hide_cross(void)
+{
+  if(!c2_cross_on)return;
+  c2_cross_on=0;
+  if(Auto.exist&&Auto.plot==P_P)redraw_diagram();
+}
+
+int codim2_cross_shown(void)
+{
+  return c2_cross_on;
+}
+
 void codim2_draw_cross(void)
 {
   if(!c2_cross_on||!Auto.exist||Auto.plot!=P_P)return;
@@ -1565,6 +1589,16 @@ void get_bif_sym(at,itp)
   }
 }
     
+/* The name of a stored point: get_bif_sym, with the fold of a periodic orbit told from the fold of an equilibrium (see auto_syms.h). */
+void get_diag_sym(at,itp,per)
+     char *at;
+     int itp;
+     double per;
+{
+  if(itp%10==5&&per>0.0)sprintf(at,"%s",CYCLE_FOLD_SYM);
+  else get_bif_sym(at,itp);
+}
+
 void info_header(flag2,icp1,icp2)
      int icp1,icp2,flag2;
 {
@@ -1631,7 +1665,7 @@ void traverse_out(d,ix,iy,dodraw)
   evr=d->evr;
   evi=d->evi;
  
-  get_bif_sym(symb,itp);
+  get_diag_sym(symb,itp,per);
  par1=par[icp1];
   if(icp2<NAutoPar)par2=par[icp2];  
     auto_xy_plot(&x,&y1,&y2,par1,par2,per,d->uhi,d->ulo,d->ubar,norm);
@@ -1643,6 +1677,7 @@ void traverse_out(d,ix,iy,dodraw)
     	XORCross(*ix,*iy);
   	plot_stab(evr,evi,NODE);
   	new_info(ibr,pt,symb,lab,par,norm,d->u0[Auto.var],per,flag2,icp1,icp2);
+  	sptable_grab_moved();     /* the table of labelled points follows the grab */
     }
     if(lab>0 && load_all_labeled_orbits>0)
       load_auto_orbitx(ibr,1,lab,per);
@@ -3179,13 +3214,17 @@ void auto_file()
 {
  
   static char *m[]={"Import orbit","Save diagram","Load diagram","Postscript","SVG",
-		    "Reset diagram","Clear grab","Write pts","All info","init Data","Toggle redraw","auto raNge","sElect 2par pt","draw laBled","lOad branch","codiM-2 table"};
-  static  char key[]="islpvrcwadtnebom";
+		    "Reset diagram","Clear grab","Write pts","All info","init Data","Toggle redraw","auto raNge","sElect 2par pt","draw laBled","lOad branch","codiM-2 table","Grab table"};
+  static  char key[]="islpvrcwadtnebomg";
   char ch;
-  ch=(char)auto_pop_up_list("File",m,key,16,16,0,10,10,afile_hint,
+  ch=(char)auto_pop_up_list("File",m,key,17,17,0,10,10,afile_hint,
 		       Auto.hinttxt);
   if(ch=='m'){
     codim2_open();
+    return;
+  }
+  if(ch=='g'){
+    sptable_open();
     return;
   }
   if(ch=='i'){
