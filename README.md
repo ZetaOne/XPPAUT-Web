@@ -180,6 +180,10 @@ Examples (pick the model, then File → Do script):
   the fold of the periodic orbits is CF (the folds of rest are LP), the Grab
   table lists every labelled point (click one to grab it), then the Hopf curve
   in (iapp, phi) stops at Par2 Min = 0.2 and Par2 Max = 0.6.
+- `hh-grabtable.ode` with `hh-grabtable.xps`: the same on the reduced
+  Hodgkin–Huxley neuron: the spiking orbits from the Hopf point (I = 8.82)
+  turn at a fold of cycles, CF at I = 6.36; the Grab table; then the Hopf
+  curve in (I, gk), stopped at Par2 Min = 30 and Par2 Max = 42.
 - `wc-codim2.xps` (with `wc.ode`): two-parameter Hopf and fold curves of
   the Wilson–Cowan model, then the codim-2 table: a Bautin point, a cusp
   and a Bogdanov–Takens point.
