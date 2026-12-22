@@ -8,9 +8,9 @@ MANDIR = /usr/local/man/man1
 # End Debian Edit
 #################################
 #
-VERSION=8.5
-MAJORVER=8.5
-MINORVER=2
+VERSION=8.6
+MAJORVER=8.6
+MINORVER=0
 
 ODES=ode/*.ode ode/*.ani canonical/*.* tstauto/*.ode
 DOC=xpp_doc.pdf xpp_sum.pdf install.pdf tree.pdf 

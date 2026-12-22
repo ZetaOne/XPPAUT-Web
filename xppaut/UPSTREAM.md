@@ -344,6 +344,43 @@ The three new files include `<stdlib.h>` instead of `stdfix.h`. New Xlib calls
 in `web/xlib/xlib.c`: `XMoveWindow`, `XGetWMNormalHints`, `XSetWMNormalHints`.
 `alleq.o codim2.o branchend.o` added to `web/objects.txt`.
 
+#### XPPAUT 8.6 (22 December)
+
+`xppsrc8.6.tgz` (SHA-256 f44b781d5fe1e549105164d3634fd646bd44666dc188aa5d08869fa38e885d44) with `xppaut_patches_readme.txt` and
+`xpp_doc.pdf` (December 22), in `bard-ermentrout-morestuff.zip`, merged
+three-way on the update of 15 December (archived as
+`xppsrc8.6-2026-12-22.tgz` and `bard-ermentrout-morestuff-2026-12-22.zip`).
+Six AUTO patches, all in the tarball. One conflict, in `kinescope.c`: our
+`<stdlib.h>` kept for Bard's `"stdfix.h"`, his new `do_expose` declaration
+moved below the X11 includes. `Makefile`: only trailing spaces; version
+8.6.0. `web/Makefile`: `MYSTR1=8.6`, `MYSTR2=0`.
+
+1. Hints and notes: a hint line in AUTO Numerics for the field under the
+   pointer; after each run a note says why it stopped and what to change
+   (AUTO window, third line of the panel and the hint line; and `AUTO: ...`
+   in the output); a progress line while it runs; `@ iad, mxbf, iid, itmx,
+   itnw, nwtn, iads, suppbp` (`autevd.c`, `autlib1.c`, `auto_nox.c`,
+   `auto_syms.h`, `auto_x11.c`, `load_eqn.c/.h`, `main.c`, `pop_list.c/.h`).
+2. Both dirs: last field of Numerics, `@ bothdir=1`: a run that starts a
+   branch is also made the other way (`auto_nox.c`, `load_eqn.c/.h`, `main.c`).
+3. Hints on/off button in Numerics, `@ dialoghints=0` (`pop_list.c/.h`,
+   `load_eqn.c/.h`, `main.c`).
+4. Script lines: `auto open, steady, periodic, twopar, xaxis, yaxis`;
+   `auto goto par=value`, `auto goto br N pt M` (`xpp_script.c`,
+   `auto_nox.c/.h`, `auto_x11.c`).
+5. AUTO Axes: Last 1 par, Last 2 par and Fit repaired (`auto_nox.c`,
+   `auto_x11.c`, `diagram.c`).
+6. A diagram saved in a parameter other than the first reloads in it
+   (`auto_nox.c`).
+- `kinescope.c`: playback reads events through `xpp_next_event` (a script's
+  Esc reaches it) and redraws on Expose.
+
+Seen in the desktop build too (not changed here): the third line of the
+AUTO information panel is drawn at the bottom edge of a panel 3 lines high,
+so descenders are cut, and `auto_show_end` clears from `2*DCURYs+5`, below
+the top of the letters, so with Both dirs the second note is printed over
+the tops of the first.
+
 #### Update of 15 December
 
 `xppsrc8.5.tgz` (SHA-256 8fe0c17c91a6251c4ea4d3523b0bdfd7616ddfd194405db5051e22e50feae510), merged three-way on the update of

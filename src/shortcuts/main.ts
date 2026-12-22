@@ -63,7 +63,7 @@ const keyName = (k: string) => (mac && MAC_NAMES[k]) || NAMES[k] || k
 const WORDS: Record<string, string> = {
   'i p': 'period limit cycle orbit peak one period phase',
   'auto:f g': 'labelled points special points list table window click grab',
-  'auto:n': 'numerics par2 bounds min max ntst nmax ds',
+  'auto:n': 'numerics par2 bounds min max ntst nmax ds both dirs directions hints',
   'u a i': 'isostable floquet',
   'g f k k': 'legend labels names frozen',
   'i g': 'run solve simulate trajectory go',

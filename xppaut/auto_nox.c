@@ -8,6 +8,8 @@ int auto_thin(void);
 #include "run_auto.h"
 #include "auto_nox.h"
 #include "auto_syms.h"
+void auto_report_end(const char *dir);
+void auto_show_end(const char *what,const char *tryit);
 void sptable_refresh_now(void);
 void sptable_grab_moved(void);
 void sptable_open(void);
@@ -170,7 +172,11 @@ int FP_color=25;
 int HO_color=29;
 
 int RestartLabel=0;
+/* 1: a run that starts a branch is made in both directions (see do_auto) */
+int AutoBothDir=0;
 int auto_ntst=15,auto_nmx=200,auto_npr=50,auto_ncol=4;
+/* the AUTO constants that only the second half of the Numerics dialog has; the defaults, and what the @ options set (IAD=, MXBF=, ...) */
+int auto_iad=3,auto_mxbf=5,auto_iid=2,auto_itmx=8,auto_itnw=7,auto_nwtn=3,auto_iads=1;
 double auto_ds=.02,  auto_dsmax=.5,  auto_dsmin=.001;
 double auto_rl0=0.0,auto_rl1=2,auto_a0=0.0,auto_a1=1000.;
 double  auto_xmax=2.5,  auto_xmin=-.5,auto_ymax=3.0,auto_ymin=-3.0;
@@ -688,7 +694,300 @@ static void restore_auto_params(int n,const double *saved)
   plintf("AUTO ended with a parameter outside its range or not finite: parameters restored to their values before the run\n");
 }
 
+
+
+/* ---------------------------------------------------------------------------------------------------------------------------------------------------
+   The script verbs  auto open | steady | periodic | twopar | xaxis | yaxis   (xpp_script.c has the grammar).  They set what the dialogs of the AUTO window
+   set and call what the menus call, but without asking a question, and with the answers in the arguments.  The parameter names are those that the
+   Parameter button gives AUTO.
+   --------------------------------------------------------------------------------------------------------------------------------------------------- */
+int auto_par_slot(const char *name);
+void auto_fit_y_padded(void);
+int auto_goto_near(const char *par,double val,int branch,char *err,int errsize);
+int auto_goto_brpt(int br,int pt,char *err,int errsize);
+
+/* 1: after a run that a verb started, the vertical axis is fitted to the diagram (set to 0 by auto yaxis with a range) */
+int AutoYFit=1;
+
+int auto_verb_open(char *err,int len)
+{
+  if(Auto.exist==0)do_auto_win();
+  if(Auto.exist==0){snprintf(err,len,"the AUTO window could not be opened");return 1;}
+  return 0;
+}
+
+/* auto steady <parameter> <min> <max> [ds V] [append]: a new steady-state diagram, continued in that parameter between the two values */
+int auto_verb_steady(const char *par,double lo,double hi,int haveds,double ds,int append,char *err,int len)
+{
+  int slot;
+  if(auto_verb_open(err,len))return 1;
+  if(METHOD==DISCRETE){snprintf(err,len,"this is for differential equations; use the menus for a map");return 1;}
+  if(!(hi>lo)){snprintf(err,len,"the maximum (%g) must be larger than the minimum (%g)",hi,lo);return 1;}
+  slot=auto_par_slot(par);
+  if(slot<0){snprintf(err,len,"%s is not one of AUTO's parameters (see the Parameter button)",par);return 1;}
+  if(!append&&NBifs>1)yes_reset_auto();     /* a new diagram, without asking */
+  Auto.icp1=slot;
+  Auto.rl0=lo;
+  Auto.rl1=hi;
+  Auto.xmin=lo;
+  Auto.xmax=hi;
+  if(Auto.plot==4)Auto.plot=2;             /* a diagram in one parameter */
+  if(haveds)Auto.ds=ds;
+  auto_view_changed();
+  draw_bif_axes();
+  NewPeriodFlag=0;
+  TypeOfCalc=EQ1;
+  Auto.ips=1;
+  Auto.irs=0;
+  Auto.itp=0;
+  Auto.ilp=1;
+  Auto.isw=1;
+  Auto.isp=1;
+  if(SuppressBP==1)Auto.isp=0;
+  Auto.nfpar=1;
+  AutoTwoParam=0;
+  do_auto(NO_OPEN_3,append?APPEND:OVERWRITE,Auto.itp);
+  if(AutoYFit)auto_fit_y_padded();
+  return 0;
+}
+
+/* auto periodic <Hopf point> [ds V]: the periodic orbits that start at the Hopf point that has just been grabbed (auto goto) */
+int auto_verb_periodic(int haveds,double ds,char *err,int len)
+{
+  int t1,t2;
+  if(Auto.exist==0||grabpt.flag==0||grabpt.lab==0){snprintf(err,len,"there is no grabbed point to start from");return 1;}
+  t1=abs(grabpt.itp)%10;
+  t2=abs(grabpt.itp)/10;
+  if(!(t1==3||t2==3)){snprintf(err,len,"the grabbed point is not a Hopf point (HB)");return 1;}
+  if(haveds)Auto.ds=ds;
+  auto_new_per();
+  if(AutoYFit)auto_fit_y_padded();
+  return 0;
+}
+
+/* auto twopar <point> <second parameter> [ymin ymax] [ds V]: the curve in two parameters through the grabbed point (a fold, Hopf point, period
+   doubling or torus point), as the Run button chooses it; the vertical axis is the second parameter */
+int auto_verb_twopar(const char *par2,int haveY,double y0,double y1,int haveds,double ds,char *err,int len)
+{
+  int slot,t1,t2;
+  if(Auto.exist==0||grabpt.flag==0||grabpt.lab==0){snprintf(err,len,"there is no grabbed point to start from");return 1;}
+  slot=auto_par_slot(par2);
+  if(slot<0){snprintf(err,len,"%s is not one of AUTO's parameters (see the Parameter button)",par2);return 1;}
+  if(slot==Auto.icp1){snprintf(err,len,"the second parameter must not be the first one (%s)",par2);return 1;}
+  t1=abs(grabpt.itp)%10;
+  t2=abs(grabpt.itp)/10;
+  if(!(t1==2||t2==2||t1==3||t2==3||t1==5||t2==5||t1==7||t2==7||t1==8||t2==8)){
+    snprintf(err,len,"a curve in two parameters starts at a fold, Hopf, period-doubling or torus point; the grabbed point is none of these");
+    return 1;
+  }
+  Auto.icp2=slot;
+  Auto.plot=4;                               /* Two par */
+  if(haveY){
+    if(!(y1>y0)){snprintf(err,len,"the maximum (%g) must be larger than the minimum (%g)",y1,y0);return 1;}
+    Auto.ymin=y0;Auto.ymax=y1;AutoYFit=0;
+  }
+  else AutoYFit=1;
+  if(haveds)Auto.ds=ds;
+  auto_view_changed();
+  draw_bif_axes();
+  if(t1==3||t2==3){auto_2p_hopf();}
+  else if(t1==7||t2==7){auto_twopar_double();}
+  else if(t1==8||t2==8){auto_torus();}
+  else if(t1==2||t2==2){Auto.ips=1;auto_2p_limit(Auto.ips);}
+  else {if(Auto.ips!=4)Auto.ips=2;auto_2p_limit(Auto.ips);}
+  if(AutoYFit)auto_fit_y_padded();
+  return 0;
+}
+
+int auto_verb_xaxis(double lo,double hi,char *err,int len)
+{
+  if(auto_verb_open(err,len))return 1;
+  if(!(hi>lo)){snprintf(err,len,"the maximum (%g) must be larger than the minimum (%g)",hi,lo);return 1;}
+  Auto.xmin=lo;
+  Auto.xmax=hi;
+  auto_view_changed();
+  draw_bif_axes();
+  redraw_diagram();
+  return 0;
+}
+
+/* auto yaxis <var | hi var | mean var | norm | period | freq> [ymin ymax]: kind 0 is the maximum and minimum of a variable, 1 the maximum, 2 the average,
+   3 the norm, 4 the period, 5 the frequency; with no range the axis is fitted to the diagram (now, if there is one, and after each run of a verb) */
+int auto_verb_yaxis(int kind,const char *var,int haveY,double y0,double y1,char *err,int len)
+{
+  static const int plots[6]={2,0,11,1,3,10};
+  int i;
+  if(auto_verb_open(err,len))return 1;
+  if(kind<0||kind>5){snprintf(err,len,"unknown kind of vertical axis");return 1;}
+  if(kind<=2){
+    find_variable((char *)var,&i);
+    if(i<=0){snprintf(err,len,"%s is not a variable",var);return 1;}
+    Auto.var=i-1;
+  }
+  if(haveY&&!(y1>y0)){snprintf(err,len,"the maximum (%g) must be larger than the minimum (%g)",y1,y0);return 1;}
+  Auto.plot=plots[kind];
+  if(haveY){Auto.ymin=y0;Auto.ymax=y1;AutoYFit=0;}
+  else AutoYFit=1;
+  auto_view_changed();
+  draw_bif_axes();
+  if(AutoYFit)auto_fit_y_padded();      /* saves the fitted window */
+  else redraw_diagram();
+  return 0;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------------------------------------
+   The note at the end of a run: what ended it, and what to change if that was not what you wanted.  The core records the reason (AutoEndKind,
+   see auto_syms.h).  The note is printed in the terminal, and shown in the third line of the information panel under the diagram and in the hint
+   line below it, where the progress of the run was; it is not an error box, because the end of a run is not an error, and a message box would stop a
+   script (script_message).
+   --------------------------------------------------------------------------------------------------------------------------------------------------- */
+void auto_report_end(dir)
+     const char *dir;
+{
+  char what[300],tryit[300],pn[16]="the parameter",p2[16]="the second parameter";
+  int ips=Auto.ips,first=(AutoEndStep<=2);
+  if(AutoEndKind==AEND_NONE)return;
+  if(Auto.icp1>=0&&Auto.icp1<NAutoPar)snprintf(pn,sizeof(pn),"%s",upar_names[AutoPar[Auto.icp1]]);
+  if(Auto.icp2>=0&&Auto.icp2<NAutoPar)snprintf(p2,sizeof(p2),"%s",upar_names[AutoPar[Auto.icp2]]);
+  what[0]=tryit[0]=0;
+  switch(AutoEndKind){
+  case AEND_NMAX:
+    snprintf(what,sizeof(what),"Ended after %d steps: Nmax (%d) reached",AutoEndStep,Auto.nmx);
+    snprintf(tryit,sizeof(tryit),"Raise Nmax in Numerics, or Run again from the last point.");
+    break;
+  case AEND_PAR:
+    snprintf(what,sizeof(what),"Ended: %s=%.6g left [Par Min, Par Max]=[%g, %g]",pn,AutoEndVal,Auto.rl0,Auto.rl1);
+    snprintf(tryit,sizeof(tryit),"Change Par Min/Par Max in Numerics to go further.");
+    break;
+  case AEND_NORM:
+    snprintf(what,sizeof(what),"Ended: L2 norm %.4g left [Norm Min, Norm Max]=[%g, %g]",AutoEndVal,Auto.a0,Auto.a1);
+    snprintf(tryit,sizeof(tryit),"Change Norm Min/Norm Max in Numerics to go further.");
+    break;
+  case AEND_ABORT:
+    snprintf(what,sizeof(what),"Ended by ABORT or Esc at step %d",AutoEndStep);
+    snprintf(tryit,sizeof(tryit),"Run again from the last point to continue.");
+    break;
+  case AEND_LOOP:
+    snprintf(what,sizeof(what),"Ended: the branch has closed on itself (step %d)",AutoEndStep);
+    snprintf(tryit,sizeof(tryit),"That is the whole branch: there is nothing further to follow.");
+    break;
+  case AEND_UZ:
+    if(AutoTwoParam!=0&&AutoPar2Max>AutoPar2Min){
+      snprintf(what,sizeof(what),"Ended: %s reached its bound [Par2 Min, Par2 Max]=[%g, %g]",p2,AutoPar2Min,AutoPar2Max);
+      snprintf(tryit,sizeof(tryit),"Change Par2 Min/Par2 Max in Numerics to go further.");
+    }
+    else {
+      snprintf(what,sizeof(what),"Ended at a user-defined stop value (step %d)",AutoEndStep);
+      snprintf(tryit,sizeof(tryit),"The stop values are those of Usr period and Par2 Min/Max.");
+    }
+    break;
+  case AEND_FAIL:
+    if(first&&AutoStartIrs==0){          /* a new start, from the present state of the model */
+      snprintf(what,sizeof(what),"Newton failed at the first step, from the starting point");
+      if(ips==1)snprintf(tryit,sizeof(tryit),"Is it an equilibrium? Find one first (Sing pts, Go), or Grab a point.");
+      else if(ips==2)snprintf(tryit,sizeof(tryit),"A limit cycle is needed: integrate until the orbit is one, then Run.");
+      else snprintf(tryit,sizeof(tryit),"Check the starting orbit; raise Ntst and Ncol.");
+    }
+    else if(first){                     /* a restart from a grabbed point */
+      snprintf(what,sizeof(what),"Newton failed at the first step from the grabbed point");
+      if(AutoTwoParam!=0)snprintf(tryit,sizeof(tryit),"Lower Ds and Dsmax; the point may be too close to a codim-2 point.");
+      else if(ips==1)snprintf(tryit,sizeof(tryit),"Lower Ds and Dsmax, or raise ITNW.");
+      else snprintf(tryit,sizeof(tryit),"Raise Ntst, and lower Ds and Dsmax: the mesh or step is too coarse.");
+    }
+    else if(AutoFailKind==2){
+      snprintf(what,sizeof(what),"Newton failed at step %d with a fixed step (IADS=0)",AutoEndStep);
+      snprintf(tryit,sizeof(tryit),"Set IADS=1 so that AUTO may shorten the step, or lower Ds.");
+    }
+    else if(AutoFailKind==3){
+      snprintf(what,sizeof(what),"Newton failed at step %d while switching branches",AutoEndStep);
+      snprintf(tryit,sizeof(tryit),"Lower Ds or Dsmax and try the switch again.");
+    }
+    else {
+      snprintf(what,sizeof(what),"Newton failed at step %d even at the smallest step (Dsmin=%g)",AutoEndStep,Auto.dsmin);
+      if(AutoTwoParam!=0)snprintf(tryit,sizeof(tryit),"Lower Dsmin and Dsmax; the curve may leave the region where it exists.");
+      else if(ips==1)snprintf(tryit,sizeof(tryit),"Lower Dsmin and Dsmax or raise ITNW; the solution may stop existing here.");
+      else if(ips==2)snprintf(tryit,sizeof(tryit),"Lower Dsmin and Dsmax, raise Ntst; the orbit may be near a homoclinic.");
+      else snprintf(tryit,sizeof(tryit),"Lower Dsmin and Dsmax, raise Ntst and Ncol; check the starting orbit.");
+    }
+    break;
+  }
+  if(what[0]==0)return;
+  printf("AUTO: %s%s.  %s\n",dir,what,tryit);
+  fflush(stdout);
+  {
+    char w1[320];
+    snprintf(w1,sizeof(w1),"%s%s",dir,what);
+    auto_show_end(w1,tryit);       /* in the AUTO window, if it is there (auto_x11.c) */
+  }
+}
+
+static void do_auto_one(int iold,int isave,int itp);
+
+/* Should the run that has just ended be made again the other way?  Only if the person asked for it (the Numerics field Both dirs, or @ bothdir=1), it
+   was not stopped by hand, AUTO did run and could start, and the other direction is new:
+     - a new start (from the present state of the model): yes;
+     - a curve in two parameters (of folds, Hopf points, ...) started from a special point that was grabbed: yes, a curve goes both ways from a point;
+     - a switch of branch at a branch point: yes, the new branch goes both ways;
+     - anything else that restarts from a grabbed point: no.  From a Hopf point the orbits on the other side are the same cycles shifted by half a
+       period, and from other points of a branch of one parameter the other direction only goes back over the branch that is there already. */
+static int auto_both_dirs_wanted(void)
+{
+  int t;
+  if(!AutoBothDir||AutoAbortFlag)return 0;
+  if(AutoEndKind==AEND_NONE)return 0;
+  if(AutoEndKind==AEND_FAIL&&AutoEndStep<=2)return 0;
+  if(AutoStartIrs==0)return 1;
+  t=abs(grabpt.itp)%10;
+  if(AutoTwoParam!=0)return (t>=1&&t<=8);
+  if(Auto.isw==-1)return (t==1||t==6);
+  return 0;
+}
+
 void do_auto(iold,isave,itp)
+     int iold,isave;
+     int itp;
+{
+  static int depth=0;      /* do_auto calls itself for a restart: only the outermost call reports, and makes the other direction */
+  static double psave[8];  /* the parameters of the model before the run, for the second direction */
+  static int npsave=0;
+  char dir[40];
+  if(depth==0){
+    int ip;
+    AutoEndKind=AEND_NONE;AutoFailKind=0;AutoAbortFlag=0;AutoProgOn=0;
+    AutoStartIrs=Auto.irs;
+    npsave=(NAutoPar>8)?8:NAutoPar;
+    for(ip=0;ip<npsave;ip++)psave[ip]=constants[Auto_index_to_array[ip]];
+  }
+  depth++;
+  do_auto_one(iold,isave,itp);
+  depth--;
+  if(depth==0){
+    AutoProgOn=0;
+    if(auto_both_dirs_wanted()){
+      double ds=Auto.ds;
+      snprintf(dir,sizeof(dir),"[Ds=%g] ",ds);
+      auto_report_end(dir);                 /* the first direction */
+      AutoEndKind=AEND_NONE;AutoFailKind=0;
+      {   /* a run leaves the model at its last point: the other direction starts from where the first one did */
+        int ip;
+        for(ip=0;ip<npsave;ip++)constants[Auto_index_to_array[ip]]=psave[ip];
+        evaluate_derived();
+        redo_all_fun_tables();
+      }
+      Auto.ds=-ds;
+      depth++;
+      do_auto_one(iold,APPEND,itp);         /* the other one, from the same start, added to the diagram */
+      depth--;
+      Auto.ds=ds;
+      snprintf(dir,sizeof(dir),"[Ds=%g] ",-ds);
+      AutoProgOn=0;
+      auto_report_end(dir);
+    }
+    else auto_report_end("");
+  }
+}
+
+static void do_auto_one(iold,isave,itp)
      int iold,isave;
      int itp;
 {
@@ -902,14 +1201,43 @@ void auto_params()
   }
 }
 
+/* One line of explanation for each field of the Numerics dialog (in the order of its names), shown under the fields as the pointer goes over them. */
+static char *auto_num_hints[]={
+ /* Ntst     */ "Mesh intervals for periodic orbits and BVPs. Raise it if an orbit comes out rough or Newton fails.",
+ /* Nmax     */ "Most steps along a branch. If a run ends at Nmax, raise it, or Run again from the last point.",
+ /* NPr      */ "A point is printed and labelled every NPr steps. Labelled points are the ones you can Grab.",
+ /* Ds       */ "First step size. Its SIGN is the direction: negative decreases the parameter. AUTO adapts it later.",
+ /* Dsmin    */ "Smallest step AUTO may take. If Newton fails even at this step the run stops (type MX).",
+ /* Ncol     */ "Collocation points per mesh interval, for orbits and BVPs (2 to 7). 4 is usually right.",
+ /* EPSL     */ "Newton convergence tolerance for the parameters (smaller is stricter).",
+ /* Dsmax    */ "Largest step. Lower it if AUTO jumps to another branch, misses a fold or skips a stretch.",
+ /* Par Min  */ "The run stops when the first parameter goes below this. Lower it to follow the branch further.",
+ /* Par Max  */ "The run stops when the first parameter goes above this. Raise it to follow the branch further.",
+ /* Norm Min */ "The run stops if the L2 norm of the solution falls below this.",
+ /* Norm Max */ "The run stops if the L2 norm exceeds this: a way to stop an orbit that is only getting longer.",
+ /* EPSU     */ "Newton convergence tolerance for the solution (smaller is stricter).",
+ /* EPSS     */ "Tolerance for locating special points (folds, Hopf points, branch points).",
+ /* IAD      */ "Adapt the mesh of an orbit to the solution every IAD steps (0: never).",
+ /* MXBF     */ "Most branch points that AUTO treats along a branch; later ones are only noted.",
+ /* IID      */ "Amount of diagnostic output in the terminal: 0 none, 2 normal, 4 a lot.",
+ /* ITMX     */ "Most iterations used to locate a special point accurately.",
+ /* ITNW     */ "Most Newton iterations per step. Raise it if you see No convergence while the step is still large.",
+ /* NWTN     */ "Newton iterations after which the Jacobian is no longer recomputed (smaller: faster; larger: more robust).",
+ /* IADS     */ "Adapt the step size every IADS steps. 0 keeps the step Ds fixed, and the run stops at the first Newton failure.",
+ /* SuppBP   */ "1: do not look for branch points.",
+ /* Par2 Min */ "Second parameter of a two-parameter run: the run stops when it goes below this. Both 0: no bound.",
+ /* Par2 Max */ "Second parameter of a two-parameter run: the run stops when it goes above this. Both 0: no bound.",
+ /* Both dirs*/ "1: a run that starts a branch (a new start, or from a special point) is also made the other way, Ds with its sign changed."
+};
+
 void auto_num_par()
 {
   static char *n[]={"Ntst","Nmax","NPr","Ds","Dsmin","Ncol","EPSL",
 		    "Dsmax","Par Min","Par Max","Norm Min","Norm Max",
                     "EPSU","EPSS","IAD","MXBF","IID","ITMX","ITNW","NWTN","IADS","SuppBP",
-		    "Par2 Min","Par2 Max"};
+		    "Par2 Min","Par2 Max","Both dirs"};
   int status;
-  char values[24][MAX_LEN_SBOX];
+  char values[25][MAX_LEN_SBOX];
   sprintf(values[0],"%d",Auto.ntst);
   sprintf(values[1],"%d",Auto.nmx);
   sprintf(values[2],"%d",Auto.npr);
@@ -934,9 +1262,12 @@ void auto_num_par()
   sprintf(values[21],"%d",SuppressBP); 
   sprintf(values[22],"%g",AutoPar2Min);
   sprintf(values[23],"%g",AutoPar2Max);
+  sprintf(values[24],"%d",AutoBothDir);
 
   
-  status=do_string_box(24,7,4,"AutoNum",n,values,25);
+  sbox_hints=auto_num_hints;
+  status=do_string_box(25,7,4,"AutoNum",n,values,25);
+  sbox_hints=NULL;
   if(status!=0){
     Auto.ntst=atoi(values[0]);
     Auto.nmx=atoi(values[1]);
@@ -958,6 +1289,7 @@ void auto_num_par()
     aauto.itmx=atoi(values[17]);
     AutoPar2Min=atof(values[22]);
     AutoPar2Max=atof(values[23]);
+    AutoBothDir=(atoi(values[24])!=0);
     aauto.itnw=atoi(values[18]);
     aauto.nwtn=atoi(values[19]);
     aauto.iads=atoi(values[20]);
@@ -998,6 +1330,7 @@ void auto_plot_par()
   if(ch==key[5]){
     if(auto_rubber(&ii1,&ji1,&ii2,&ji2,RUBBOX)!=0){
       auto_zoom_in(ii1,ji1,ii2,ji2);
+      auto_view_changed();
       redraw_diagram();
     }
     return;
@@ -1006,36 +1339,47 @@ void auto_plot_par()
   if(ch==key[6]){
     if(auto_rubber(&ii1,&ji1,&ii2,&ji2,RUBBOX)!=0){
       auto_zoom_out(ii1,ji1,ii2,ji2);
-     
+      auto_view_changed();
       redraw_diagram();
     }
     return;
   }
 
-  if(ch==key[7]){
+  if(ch==key[7]){        /* Last 1 par */
     load_last_plot(1);
-    draw_bif_axes();
+    if(auto_count_drawn()==0)auto_view_from_diagram(0);    /* the saved window shows none of the curves: take it from the diagram */
+    redraw_diagram();                                      /* the curves too, not only the axes */
     return;
   }
 
-  if(ch==key[8]){
-    load_last_plot(2);
-    draw_bif_axes();
+  if(ch==key[8]){        /* Last 2 par */
+    if(Old2p.set)load_last_plot(2);
+    if(!Old2p.set||auto_count_drawn()==0){
+      if(!auto_view_from_diagram(1)){
+        auto_show_end("There is no curve in two parameters in the diagram yet","Run a two-parameter curve from a fold or Hopf point first.");
+        return;
+      }
+      keep_last_plot(2);
+    }
+    redraw_diagram();
     return;
   }
 
   if(ch==key[9]){
     auto_fit();
+    auto_view_changed();
     redraw_diagram();
     return;
   }
   if(ch==key[12]){
     auto_default();
+    auto_view_changed();
     redraw_diagram();
     return;
   }
   if(ch==key[13]){
     auto_scroll_window();
+    auto_view_changed();
     redraw_diagram();
     /* printf("I am done scrolling!!"); */
     return;
@@ -1098,10 +1442,24 @@ void auto_default()
 
 
 
+/* a window of no width or height (a flat curve) cannot be drawn: widen it by 0.1*max(|value|,1) on each side */
+static void auto_unflat(double *lo,double *hi)
+{
+  double big=(fabs(*lo)>fabs(*hi))?fabs(*lo):fabs(*hi),c,pad;
+  if(big<1.0)big=1.0;
+  if(*hi-*lo>1.e-9*big)return;
+  c=0.5*(*lo+*hi);
+  pad=0.1*((fabs(c)>1.0)?fabs(c):1.0);
+  *lo=c-pad;
+  *hi=c+pad;
+}
+
 void auto_fit()
 {
   double xlo=Auto.xmin,xhi=Auto.xmax,ylo=Auto.ymin,yhi=Auto.ymax;
-  bound_diagram(&xlo,&xhi,&ylo,&yhi);
+  bound_diagram(&xlo,&xhi,&ylo,&yhi);     /* of the points that are drawn; unchanged if there are none */
+  auto_unflat(&xlo,&xhi);
+  auto_unflat(&ylo,&yhi);
   Auto.xmin=xlo;
   Auto.xmax=xhi;
   Auto.ymin=ylo;
@@ -1589,13 +1947,15 @@ void get_bif_sym(at,itp)
   }
 }
     
-/* The name of a stored point: get_bif_sym, with the fold of a periodic orbit told from the fold of an equilibrium (see auto_syms.h). */
-void get_diag_sym(at,itp,per)
+/* The name of a stored point: get_bif_sym, with the fold of a periodic orbit told from the fold of an equilibrium (see auto_syms.h).  AUTO gives
+   the branches of periodic orbits of a one-parameter continuation a negative branch number (stplbv: ibrs=-ibr when ips==2 and isw is not 2) and every
+   other kind of problem a positive one, so that is what tells a fold of cycles from the fold of a boundary-value problem of another kind, such as a
+   homoclinic orbit, whose period slot holds its truncation time. */
+void get_diag_sym(at,itp,ibr)
      char *at;
-     int itp;
-     double per;
+     int itp,ibr;
 {
-  if(itp%10==5&&per>0.0)sprintf(at,"%s",CYCLE_FOLD_SYM);
+  if(itp%10==5&&ibr<0)sprintf(at,"%s",CYCLE_FOLD_SYM);
   else get_bif_sym(at,itp);
 }
 
@@ -1665,7 +2025,7 @@ void traverse_out(d,ix,iy,dodraw)
   evr=d->evr;
   evi=d->evi;
  
-  get_diag_sym(symb,itp,per);
+  get_diag_sym(symb,itp,ibr);
  par1=par[icp1];
   if(icp2<NAutoPar)par2=par[icp2];  
     auto_xy_plot(&x,&y1,&y2,par1,par2,per,d->uhi,d->ulo,d->ubar,norm);
@@ -1741,6 +2101,7 @@ void keep_last_plot(flg)
     Old1p.icp2=Auto.icp2;
     Old1p.plot=Auto.plot;
     Old1p.var=Auto.var;
+    Old1p.set=1;
   }
   if(flg==2){
     Old2p.xmin=Auto.xmin;
@@ -1751,7 +2112,14 @@ void keep_last_plot(flg)
     Old2p.icp2=Auto.icp2;
     Old2p.plot=P_P;
     Old2p.var=Auto.var;
+    Old2p.set=1;
   }
+}
+
+/* The window of the view that is showing was changed (by Fit, zoom, scroll, Default, the dialog or a script line): keep it for Last 1 par / Last 2 par. */
+void auto_view_changed(void)
+{
+  keep_last_plot(Auto.plot==P_P?2:1);
 }
 
 void init_auto_win()
@@ -1828,13 +2196,14 @@ void init_auto_win()
   Auto.icp5=1;
   keep_last_plot(1);
   keep_last_plot(2);
-  aauto.iad=3;
-  aauto.mxbf=5;
-  aauto.iid=2;
-  aauto.itmx=8;
-  aauto.itnw=7;
-  aauto.nwtn=3;
-  aauto.iads=1;
+  Old2p.set=0;      /* nothing has been chosen for the two-parameter view yet: Last 2 par takes it from the diagram */
+  aauto.iad=auto_iad;
+  aauto.mxbf=auto_mxbf;
+  aauto.iid=auto_iid;
+  aauto.itmx=auto_itmx;
+  aauto.itnw=auto_itnw;
+  aauto.nwtn=auto_nwtn;
+  aauto.iads=auto_iads;
   xAuto.nunstab=1;
   xAuto.nstab=NODE-1;
 }
@@ -3123,6 +3492,21 @@ int noinfo(s)  /* get rid of any blank lines  */
 /* A saved diagram does not say which two parameters its two-parameter plot used, but every point of a
    two-parameter curve records them (icp1, icp2) in its own entry.  So nothing has to be added to the file, which
    other programs also read.  Use those of the last such point, that is, of the latest run. */
+/* The same for a view of one parameter.  The file keeps the window, the variable and the type of plot, but not the main parameter; each point has it
+   (icp1).  If the diagram that was loaded would not show a single point with the main parameter that is set now (it was computed in another one),
+   take the main parameter of the latest point of one parameter. */
+static void infer_one_par_axis(void)
+{
+  DIAGRAM *d=bifd,*last=NULL;
+  if(Auto.plot==P_P||bifd==NULL)return;
+  if(auto_count_drawn()>0)return;
+  while(d!=NULL){
+    if(d->flag2==0&&d->nfpar==1)last=d;
+    d=d->next;
+  }
+  if(last!=NULL)Auto.icp1=last->icp1;
+}
+
 static void infer_two_par_axes(void)
 {
   DIAGRAM *d=bifd,*last=NULL;
@@ -3169,6 +3553,7 @@ void load_auto()
   make_q_file(fp);
   fclose(fp);
   infer_two_par_axes();
+  infer_one_par_axis();
   classify_cycle_ends();
   if(Auto.exist)redraw_diagram();
 }

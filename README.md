@@ -35,8 +35,9 @@ Last). Click a preview to play the full 2-minute video.*
 
 ## Features
 
-- **The real XPPAUT 8.5**: its C code compiled to WebAssembly. Windows match the
+- **The real XPPAUT 8.6**: its C code compiled to WebAssembly. Windows match the
   desktop version pixel for pixel. See what is new in
+  [8.6](#new-in-xppaut-86-auto-both-ways-hints-and-script-lines),
   [8.5](#new-in-xppaut-85-sliders-all-equilibria-codim-2-points),
   [8.4](#new-in-xppaut-84-scripting), [8.2](#new-in-xppaut-82)
   and [8.1](#new-in-xppaut-81).
@@ -94,6 +95,36 @@ Last). Click a preview to play the full 2-minute video.*
   output**, **built-in help**, and **ten colour themes**.
 - **Fast and private**: about 0.5 MB, near-native speed, and nothing leaves
   your browser.
+
+## New in XPPAUT 8.6: AUTO both ways, hints and script lines
+
+Bard Ermentrout's XPPAUT 8.6 (22 December 2026). The example is first in the
+Model list, under **New in XPPAUT 8.6**.
+
+- **Both dirs.** The last field of AUTO's Numerics (or `@ bothdir=1`): a run
+  that starts a branch is also made the other way, so one Run gives the whole
+  branch. Each direction has its own bounds and its own note.
+- **Hints.** AUTO's Numerics has a line that explains the field under the
+  pointer and when to change it; the **Hints on/off** button beside OK and
+  Cancel turns it off (`@ dialoghints=0` starts it off).
+- **Why did it stop?** After every run the AUTO window says why it ended
+  (Nmax, Par Min/Max, Norm Min/Max, Par2 Min/Max, Newton failed, branch
+  closed, ...) and what to change; the same lines start with `AUTO:` in XPP's
+  output. A progress line shows the step, the parameter and the norm.
+- **AUTO from a script, without questions.** `auto open`, `auto steady par
+  min max`, `auto periodic HB 1`, `auto twopar LP 1 par2`, `auto xaxis`,
+  `auto yaxis hi v`; `auto goto iapp=0.08` (the labelled point nearest to
+  that value) and `auto goto br 1 pt 25`.
+- **More options** in the .ode file for AUTO Numerics: `iad, mxbf, iid, itmx,
+  itnw, nwtn, iads, suppbp`.
+- **Repairs.** AUTO Axes → Last 1 par, Last 2 par and Fit work again (and Fit
+  counts only the points that are drawn); a diagram saved in a parameter that
+  is not the first reloads in that parameter.
+
+Example: `lecar.ode` with `lecar-verbs.xps`: the whole S-shaped curve of rest
+states from one command (Both dirs), the spiking orbits from the Hopf point
+with their fold CF, then the fold curve in (iapp, v1) both ways, through a
+cusp (CP) and a Bogdanov–Takens point (BT), stopped by Par2 Min/Max.
 
 ## New in XPPAUT 8.5: sliders, all equilibria, codim-2 points
 
