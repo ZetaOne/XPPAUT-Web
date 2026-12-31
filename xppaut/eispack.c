@@ -7436,7 +7436,7 @@ int get_qp(double *a1,int n, double *qr,double *qi, double *pr, double *pi)
 {
   double *at,*a,*z,*wr,*wi,*fv1;
   int i,j,k,kt;
-  integer *iv1,ier; /* XPPAUT-Web: was int; rg() takes integer (long) */
+  integer *iv1,ier;     /* the types that rg takes (integer is long int) */
   double eps=1e-8;
   at=(double *)malloc(n*n*sizeof(double));
     a=(double *)malloc(n*n*sizeof(double));
@@ -7483,7 +7483,7 @@ int get_qp(double *a1,int n, double *qr,double *qi, double *pr, double *pi)
   free(fv1);
   free(iv1);
   free(wi);
-   return(ier);
+   return((int)ier);
 
 }
 

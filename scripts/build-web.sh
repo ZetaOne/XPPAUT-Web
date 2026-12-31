@@ -10,7 +10,8 @@ mkdir -p "$root/public/wasm" "$root/public/odes"
 cp "$root/build/wasm/xppaut.mjs" "$root/build/wasm/xppaut.wasm" "$root/public/wasm/"
 rm -rf "$root/public/help"
 cp -r "$root/xppaut/help" "$root/public/help"
-cp "$root/xppaut/xpp_doc.pdf" "$root/public/help/xpp_doc.pdf" # Bard Ermentrout's manual (updated November 2026)
+cp "$root/xppaut/xpp_doc.pdf" "$root/public/help/xpp_doc.pdf" # Bard Ermentrout's manual (updated 29 December 2026)
+cp "$root/xppaut/xppaut_whats_new.pdf" "$root/public/help/xppaut_whats_new.pdf" # what is new since 8.0 (29 December 2026)
 mkdir -p "$root/public/wasm/jspi"
 cp "$root/build/wasm-jspi/xppaut.mjs" "$root/build/wasm-jspi/xppaut.wasm" "$root/public/wasm/jspi/"
 # example models from every folder of the XPP release, with the animation,

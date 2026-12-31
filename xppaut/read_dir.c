@@ -5,6 +5,7 @@
 #include <stdlib.h> 
 #include <string.h>
 #include "load_eqn.h"
+#include <stdlib.h>      /* qsort, malloc */
 
 
 /* OSX note:

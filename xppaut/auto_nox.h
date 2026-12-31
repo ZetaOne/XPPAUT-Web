@@ -114,6 +114,7 @@ int auto_count_drawn(void);
 int auto_verb_open(char *err,int len);
 int auto_verb_steady(const char *par,double lo,double hi,int haveds,double ds,int append,char *err,int len);
 int auto_verb_periodic(int haveds,double ds,char *err,int len);
+int auto_verb_orbit(const char *par,double lo,double hi,int haveds,double ds,int append,char *err,int len);
 int auto_verb_twopar(const char *par2,int haveY,double y0,double y1,int haveds,double ds,char *err,int len);
 int auto_verb_xaxis(double lo,double hi,char *err,int len);
 int auto_verb_yaxis(int kind,const char *var,int haveY,double y0,double y1,char *err,int len);

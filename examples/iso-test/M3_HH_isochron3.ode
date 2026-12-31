@@ -65,4 +65,6 @@ bndry w0-w
 @ normmax=1e6, epsl=1e-8, epsu=1e-8, epss=1e-6
 @ xnc=7, ync=1
 @ autovar=w0, autoxmin=-100, autoxmax=55, autoymin=0.3, autoymax=0.8
+# one direction per run: the script makes each side itself, with its own Nmax
+@ bothdir=0
 done

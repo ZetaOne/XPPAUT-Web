@@ -104,4 +104,6 @@ aux ye=exp(smin+(smax-smin)*t)*sin(q*(smin+(smax-smin)*t)+th0)
 @ ntst=100, ncol=4, nmax=92, npr=100000, ds=-0.01, dsmin=1e-8, dsmax=0.05, parmin=-2.5, parmax=2.5
 @ normmax=3.5, epsl=1e-8, epsu=1e-8, epss=1e-6
 @ autovar=v0, autoxmin=-2.5, autoxmax=2.5, autoymin=-2.5, autoymax=2.5
+# one direction per run: the script makes each side itself, with its own Nmax
+@ bothdir=0
 done

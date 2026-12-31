@@ -4,8 +4,8 @@
 set iapp=0.05
 keys i g i l i l              # settle at rest
 auto open                     # the AUTO window
-autokeys n                    # Numerics: Both dirs (the last field)
-ans Both dirs=1
+autokeys n                    # Numerics: Both dirs (the last field; on by
+ans Both dirs=1               # default since 29 December)
 auto steady iapp -0.2 0.5     # steady states in iapp, from -0.2 to 0.5: LP, LP, HB
 auto list
 pause "One command, both directions: the whole S curve. See XPP's output for the AUTO: notes. Enter: periodic orbits"

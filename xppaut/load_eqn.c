@@ -85,7 +85,7 @@ extern double DefXtick,DefYtick;
 extern char DefTickFmt[];
 extern double DefCellX,DefCellY;
 extern double AutoPar2Min,AutoPar2Max;
-extern int auto_iad,auto_mxbf,auto_iid,auto_itmx,auto_itnw,auto_nwtn,auto_iads,SuppressBP,AutoBothDir,DialogHintsFlag;
+extern int auto_iad,auto_mxbf,auto_iid,auto_itmx,auto_itnw,auto_nwtn,auto_iads,SuppressBP,AutoBothDir,DialogHintsFlag,AutoPeriodicPrep,AutoEquilPrep;
 extern int SLIDEEQ,SLIDETRAJ,SLIDEALL,SLIDESEP,SLIDESTR,SLIDESUN;
 extern char SLIDERVAR[MAX_PAR_SLIDERS][20];
 extern double SLIDERLO[MAX_PAR_SLIDERS];
@@ -2121,6 +2121,14 @@ if(msc("PARMIN",s1)){
    	auto_rl0=atof(s2);
 	notAlreadySet.XMAX=0;
    }
+   return;
+ }
+ if(strcmp(s1,"AUTOEQUIL")==0){
+   if ((notAlreadySet.AUTOEQUIL||force)|| ((mask!=NULL)&&(mask->AUTOEQUIL==1))){AutoEquilPrep=(atoi(s2)!=0);notAlreadySet.AUTOEQUIL=0;}
+   return;
+ }
+ if(strcmp(s1,"AUTOPERIODIC")==0){
+   if ((notAlreadySet.AUTOPERIODIC||force)|| ((mask!=NULL)&&(mask->AUTOPERIODIC==1))){AutoPeriodicPrep=(atoi(s2)!=0);notAlreadySet.AUTOPERIODIC=0;}
    return;
  }
  if(strcmp(s1,"DIALOGHINTS")==0){

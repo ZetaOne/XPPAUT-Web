@@ -98,14 +98,26 @@ Last). Click a preview to play the full 2-minute video.*
 
 ## New in XPPAUT 8.6: AUTO both ways, hints and script lines
 
-Bard Ermentrout's XPPAUT 8.6 (22 December 2026). The example is first in the
-Model list, under **New in XPPAUT 8.6**.
+Bard Ermentrout's XPPAUT 8.6 (22 December 2026; updated 29 December). The
+examples are first in the Model list, under **New in XPPAUT 8.6**. Bard's
+manual is updated too ([xpp_doc.pdf](https://zetaone.github.io/XPPAUT-Web/help/xpp_doc.pdf)),
+with a catalogue of everything new since 8.0:
+[xppaut_whats_new.pdf](https://zetaone.github.io/XPPAUT-Web/help/xppaut_whats_new.pdf).
 
-- **Both dirs.** The last field of AUTO's Numerics (or `@ bothdir=1`): a run
-  that starts a branch is also made the other way, so one Run gives the whole
-  branch. Each direction has its own bounds and its own note.
-- **Hints.** AUTO's Numerics has a line that explains the field under the
-  pointer and when to change it; the **Hints on/off** button beside OK and
+- **Both dirs.** The last field of AUTO's Numerics, on by default since 29
+  December (`@ bothdir=0` turns it off): a run that starts a branch is also
+  made the other way, so one Run gives the whole branch. Each direction has
+  its own bounds and its own note; the other way is skipped when the start
+  is at Par Min or Par Max.
+- **AUTO starts where it can.** A steady-state run first refines the
+  starting state by Newton (from the initial conditions, the end of the
+  last orbit, or by integrating), so it no longer fails at the first step
+  when the system is not quite at rest; the initial conditions are left
+  alone (`@ autoequil=0` turns it off). **Run → Periodic** first finds the
+  period of the orbit that was integrated, as Initialconds → Periodic does,
+  and starts from exactly one cycle (`@ autoperiodic=0` turns it off).
+- **Hints.** AUTO's Numerics and Axes have a line that explains the field
+  under the pointer and when to change it (long hints wrap); the **Hints on/off** button beside OK and
   Cancel turns it off (`@ dialoghints=0` starts it off).
 - **Why did it stop?** After every run the AUTO window says why it ended
   (Nmax, Par Min/Max, Norm Min/Max, Par2 Min/Max, Newton failed, branch
@@ -113,18 +125,29 @@ Model list, under **New in XPPAUT 8.6**.
   output. A progress line shows the step, the parameter and the norm.
 - **AUTO from a script, without questions.** `auto open`, `auto steady par
   min max`, `auto periodic HB 1`, `auto twopar LP 1 par2`, `auto xaxis`,
-  `auto yaxis hi v`; `auto goto iapp=0.08` (the labelled point nearest to
-  that value) and `auto goto br 1 pt 25`.
+  `auto yaxis hi v`, and `auto orbit iapp -0.2 0.5` (periodic orbits from the
+  orbit just integrated); `auto goto iapp=0.08` (the labelled point nearest
+  to that value) and `auto goto br 1 pt 25`.
+- **Calculator** (File → Calculator): `ans` is the last result (`ans*2`,
+  `iapp:ans`), a formula that fails stays on the line to be corrected, and
+  the Up and Down arrows go through the last 50 formulas.
 - **More options** in the .ode file for AUTO Numerics: `iad, mxbf, iid, itmx,
-  itnw, nwtn, iads, suppbp`.
+  itnw, nwtn, iads, suppbp, bothdir, autoequil, autoperiodic`.
 - **Repairs.** AUTO Axes → Last 1 par, Last 2 par and Fit work again (and Fit
   counts only the points that are drawn); a diagram saved in a parameter that
-  is not the first reloads in that parameter.
+  is not the first reloads in that parameter. Par2 Min/Max also bound
+  two-parameter runs of delay equations.
 
-Example: `lecar.ode` with `lecar-verbs.xps`: the whole S-shaped curve of rest
-states from one command (Both dirs), the spiking orbits from the Hopf point
-with their fold CF, then the fold curve in (iapp, v1) both ways, through a
-cusp (CP) and a Bogdanov–Takens point (BT), stopped by Par2 Min/Max.
+Examples, with `lecar.ode`:
+
+- `lecar-verbs.xps`: the whole S-shaped curve of rest states from one
+  command (Both dirs), the spiking orbits from the Hopf point with their fold
+  CF, then the fold curve in (iapp, v1) both ways, through a cusp (CP) and a
+  Bogdanov–Takens point (BT), stopped by Par2 Min/Max.
+- `lecar-orbit.xps`: the S curve from a state that is not at rest (Newton
+  refines it first), then `auto orbit` from an orbit integrated at
+  iapp = 0.15: the period (10.04) is found first, and the spiking orbits run
+  down to the SNIC (iapp = 0.083) and up to their fold CF (0.242).
 
 ## New in XPPAUT 8.5: sliders, all equilibria, codim-2 points
 

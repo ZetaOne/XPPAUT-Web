@@ -80,6 +80,7 @@ typedef struct {
                 Window hint;     /* the line under the fields that explains the field under the pointer or being edited (0: none) */
                 Window hintbtn;  /* the button Hints on / Hints off beside OK and Cancel (0: none) */
                 int hint_i;      /* the field that the hint is about */
+                int hint_lines;  /* the lines of text that the hint area has (a narrow dialog wraps a long hint) */
 		} STRING_BOX;
 
 /* Optional hints for the fields of the next form dialog: an array of n strings, one for each field, set before do_string_box and set back to NULL

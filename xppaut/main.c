@@ -363,6 +363,8 @@ int argc;
   notAlreadySet.NULL_HERE=1;
   notAlreadySet.TUTORIAL=1;
   notAlreadySet.LINEWIDTH=1;
+  notAlreadySet.AUTOEQUIL=1;
+  notAlreadySet.AUTOPERIODIC=1;
   notAlreadySet.DIALOGHINTS=1;
   notAlreadySet.BOTHDIR=1;
   notAlreadySet.IAD=1;notAlreadySet.MXBF=1;notAlreadySet.IID=1;notAlreadySet.ITMX=1;

@@ -30,7 +30,7 @@ Changes to upstream files are marked with `XPPAUT-Web:` comments.
 | `auto_nox.c` | `auto_start_at_homoclinic`: `do_auto(opn,close,...)` to `do_auto(opn,cls,...)` | Typo passed the address of libc `close` as the save flag, so AUTO appended to `.b`/`.d` files instead of overwriting them |
 | `gogoauto.c` | `dump_params` given a `void` return type | Implicit `int` is an error in clang |
 | `parserslow.h`, `parserslow2.c` | `strupr`/`strlwr` return `char *` (and return their argument) | Emscripten's libc declares them returning `char *`; callers ignore the result |
-| `eispack.c` | `get_qp`: `iv1`/`ier` declared `integer` (long) instead of `int` | Passed to `rg()`, which writes `long`s: a real overflow on 64-bit. Unused debug code (only caller is commented out), but newer clang refuses to compile it |
+| `eispack.c` | ~~`get_qp`: `iv1`/`ier` declared `integer` (long) instead of `int`~~ Taken upstream in the 29 December 2026 source; no longer a patch | Passed to `rg()`, which writes `long`s: a real overflow on 64-bit. Unused debug code (only caller is commented out), but newer clang refuses to compile it |
 | `nullcline.c`, `diagram.c`, `auto_nox.c`, `auto_x11.c`, `auto.h`, `parserslow2.c`, `load_eqn.c` | Corrected return types in local declarations of `user_set_color_par`, `refresh_browser`, `go_go_auto`, `sleep`, `do_auto_win`, `nsrand48` | They disagreed with the definitions. Harmless natively, but in WebAssembly a call through a mismatched signature traps |
 | `menudrive.c` | `run_the_commands` calls `xw_command_run(com)` (web build only) | The Shortcuts page follows the command that runs |
 | `pop_list.c` | `pop_up_list` calls `xw_popup_open(title)` / `xw_popup_close()` (web build only) | The Shortcuts page knows which menu is open |
@@ -343,6 +343,41 @@ version taken (it no longer has the `waitasec` our patch commented out).
 The three new files include `<stdlib.h>` instead of `stdfix.h`. New Xlib calls
 in `web/xlib/xlib.c`: `XMoveWindow`, `XGetWMNormalHints`, `XSetWMNormalHints`.
 `alleq.o codim2.o branchend.o` added to `web/objects.txt`.
+
+#### Update of 29 December
+
+`xppsrc8.6.tgz` (SHA-256 b3d105369cc104dfa50f1da03933e72f9d4442a5e400bfc31977de81ccb8e56e) with `xpp_doc.pdf` (109 pages)
+and `xppaut_whats_new.pdf` (what is new since 8.0, 23 pages), in
+`happynewyear.zip`, merged three-way on 8.6 of 22 December (archived as
+`xppsrc8.6-2026-12-29.tgz` and `happynewyear-2026-12-29.zip`). 14 files
+changed. One conflict, in `eispack.c`: Bard took our `integer` patch of
+`get_qp`, so his line is used and the patch is gone. Version stays 8.6.0.
+`xpp_doc.pdf` replaces the one here (the `.tex` was not sent, so
+`xpp_doc.tex` is still that of November); `xppaut_whats_new.pdf` is new here.
+Both are copied to `help/` on the site.
+
+- Both dirs is on by default (`@ bothdir=0` turns it off). The other
+  direction is not made when the start is at Par Min or Par Max, and a
+  homoclinic run (ips=9) keeps one direction (`auto_nox.c`).
+- A steady-state run first refines the starting state by Newton (Sing pts'
+  `rooter`), then from the end of the stored orbit, then by integrating;
+  the refined state goes to AUTO (`stpnt`), the initial conditions are left
+  alone; `@ autoequil=0` turns it off (`auto_nox.c`, `autpp.c`,
+  `load_eqn.c/.h`, `main.c`).
+- A periodic run first finds the period of the stored orbit as
+  Initialconds, Periodic does and integrates one cycle from the maximum, if
+  the cycle found is on the stored orbit; `@ autoperiodic=0` turns it off
+  (`auto_nox.c`, `periodic_ic.c`).
+- Script line `auto orbit <par> <min> <max> [ds V] [append]`: periodic
+  orbits from the orbit integrated last (`xpp_script.c`, `auto_nox.c/.h`).
+- Hints in the AUTO Axes dialog, for the plot type chosen; a long hint wraps
+  over several lines (`auto_nox.c`, `pop_list.c/.h`).
+- Calculator: `ans` is the last result (also in `%formula` fields), a
+  formula that fails stays to be corrected, Up/Down go through the last 50
+  formulas (`calc.c`).
+- Par2 Min/Max also bound two-parameter runs of delay equations
+  (`dde_po_xpp.c`).
+- `read_dir.c` includes `<stdlib.h>`.
 
 #### XPPAUT 8.6 (22 December)
 

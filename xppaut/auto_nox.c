@@ -172,8 +172,8 @@ int FP_color=25;
 int HO_color=29;
 
 int RestartLabel=0;
-/* 1: a run that starts a branch is made in both directions (see do_auto) */
-int AutoBothDir=0;
+/* 1 (the default): a run that starts a branch is made in both directions (see do_auto); the field Both dirs of the Numerics dialog, or @ bothdir=0 */
+int AutoBothDir=1;
 int auto_ntst=15,auto_nmx=200,auto_npr=50,auto_ncol=4;
 /* the AUTO constants that only the second half of the Numerics dialog has; the defaults, and what the @ options set (IAD=, MXBF=, ...) */
 int auto_iad=3,auto_mxbf=5,auto_iid=2,auto_itmx=8,auto_itnw=7,auto_nwtn=3,auto_iads=1;
@@ -696,11 +696,121 @@ static void restore_auto_params(int n,const double *saved)
 
 
 
+
+/* ---------------------------------------------------------------------------------------------------------------------------------------------------
+   The start of a steady-state run.  AUTO starts from the initial conditions of the main window and has only a few Newton iterations to reach the
+   equilibrium (ITNW), so a state that is not close to one makes the run fail at the first step.  So, unless @ autoequil=0 says not, the starting state is
+   refined first with the Newton solver of Sing pts (rooter).  The refined state is given to AUTO (stpnt in autpp.c); the initial conditions are not
+   changed.  If Newton does not converge, AUTO is let to try from the state as it is, and a note says so.
+   --------------------------------------------------------------------------------------------------------------------------------------------------- */
+void do_init_data(int com);
+int AutoEquilPrep=1;
+int AutoStartOverrideOn=0;
+double AutoStartX[MAXODE];
+extern double last_ic[],NEWT_ERR,EVEC_ERR,BOUND;
+extern int EVEC_ITER;
+extern int (*rhs)();
+void rooter(double *x,double err,double eps,double big,double *work,int *ierr,int maxit,int n);
+
+static double auto_resid(const double *x,int n)
+{
+  double y[MAXODE],f[MAXODE],r=0.0;
+  int i;
+  for(i=0;i<n;i++)y[i]=x[i];
+  (*rhs)(0.0,y,f,n);
+  for(i=0;i<n;i++)if(fabs(f[i])>r)r=fabs(f[i]);
+  return r;
+}
+
+/* Newton from a state: 1 if it converged to an equilibrium (x, with its residual in *res), else 0 */
+static int auto_newton_from(const double *start,double *x,int n,double scale,double r0,double *res)
+{
+  double *work;
+  int i,ierr=0;
+  for(i=0;i<n;i++)x[i]=start[i];
+  work=(double *)malloc(sizeof(double)*(size_t)(n*(2*n+5)+50));
+  if(work==NULL)return 0;
+  rooter(x,EVEC_ERR,NEWT_ERR,BOUND,work,&ierr,EVEC_ITER,n);
+  free(work);
+  if(ierr!=0)return 0;
+  for(i=0;i<n;i++)if(!(fabs(x[i])<1.e300))return 0;
+  *res=auto_resid(x,n);
+  return (*res<=1.e-5*scale&&*res<=r0);
+}
+
+extern float **storage;
+extern int storind,INFLAG,POIMAP,NMarkov,NFlags;
+extern double TEND;
+
+static void auto_prepare_equilibrium(void)
+{
+  int n=NODE,i,how=0;
+  double x0[MAXODE],x[MAXODE],xe[MAXODE],r0,r1=0.0,scale=1.0,moved=0.0;
+  AutoStartOverrideOn=0;
+  if(!AutoEquilPrep||METHOD==DISCRETE||DelayFlag||n<1||n>MAXODE)return;
+  for(i=0;i<n;i++){
+    x0[i]=last_ic[i];
+    if(fabs(x0[i])+1.0>scale)scale=fabs(x0[i])+1.0;
+  }
+  r0=auto_resid(x0,n);
+  if(r0<=1.e-9*scale)return;                  /* it is an equilibrium already */
+
+  /* 1. Newton from the initial conditions (it also reaches an equilibrium that is unstable) */
+  if(auto_newton_from(x0,x,n,scale,r0,&r1))how=1;
+
+  /* 2. Newton from the end of the stored trajectory: what Initialconds, Last would have made the initial conditions */
+  if(!how&&INFLAG!=0&&storind>=2&&!POIMAP){
+    for(i=0;i<n;i++)xe[i]=(double)storage[i+1][storind-1];
+    if(auto_newton_from(xe,x,n,scale,auto_resid(xe,n)+r0,&r1))how=2;
+  }
+
+  /* 3. integrate from the initial conditions as (G)o does, and Newton from the end of that (or, if the solution has all but settled, the end itself) */
+  if(!how&&METHOD!=6&&NMarkov==0&&NFlags==0&&!POIMAP&&TEND>0.0){
+    do_init_data(M_IG);
+    if(INFLAG!=0&&storind>=2){
+      int finite=1;
+      for(i=0;i<n;i++){
+        xe[i]=(double)storage[i+1][storind-1];
+        if(!(fabs(xe[i])<1.e300))finite=0;
+      }
+      if(finite){
+        double re=auto_resid(xe,n);
+        if(auto_newton_from(xe,x,n,scale,re+r0,&r1))how=3;
+        else if(re<0.1*r0){for(i=0;i<n;i++)x[i]=xe[i];r1=re;how=4;}
+      }
+    }
+  }
+
+  if(!how){
+    printf("AUTO: steady start: the starting state is not an equilibrium (residual %.2g) and neither Newton nor integrating from it found one; AUTO tries from it as it is.\n"
+           "      Find an equilibrium first (Sing pts, Go), or integrate until the system is at rest.\n",r0);
+    fflush(stdout);
+    return;
+  }
+  for(i=0;i<n;i++){
+    double d=fabs(x[i]-x0[i]);
+    if(d>moved)moved=d;
+    AutoStartX[i]=x[i];
+  }
+  moved/=scale;
+  AutoStartOverrideOn=1;
+  printf("AUTO: steady start: the starting state was not an equilibrium (residual %.2g); %s (moved %.2g of its size, residual %.2g)%s\n",
+         r0,
+         (how==1)?"Newton refined it to one":
+         (how==2)?"Newton from the end of the stored trajectory (as Initialconds, Last) found one":
+         (how==3)?"the system was integrated (as Initialconds, Go) and Newton from the end found one":
+                  "the system was integrated (as Initialconds, Go); its end is used, since it has nearly settled",
+         moved,r1,(moved>0.5)?" -- far from the state you started from":"");
+  fflush(stdout);
+}
+
 /* ---------------------------------------------------------------------------------------------------------------------------------------------------
    The script verbs  auto open | steady | periodic | twopar | xaxis | yaxis   (xpp_script.c has the grammar).  They set what the dialogs of the AUTO window
    set and call what the menus call, but without asking a question, and with the answers in the arguments.  The parameter names are those that the
    Parameter button gives AUTO.
    --------------------------------------------------------------------------------------------------------------------------------------------------- */
+static void auto_start_at_per_ex(int cls);
+void do_init_data(int com);
 int auto_par_slot(const char *name);
 void auto_fit_y_padded(void);
 int auto_goto_near(const char *par,double val,int branch,char *err,int errsize);
@@ -746,7 +856,34 @@ int auto_verb_steady(const char *par,double lo,double hi,int haveds,double ds,in
   if(SuppressBP==1)Auto.isp=0;
   Auto.nfpar=1;
   AutoTwoParam=0;
+  auto_prepare_equilibrium();
   do_auto(NO_OPEN_3,append?APPEND:OVERWRITE,Auto.itp);
+  if(AutoYFit)auto_fit_y_padded();
+  return 0;
+}
+
+/* auto orbit <parameter> <min> <max> [ds V] [append]: periodic orbits from the orbit that was integrated last (Run, Periodic), in that parameter.  The
+   orbit is first made one period starting at the maximum, as Initialconds, Periodic does (auto_start_at_per_ex). */
+int auto_verb_orbit(const char *par,double lo,double hi,int haveds,double ds,int append,char *err,int len)
+{
+  int slot;
+  if(auto_verb_open(err,len))return 1;
+  if(METHOD==DISCRETE){snprintf(err,len,"this is for differential equations; use the menus for a map");return 1;}
+  if(INFLAG==0||storind<2){snprintf(err,len,"there is no orbit to start from: integrate first (Initialconds, Go)");return 1;}
+  if(!(hi>lo)){snprintf(err,len,"the maximum (%g) must be larger than the minimum (%g)",hi,lo);return 1;}
+  slot=auto_par_slot(par);
+  if(slot<0){snprintf(err,len,"%s is not one of AUTO's parameters (see the Parameter button)",par);return 1;}
+  if(!append&&NBifs>1)yes_reset_auto();
+  Auto.icp1=slot;
+  Auto.rl0=lo;
+  Auto.rl1=hi;
+  Auto.xmin=lo;
+  Auto.xmax=hi;
+  if(Auto.plot==4)Auto.plot=2;
+  if(haveds)Auto.ds=ds;
+  auto_view_changed();
+  draw_bif_axes();
+  auto_start_at_per_ex(append?APPEND:OVERWRITE);
   if(AutoYFit)auto_fit_y_padded();
   return 0;
 }
@@ -929,17 +1066,40 @@ static void do_auto_one(int iold,int isave,int itp);
      - a curve in two parameters (of folds, Hopf points, ...) started from a special point that was grabbed: yes, a curve goes both ways from a point;
      - a switch of branch at a branch point: yes, the new branch goes both ways;
      - anything else that restarts from a grabbed point: no.  From a Hopf point the orbits on the other side are the same cycles shifted by half a
-       period, and from other points of a branch of one parameter the other direction only goes back over the branch that is there already. */
+       period, and from other points of a branch of one parameter the other direction only goes back over the branch that is there already.
+   A homoclinic or heteroclinic run (ips=9) keeps the direction that it was started in: it is slow, and the other direction is rarely wanted. */
 static int auto_both_dirs_wanted(void)
 {
   int t;
   if(!AutoBothDir||AutoAbortFlag)return 0;
   if(AutoEndKind==AEND_NONE)return 0;
   if(AutoEndKind==AEND_FAIL&&AutoEndStep<=2)return 0;
+  if(Auto.ips==9)return 0;
   if(AutoStartIrs==0)return 1;
   t=abs(grabpt.itp)%10;
   if(AutoTwoParam!=0)return (t>=1&&t<=8);
   if(Auto.isw==-1)return (t==1||t==6);
+  return 0;
+}
+
+/* The other direction has nothing to do if the run started at, or beyond, the bound of the first parameter that its direction points to: it would be a
+   branch of one point.  (psave: the parameters of the model before the run.) */
+static int auto_other_dir_at_bound(const double *psave,int npsave)
+{
+  double p0,tol;
+  if(Auto.icp1<0||Auto.icp1>=npsave)return 0;
+  p0=psave[Auto.icp1];
+  tol=1.e-12*(1.0+fabs(p0));
+  if(-Auto.ds<0.0&&p0<=Auto.rl0+tol){
+    printf("AUTO: the other direction (Ds=%g) was not made: the start (%g) is at Par Min (%g)\n",-Auto.ds,p0,Auto.rl0);
+    fflush(stdout);
+    return 1;
+  }
+  if(-Auto.ds>0.0&&p0>=Auto.rl1-tol){
+    printf("AUTO: the other direction (Ds=%g) was not made: the start (%g) is at Par Max (%g)\n",-Auto.ds,p0,Auto.rl1);
+    fflush(stdout);
+    return 1;
+  }
   return 0;
 }
 
@@ -963,7 +1123,10 @@ void do_auto(iold,isave,itp)
   depth--;
   if(depth==0){
     AutoProgOn=0;
-    if(auto_both_dirs_wanted()){
+    if(auto_both_dirs_wanted()&&auto_other_dir_at_bound(psave,npsave)){
+      auto_report_end("");      /* the other direction would leave the range at once: it is not made */
+    }
+    else if(auto_both_dirs_wanted()){
       double ds=Auto.ds;
       snprintf(dir,sizeof(dir),"[Ds=%g] ",ds);
       auto_report_end(dir);                 /* the first direction */
@@ -984,6 +1147,7 @@ void do_auto(iold,isave,itp)
       auto_report_end(dir);
     }
     else auto_report_end("");
+    AutoStartOverrideOn=0;       /* the refined start was for this run */
   }
 }
 
@@ -1227,7 +1391,7 @@ static char *auto_num_hints[]={
  /* SuppBP   */ "1: do not look for branch points.",
  /* Par2 Min */ "Second parameter of a two-parameter run: the run stops when it goes below this. Both 0: no bound.",
  /* Par2 Max */ "Second parameter of a two-parameter run: the run stops when it goes above this. Both 0: no bound.",
- /* Both dirs*/ "1: a run that starts a branch (a new start, or from a special point) is also made the other way, Ds with its sign changed."
+ /* Both dirs*/ "1 (the default): a run that starts a branch is also made the other way, Ds with its sign changed. 0: one direction."
 };
 
 void auto_num_par()
@@ -1300,6 +1464,27 @@ void auto_num_par()
 
 }    
 
+
+/* The hints of the Axes form.  Which of its fields do anything depends on the plot type that was chosen in the menu just before, so the text is made for it. */
+static char axes_hint_txt[7][200];
+static char *axes_hints[7]={axes_hint_txt[0],axes_hint_txt[1],axes_hint_txt[2],axes_hint_txt[3],axes_hint_txt[4],axes_hint_txt[5],axes_hint_txt[6]};
+
+static void auto_set_axes_hints(void)
+{
+  int p=Auto.plot;
+  const char *what=(p==1)?"the norm":(p==3)?"the period":(p==10)?"the frequency":"the second parameter";
+  if(p==0)snprintf(axes_hint_txt[0],200,"The variable on the vertical axis: its maximum along each orbit (for a steady state, its value).");
+  else if(p==2)snprintf(axes_hint_txt[0],200,"The variable on the vertical axis: its maximum and its minimum along each orbit (for a steady state, its value).");
+  else if(p==11)snprintf(axes_hint_txt[0],200,"The variable on the vertical axis: its average along each orbit.");
+  else snprintf(axes_hint_txt[0],200,"Not used for this plot: the vertical axis is %s.",what);
+  snprintf(axes_hint_txt[1],200,"The parameter on the horizontal axis. It must be one of AUTO's (see the Parameter button).");
+  if(p==4)snprintf(axes_hint_txt[2],200,"The parameter on the vertical axis of this plot. It must be one of AUTO's, and not the main parameter.");
+  else snprintf(axes_hint_txt[2],200,"Not used for this plot: only a two-parameter plot (Two par) has a second parameter.");
+  snprintf(axes_hint_txt[3],200,"The left edge of the window, in the main parameter. (F)it sets the window from the diagram.");
+  snprintf(axes_hint_txt[4],200,"The bottom edge of the window, in the units of the vertical axis.");
+  snprintf(axes_hint_txt[5],200,"The right edge of the window, in the main parameter.");
+  snprintf(axes_hint_txt[6],200,"The top edge of the window, in the units of the vertical axis.");
+}
 
 void auto_plot_par()
 {
@@ -1392,7 +1577,10 @@ void auto_plot_par()
   sprintf(values[4],"%g",Auto.ymin);
   sprintf(values[5],"%g",Auto.xmax);
   sprintf(values[6],"%g",Auto.ymax);
+  auto_set_axes_hints();
+  sbox_hints=axes_hints;
   status=do_string_box(7,7,1,"AutoPlot",n,values,31);
+  sbox_hints=NULL;
   if(status!=0){
     /*  get variable names  */
     find_variable(values[0],&i);
@@ -2714,6 +2902,7 @@ void auto_start_diff_ss()
     if(SuppressBP==1) Auto.isp=0;
   Auto.nfpar=1;
   AutoTwoParam=0;
+  auto_prepare_equilibrium();
   do_auto(NO_OPEN_3,APPEND,Auto.itp);
 }
 
@@ -2740,10 +2929,32 @@ void auto_start_at_bvp()
 }
 
 
+/* The orbit that AUTO starts from is the stored one, all of it taken as one period.  So, unless @ autoperiodic=0 says not, the period and the orbit are
+   found first as (I)nitialconds (P)eriodic finds them, and one period from the maximum is integrated (as (G)o does): the stored orbit is then one closed
+   cycle.  If that cannot be done (periodic_ic.c says why, in the terminal) the stored orbit is used as it is, as it was before. */
+int AutoPeriodicPrep=1;
+extern int periodic_ic_for_auto(void);
+extern double TEND;
+
+static void auto_prepare_orbit(void)
+{
+  if(!AutoPeriodicPrep)return;
+  if(periodic_ic_for_auto()==0)return;
+  do_init_data(M_IG);                       /* integrates the period from the maximum, and stores it */
+  printf("AUTO: periodic start: period T=%.10g found from the last cycle; the stored orbit is now that one period, starting at the maximum\n",TEND);
+  fflush(stdout);
+}
+
 void auto_start_at_per()
 {
-  int opn=NO_OPEN_3,cls=OVERWRITE;
+  auto_start_at_per_ex(OVERWRITE);
+}
+
+static void auto_start_at_per_ex(int cls)
+{
+  int opn=NO_OPEN_3;
   
+  auto_prepare_orbit();
   TypeOfCalc=PE1;
   Auto.ips=2;
   Auto.irs=0;
@@ -2784,6 +2995,7 @@ void auto_new_ss()
       if(SuppressBP==1) Auto.isp=0;;
   Auto.nfpar=1;
    AutoTwoParam=0;
+  auto_prepare_equilibrium();
   do_auto(opn,cls,Auto.itp);
 }
 

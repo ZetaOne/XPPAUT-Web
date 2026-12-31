@@ -65,4 +65,6 @@ bndry w0-w
 # nullcline colours as in the paper: V-nullcline green (7), n-nullcline red (1)
 @ xnc=7, ync=1
 @ autovar=w0, autoxmin=-80, autoxmax=60, autoymin=0, autoymax=0.65
+# one direction per run: the script makes each side itself, with its own Nmax
+@ bothdir=0
 done

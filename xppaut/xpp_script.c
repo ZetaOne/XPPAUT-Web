@@ -31,6 +31,8 @@
                                        labelled points
         auto steady iapp -0.2 0.5      a new steady-state diagram in that parameter (sets
                                        the axis and Par Min/Max, opens AUTO if needed)
+        auto orbit iapp -0.2 0.5       periodic orbits from the orbit just integrated (its period
+                                       is found first, as Initialconds, Periodic does)
         auto periodic HB 1             periodic orbits from that Hopf point
         auto twopar LP 1 v3 [y0 y1]    the curve in two parameters through that point
         auto xaxis x0 x1               the horizontal range
@@ -129,6 +131,7 @@ int auto_goto_brpt(int br,int pt,char *err,int errsize);
 int auto_verb_open(char *err,int len);
 int auto_verb_steady(const char *par,double lo,double hi,int haveds,double ds,int append,char *err,int len);
 int auto_verb_periodic(int haveds,double ds,char *err,int len);
+int auto_verb_orbit(const char *par,double lo,double hi,int haveds,double ds,int append,char *err,int len);
 int auto_verb_twopar(const char *par2,int haveY,double y0,double y1,int haveds,double ds,char *err,int len);
 int auto_verb_xaxis(double lo,double hi,char *err,int len);
 int auto_verb_yaxis(int kind,const char *var,int haveY,double y0,double y1,char *err,int len);
@@ -195,7 +198,7 @@ typedef struct {
 } SCMD;
 
 /* the verbs of the auto command */
-enum { AV_GOTO=0, AV_OPEN, AV_STEADY, AV_PERIODIC, AV_TWOPAR, AV_XAXIS, AV_YAXIS };
+enum { AV_GOTO=0, AV_OPEN, AV_STEADY, AV_PERIODIC, AV_TWOPAR, AV_XAXIS, AV_YAXIS, AV_ORBIT };
 /* more ways of choosing the point for auto goto (the AG_ ones are in auto_x11.c) */
 #define AGX_NEAR 100
 #define AGX_BRPT 101
@@ -1062,22 +1065,22 @@ int script_load(void)
         cmds[ncmds-1].av=AV_OPEN;
         continue;
       }
-      if(strcmp(tk[0],"steady")==0){
-        /* auto steady <parameter> <min> <max> [ds V] [append] */
+      if(strcmp(tk[0],"steady")==0||strcmp(tk[0],"orbit")==0){
+        /* auto steady <parameter> <min> <max> [ds V] [append];  auto orbit is the same for periodic orbits from the orbit that was integrated last */
         char *e1,*e2;
         double lo,hi;
         int haveds=0,app=0;double dsv=0.0;
-        if(nt<4){load_error("%s:%d: auto steady needs a parameter and its range, e.g. auto steady iapp -0.2 0.5",script_name,line);bad=1;continue;}
+        if(nt<4){load_error("%s:%d: auto %s needs a parameter and its range, e.g. auto %s iapp -0.2 0.5",script_name,line,tk[0],tk[0]);bad=1;continue;}
         lo=strtod(tk[2],&e1);hi=strtod(tk[3],&e2);
-        if(*e1||*e2){load_error("%s:%d: auto steady: \"%s\" \"%s\" are not numbers",script_name,line,tk[2],tk[3]);bad=1;continue;}
+        if(*e1||*e2){load_error("%s:%d: auto %s: \"%s\" \"%s\" are not numbers",script_name,line,tk[0],tk[2],tk[3]);bad=1;continue;}
         for(k=4;k<nt;k++){
           if(strcmp(tk[k],"append")==0)app=1;
-          else if(strcmp(tk[k],"ds")==0&&k+1<nt){char *e;dsv=strtod(tk[k+1],&e);if(*e){load_error("%s:%d: auto steady: \"%s\" is not a number",script_name,line,tk[k+1]);okparse=0;break;}haveds=1;k++;}
-          else {load_error("%s:%d: auto steady: unexpected \"%s\" (use ds V or append)",script_name,line,tk[k]);okparse=0;break;}
+          else if(strcmp(tk[k],"ds")==0&&k+1<nt){char *e;dsv=strtod(tk[k+1],&e);if(*e){load_error("%s:%d: auto %s: \"%s\" is not a number",script_name,line,tk[0],tk[k+1]);okparse=0;break;}haveds=1;k++;}
+          else {load_error("%s:%d: auto %s: unexpected \"%s\" (use ds V or append)",script_name,line,tk[0],tk[k]);okparse=0;break;}
         }
         if(!okparse){bad=1;continue;}
         if(!add_cmd(C_AUTOVERB,line,arg,0.0)){bad=1;continue;}
-        cmds[ncmds-1].av=AV_STEADY;
+        cmds[ncmds-1].av=(strcmp(tk[0],"orbit")==0)?AV_ORBIT:AV_STEADY;
         snprintf(cmds[ncmds-1].av_name,sizeof(cmds[ncmds-1].av_name),"%s",ok[1]);
         cmds[ncmds-1].av_d[0]=lo;cmds[ncmds-1].av_d[1]=hi;
         cmds[ncmds-1].av_haveds=haveds;cmds[ncmds-1].av_ds=dsv;cmds[ncmds-1].av_append=app;
@@ -1122,7 +1125,7 @@ int script_load(void)
       if(strcmp(tk[0],"periodic")==0)verb=AV_PERIODIC;
       else if(strcmp(tk[0],"twopar")==0)verb=AV_TWOPAR;
       else if(strcmp(tk[0],"goto")!=0){
-        load_error("%s:%d: unknown auto subcommand \"%s\" (use goto, list, open, steady, periodic, twopar, xaxis or yaxis)",script_name,line,tk[0]);
+        load_error("%s:%d: unknown auto subcommand \"%s\" (use goto, list, open, steady, orbit, periodic, twopar, xaxis or yaxis)",script_name,line,tk[0]);
         bad=1;continue;
       }
       if(nt<2){load_error("%s:%d: auto %s needs a point, e.g. HB 1, lab 3, first or last",script_name,line,tk[0]);bad=1;continue;}
@@ -1626,6 +1629,7 @@ static void run_auto_verb(SCMD *c)
   switch(c->av){
   case AV_OPEN:    rc=auto_verb_open(err,sizeof(err));break;
   case AV_STEADY:  rc=auto_verb_steady(c->av_name,c->av_d[0],c->av_d[1],c->av_haveds,c->av_ds,c->av_append,err,sizeof(err));break;
+  case AV_ORBIT:   rc=auto_verb_orbit(c->av_name,c->av_d[0],c->av_d[1],c->av_haveds,c->av_ds,c->av_append,err,sizeof(err));break;
   case AV_XAXIS:   rc=auto_verb_xaxis(c->av_d[0],c->av_d[1],err,sizeof(err));break;
   case AV_YAXIS:   rc=auto_verb_yaxis(c->av_pt,c->av_name,c->av_nd,c->av_d[0],c->av_d[1],err,sizeof(err));break;
   case AV_PERIODIC:
@@ -1642,7 +1646,7 @@ static void run_auto_verb(SCMD *c)
   default: rc=0;
   }
   at_top=was_top;       /* the call is over: the engine is idle again, and goes on with the next line */
-  if(rc)script_fail(c->line,"auto %s: %s",(c->av==AV_OPEN?"open":(c->av==AV_STEADY?"steady":(c->av==AV_PERIODIC?"periodic":(c->av==AV_TWOPAR?"twopar":(c->av==AV_XAXIS?"xaxis":"yaxis"))))),err);
+  if(rc)script_fail(c->line,"auto %s: %s",(c->av==AV_OPEN?"open":(c->av==AV_STEADY?"steady":(c->av==AV_ORBIT?"orbit":(c->av==AV_PERIODIC?"periodic":(c->av==AV_TWOPAR?"twopar":(c->av==AV_XAXIS?"xaxis":"yaxis")))))),err);
 }
 
 static void do_shot(SCMD *c)

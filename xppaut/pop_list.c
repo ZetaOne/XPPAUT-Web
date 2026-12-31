@@ -293,6 +293,7 @@ int do_string_box_x(n,row,col,title,names,values,maxchar)
   sb.hot=0;
   sb.hint=0;
   sb.hint_i=0;
+  sb.hint_lines=1;
   sb.hintbtn=0;
   make_sbox_windows(&sb,row,col,title,maxchar);
  XSelectInput(display,sb.cancel,BUT_MASK);
@@ -412,15 +413,29 @@ int DialogHintsFlag=1;
 
 static void sbox_draw_hint(STRING_BOX *sb)
 {
- const char *s;
- int w;
+ const char *s,*p;
+ int w,line=0,len,k,m;
  if(sb->hint==0||sbox_hints==NULL)return;
  if(sb->hint_i<0||sb->hint_i>=sb->n)return;
  s=sbox_hints[sb->hint_i];
  XClearWindow(display,sb->hint);
- if(s==NULL||!DialogHintsFlag||!TipsFlag)return;      /* the line stays empty while the hints are off */
- w=sb->wid/DCURX-2;                       /* characters that fit */
- XDrawString(display,sb->hint,gc,DCURX/2,CURY_OFF,s,(int)strlen(s)<w?(int)strlen(s):w);
+ if(s==NULL||!DialogHintsFlag||!TipsFlag)return;      /* the area stays empty while the hints are off */
+ w=sb->wid/DCURX-3;                       /* characters that fit in a line, with a little room at the right */
+ if(w<8)w=8;
+ p=s;
+ while(*p&&line<(sb->hint_lines>0?sb->hint_lines:1)){
+   len=(int)strlen(p);
+   m=len;
+   if(len>w){                             /* break at the last space that fits */
+     k=w;
+     while(k>0&&p[k]!=' ')k--;
+     m=(k>0)?k:w;
+   }
+   XDrawString(display,sb->hint,gc,DCURX/2,CURY_OFF+line*DCURY,p,m);
+   p+=m;
+   while(*p==' ')p++;
+   line++;
+ }
 }
 
 static void sbox_show_hint(STRING_BOX *sb,int i)
@@ -627,11 +642,22 @@ STRING_BOX *sb;
   }
   
  ypos=height-2*DCURY;
-  xpos=(width-16*DCURX)/2;
+  xpos=(sbox_hints!=NULL)?(width-(26*DCURX+8))/2:(width-16*DCURX)/2;   /* with the Hints button there are three of them */
+  if(xpos<0)xpos=0;
   (sb->ok)=make_button(base,xpos,ypos,8*DCURX,DCURY,1);
   (sb->cancel)=make_button(base,xpos+8*DCURX+4,ypos,8*DCURX,DCURY,1);
   if(sbox_hints!=NULL){   /* the line of hints, just under the last row of fields, and the button that turns it on and off */
-    sb->hint=make_plain_window(base,xstart,ystart+row*(DCURY+10)+4,width-2*xstart,DCURY+4,0);
+    int chars=width/DCURX-2,maxlen=0,nl,avail,top=ystart+row*(DCURY+10)+4;
+    for(i=0;i<n;i++)if(sbox_hints[i]!=NULL&&(int)strlen(sbox_hints[i])>maxlen)maxlen=(int)strlen(sbox_hints[i]);
+    if(chars<8)chars=8;
+    nl=(maxlen+chars-1)/chars;
+    if(maxlen>chars)nl++;                       /* breaking at spaces needs a line more, now and then */
+    avail=(height-2*DCURY-4-top)/DCURY;         /* the room that there is above the buttons */
+    if(nl>avail)nl=avail;
+    if(nl>6)nl=6;
+    if(nl<1)nl=1;
+    sb->hint_lines=nl;
+    sb->hint=make_plain_window(base,xstart,top,width-2*xstart,nl*DCURY+4,0);
     sb->hint_i=0;
     sb->hintbtn=make_button(base,xpos+2*(8*DCURX+4),ypos,10*DCURX,DCURY,1);
   }

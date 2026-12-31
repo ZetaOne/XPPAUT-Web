@@ -178,6 +178,8 @@ typedef struct {
    int NULL_HERE;
    int TUTORIAL;
    int LINEWIDTHA; /* @ LWA=n : width in pixels of the thick lines of the AUTO diagram (default 2) */
+   int AUTOEQUIL;   /* @ AUTOEQUIL=0: a steady-state run starts from the initial conditions as they are, without refining them by Newton */
+   int AUTOPERIODIC;   /* @ AUTOPERIODIC=0: Run, Periodic does not first find the period of the stored orbit */
    int DIALOGHINTS;   /* @ DIALOGHINTS=0: the hint line of the Numerics dialog starts off (its button turns it on) */
    int BOTHDIR;   /* @ BOTHDIR=1: a run that starts a branch is made in both directions */
    int IAD,MXBF,IID,ITMX,ITNW,NWTN,IADS,SUPPBP;   /* @ IAD=, MXBF=, ... SUPPBP=1: the AUTO constants of the Numerics dialog that had no option */
