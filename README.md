@@ -618,13 +618,13 @@ shows **Update** when a new version is published.
 
 ## Android app (in development)
 
-[**Download XPPAUT-1.16-dev.apk**](https://github.com/ZetaOne/XPPAUT-Web/releases/download/android-1.16-dev/XPPAUT-1.16-dev.apk)
+[**Download XPPAUT-1.17-dev.apk**](https://github.com/ZetaOne/XPPAUT-Web/releases/download/android-1.17-dev/XPPAUT-1.17-dev.apk)
 (14 MB, Android 10 or newer). Open it on the phone and allow installing from
 that app when Android asks. It updates an earlier version in place.
 
-The file is **14,365,445 bytes**, SHA-256
-`bdc1f2c743aff42e69f5e18e88a1ad03c5a8d086bd7186affb6023b3308b8547`
-([checksum file](https://github.com/ZetaOne/XPPAUT-Web/releases/download/android-1.16-dev/XPPAUT-1.16-dev.apk.sha256)).
+The file is **14,366,991 bytes**, SHA-256
+`a488e07e85b27969e19986b7e2cfa3ec7130dd8686f471e2ad3ff1f6188ea3ff`
+([checksum file](https://github.com/ZetaOne/XPPAUT-Web/releases/download/android-1.17-dev/XPPAUT-1.17-dev.apk.sha256)).
 If Android says *"package appears to be invalid"*, the download is usually
 incomplete: compare the size (Files app → Details) and download it again,
 then open it from the Files app.
