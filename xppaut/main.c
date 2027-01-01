@@ -313,6 +313,7 @@ int argc;
   notAlreadySet.RANGESTEP=1;
   notAlreadySet.RANGELOW=1;
   notAlreadySet.RANGEHIGH=1;
+  notAlreadySet.RANGEOVER2=1;notAlreadySet.RANGELOW2=1;notAlreadySet.RANGEHIGH2=1;notAlreadySet.RANGESTEP2=1;notAlreadySet.RANGETYPE=1;
   notAlreadySet.RANGERESET=1;
   notAlreadySet.RANGEOLDIC=1;
   notAlreadySet.RANGE=1;

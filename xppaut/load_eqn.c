@@ -304,6 +304,11 @@ void notBothOptions(OptionsSet nasA,OptionsSet nasB)
    nasA.RANGESTEP = (nasA.RANGESTEP & nasB.RANGESTEP);
    nasA.RANGELOW = (nasA.RANGELOW & nasB.RANGELOW);
    nasA.RANGEHIGH = (nasA.RANGEHIGH & nasB.RANGEHIGH);
+   nasA.RANGEOVER2 = (nasA.RANGEOVER2 & nasB.RANGEOVER2);
+   nasA.RANGELOW2 = (nasA.RANGELOW2 & nasB.RANGELOW2);
+   nasA.RANGEHIGH2 = (nasA.RANGEHIGH2 & nasB.RANGEHIGH2);
+   nasA.RANGESTEP2 = (nasA.RANGESTEP2 & nasB.RANGESTEP2);
+   nasA.RANGETYPE = (nasA.RANGETYPE & nasB.RANGETYPE);
    nasA.RANGERESET = (nasA.RANGERESET & nasB.RANGERESET);
    nasA.RANGEOLDIC = (nasA.RANGEOLDIC & nasB.RANGEOLDIC);
    nasA.RANGE = (nasA.RANGE & nasB.RANGE);
@@ -896,6 +901,18 @@ void do_intern_set(name1,value)
  do_meth();
 }
 /*  ODE options stuff  here !!   */
+
+/* the options of the second range parameter, kept so that init_range can put them back after it has set its defaults */
+static struct { int item,low,high,steps; char name[30]; double lo,hi; int n; } r2opt;
+int range2_type_opt=1;      /* 1 curve, 2 array: the first answer of the field Crv(1) Array(2) */
+
+void range2_apply_options(void)
+{
+  if(r2opt.item)snprintf(range.item2,30,"%s",r2opt.name);
+  if(r2opt.low)range.plow2=r2opt.lo;
+  if(r2opt.high)range.phigh2=r2opt.hi;
+  if(r2opt.steps)range.steps2=r2opt.n;
+}
 
 int msc(s1,s2)
      char *s1,*s2;
@@ -1974,6 +1991,57 @@ if(msc(yyl,s1)){
  }
   
  
+
+/* The second parameter of the double range (Initialconds, (2)par range): name, limits, number of steps and the type of picture (curve or array).  These must
+   come before RANGEOVER, RANGESTEP, RANGELOW, RANGEHIGH, since a name is matched by its beginning and RANGEOVER2 begins like RANGEOVER. */
+ if(msc("RANGEOVER2",s1)){
+     if ((notAlreadySet.RANGEOVER2||force)|| ((mask!=NULL)&&(mask->RANGEOVER2==1)))
+     {
+       snprintf(range.item2,30,"%s",s2);
+       snprintf(r2opt.name,30,"%s",s2);
+       r2opt.item=1;
+       notAlreadySet.RANGEOVER2=0;
+     }
+   return;
+ }
+ if(msc("RANGESTEP2",s1)){
+     if ((notAlreadySet.RANGESTEP2||force)|| ((mask!=NULL)&&(mask->RANGESTEP2==1)))
+     {
+       range.steps2=atoi(s2);
+       r2opt.n=range.steps2;
+       r2opt.steps=1;
+       notAlreadySet.RANGESTEP2=0;
+     }
+   return;
+ }
+ if(msc("RANGELOW2",s1)){
+     if ((notAlreadySet.RANGELOW2||force)|| ((mask!=NULL)&&(mask->RANGELOW2==1)))
+     {
+       range.plow2=atof(s2);
+       r2opt.lo=range.plow2;
+       r2opt.low=1;
+       notAlreadySet.RANGELOW2=0;
+     }
+   return;
+ }
+ if(msc("RANGEHIGH2",s1)){
+     if ((notAlreadySet.RANGEHIGH2||force)|| ((mask!=NULL)&&(mask->RANGEHIGH2==1)))
+     {
+       range.phigh2=atof(s2);
+       r2opt.hi=range.phigh2;
+       r2opt.high=1;
+       notAlreadySet.RANGEHIGH2=0;
+     }
+   return;
+ }
+ if(msc("RANGETYPE",s1)){        /* 1 or curve, 2 or array: what the field Crv(1) Array(2) shows to begin with */
+     if ((notAlreadySet.RANGETYPE||force)|| ((mask!=NULL)&&(mask->RANGETYPE==1)))
+     {
+       range2_type_opt=(atoi(s2)==2||s2[0]=='a'||s2[0]=='A')?2:1;
+       notAlreadySet.RANGETYPE=0;
+     }
+   return;
+ }
 
  if(msc("RANGEOVER",s1)){
      if ((notAlreadySet.RANGEOVER||force)|| ((mask!=NULL)&&(mask->RANGEOVER==1)))

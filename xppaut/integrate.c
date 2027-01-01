@@ -257,6 +257,8 @@ void init_ar_ic()
   }
 }
     
+extern int range2_type_opt;      /* @ rangetype and the set files: curve (1) or array (2), what Crv(1) Array(2) shows first */
+
 void dump_range(fp,f)
      FILE *fp;
      int f;
@@ -284,7 +286,31 @@ void dump_range(fp,f)
   io_double(&range.phigh2,fp,f,"Par2 high");
   dump_shoot_range(fp,f);
   if(f==READEM)range.steps2=range.steps;
+  /* The rest of the double range: the steps of the second parameter and curve or array.  They are a section of their own, with a header, at the end of
+     the range information, so that a set file made before this existed can still be read (the line is put back if the header is not there) and a
+     program that stops reading after the range information (an older XPP) never sees it. */
+  if(f==READEM){
+    long pos=ftell(fp);
+    int t2=1;
+    if(pos>=0&&fgets(bob,255,fp)!=NULL&&strncmp(bob,"# Range2",8)==0){
+      io_int(&range.steps2,fp,f,"Range steps2");
+      io_int(&t2,fp,f,"Range type 1=curve 2=array");
+      if(range.steps2<=0)range.steps2=range.steps;
+      range2_type_opt=(t2==2)?2:1;
+      if(range.rtype>0)range.rtype=0;       /* the answer that the dialog shows is the one that was read */
+    }
+    else if(pos>=0)fseek(fp,pos,SEEK_SET);   /* an older file: nothing here for us; leave the line to whoever reads next */
+  }
+  else {
+    int t2=(range.rtype>0)?range.rtype:range2_type_opt;
+    fprintf(fp,"# Range2 information\n");
+    io_int(&range.steps2,fp,f,"Range steps2");
+    io_int(&t2,fp,f,"Range type 1=curve 2=array");
+  }
 }
+extern void range2_apply_options(void);
+extern int range2_type_opt;
+
 void init_range()
 {
  eq_range.col=-1;
@@ -335,6 +361,7 @@ void init_range()
  sprintf(range.item2,"%s",uvar_names[0]);
  init_shoot_range(upar_names[0]); 
  init_monte_carlo();
+ range2_apply_options();   /* @ rangeover2, rangelow2, rangehigh2, rangestep2: the second parameter of the double range */
 }
 
 int set_up_eq_range()
@@ -535,7 +562,7 @@ sprintf(values[6],"%d",range.steps);
  sprintf(values[8],"%s",yn[range.oldic]);
  sprintf(values[9],"%s",yn[range.cycle]);
  sprintf(values[10],"%s",yn[range.movie]);
- if(range.rtype==2)
+ if(range.rtype==2||(range.rtype==0&&range2_type_opt==2))   /* @ rangetype=2 makes it the first answer */
   sprintf(values[11],"2");
  else
    sprintf(values[11],"1");

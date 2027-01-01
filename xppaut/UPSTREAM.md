@@ -344,6 +344,23 @@ The three new files include `<stdlib.h>` instead of `stdfix.h`. New Xlib calls
 in `web/xlib/xlib.c`: `XMoveWindow`, `XGetWMNormalHints`, `XSetWMNormalHints`.
 `alleq.o codim2.o branchend.o` added to `web/objects.txt`.
 
+#### Patches of 30 December (second range parameter)
+
+`xppaut_range2_options.patch` and `xppaut_range2_setfile.patch`, sent by
+Bard on 30 December in `fwdnewsource.zip` (archived as
+`fwdnewsource-2026-12-30.zip`), applied in that order with `patch -p1`, no
+fuzz. Version stays 8.6.0.
+
+- `@ rangeover2, rangelow2, rangehigh2, rangestep2` fill in the second
+  parameter of Initialconds, (2)par range (Vary2, Start2, End2, Steps2);
+  `@ rangetype` (1 or curve, 2 or array) is the first answer of Crv(1)
+  Array(2). `init_range` puts them back after setting its defaults
+  (`integrate.c`, `load_eqn.c/.h`, `main.c`).
+- Set files end the range information with a section `# Range2
+  information` (Steps2, curve or array). A set file without it still reads
+  (Steps2 = Steps, curve); an older XPP stops reading before it
+  (`integrate.c`).
+
 #### Update of 29 December
 
 `xppsrc8.6.tgz` (SHA-256 b3d105369cc104dfa50f1da03933e72f9d4442a5e400bfc31977de81ccb8e56e) with `xpp_doc.pdf` (109 pages)

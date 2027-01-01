@@ -128,6 +128,7 @@ typedef struct {
    int RANGESTEP;
    int RANGELOW;
    int RANGEHIGH;
+   int RANGEOVER2,RANGELOW2,RANGEHIGH2,RANGESTEP2,RANGETYPE;   /* the second parameter of Initialconds, (2)par range */
    int RANGERESET;
    int RANGEOLDIC;
    int RANGE;

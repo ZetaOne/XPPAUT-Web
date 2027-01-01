@@ -98,7 +98,7 @@ Last). Click a preview to play the full 2-minute video.*
 
 ## New in XPPAUT 8.6: AUTO both ways, hints and script lines
 
-Bard Ermentrout's XPPAUT 8.6 (22 December 2026; updated 29 December). The
+Bard Ermentrout's XPPAUT 8.6 (22 December 2026; updated 29 and 30 December). The
 examples are first in the Model list, under **New in XPPAUT 8.6**. Bard's
 manual is updated too ([xpp_doc.pdf](https://zetaone.github.io/XPPAUT-Web/help/xpp_doc.pdf)),
 with a catalogue of everything new since 8.0:
@@ -133,6 +133,11 @@ with a catalogue of everything new since 8.0:
   the Up and Down arrows go through the last 50 formulas.
 - **More options** in the .ode file for AUTO Numerics: `iad, mxbf, iid, itmx,
   itnw, nwtn, iads, suppbp, bothdir, autoequil, autoperiodic`.
+- **Double range from the .ode file** (30 December): `@ rangeover2,
+  rangelow2, rangehigh2, rangestep2` fill in the second parameter of
+  Initialconds → (2)par range, and `@ rangetype=array` (or `curve`) picks
+  Crv(1) or Array(2). File → Write set saves them too, and older .set files
+  still read.
 - **Repairs.** AUTO Axes → Last 1 par, Last 2 par and Fit work again (and Fit
   counts only the points that are drawn); a diagram saved in a parameter that
   is not the first reloads in that parameter. Par2 Min/Max also bound
@@ -148,6 +153,9 @@ Examples, with `lecar.ode`:
   refines it first), then `auto orbit` from an orbit integrated at
   iapp = 0.15: the period (10.04) is found first, and the spiking orbits run
   down to the SNIC (iapp = 0.083) and up to their fold CF (0.242).
+
+And `range2.ode`: a double range over (a, b) set up entirely by `@` lines;
+press I 2 and OK.
 
 ## New in XPPAUT 8.5: sliders, all equilibria, codim-2 points
 

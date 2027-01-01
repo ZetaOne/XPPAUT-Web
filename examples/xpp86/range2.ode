@@ -1,0 +1,19 @@
+# New in XPPAUT 8.6 (Bard Ermentrout, 30 December 2026): @ options for
+# the second parameter of Initialconds -> (2)par range (keys I 2):
+#   rangeover2  the second parameter (field Vary2)
+#   rangelow2, rangehigh2  its start and end (Start2, End2)
+#   rangestep2  its number of steps (Steps2)
+#   rangetype   1 or curve, 2 or array: what Crv(1) Array(2) shows first
+# File -> Write set also saves Steps2 and Crv/Array now, and Read set
+# reads them back (an older .set file still reads).
+#
+# Press I 2, then Ok: the dialog is already filled in from the lines below.
+# Array: every pair (a, b) of a 6 x 5 grid, each drawn as its own orbit.
+x'=-a*x+b
+init x=0
+par a=1,b=0
+@ total=5,xhi=5,ylo=-0.5,yhi=4.5
+@ rangeover=a,rangelow=0.5,rangehigh=3,rangestep=5
+@ rangeover2=b,rangelow2=0,rangehigh2=2,rangestep2=4,rangetype=array
+@ rangereset=yes,rangeoldic=yes
+done
